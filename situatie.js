@@ -16,6 +16,8 @@ let participantiLista = [];          // pentru facilitatori
 let participantiIndisponibil = false;
 let participantDeschis = null;       // emailul elevului deschis în listă
 let checklistBifareInCurs = false;
+let participantiiMei = [];           // facilitatori: participanții activităților lor, cu telefon
+let participantiiMeiIndisponibil = false;
 
 function esteFacilitator() {
     return (userPrivilegii || '').trim().toLowerCase() === 'facilitator';
@@ -282,6 +284,90 @@ function renderParticipanti() {
     }).join('');
 }
 
+// ---------- Activitățile mele (facilitatori): participanți + telefon ----------
+// Datele vin din ausf_participantii_mei() (supabase/facilitatori-activitati.sql):
+// doar activitățile conduse de facilitatorul logat.
+
+async function incarcaParticipantiiMei() {
+    try {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/rpc/ausf_participantii_mei`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: '{}'
+        });
+        if (!res.ok) {
+            const text = await res.text();
+            participantiiMeiIndisponibil = res.status === 404 || /PGRST202|Could not find the function/i.test(text);
+            if (!participantiiMeiIndisponibil) console.error('ausf_participantii_mei', res.status, text);
+            participantiiMei = [];
+            return;
+        }
+        participantiiMeiIndisponibil = false;
+        participantiiMei = await res.json();
+    } catch (err) {
+        console.error('ausf_participantii_mei', err);
+        participantiiMei = [];
+    }
+}
+
+// Telefonul unui participant la o activitate a mea (folosit și în fereastra „Participanți” din script.js).
+function telefonParticipantulMeu(activityId, identificator) {
+    const id = Number(activityId);
+    const cine = String(identificator || '').trim().toLowerCase();
+    const r = participantiiMei.find(x => Number(x.activitate_id) === id
+        && (String(x.email || '').toLowerCase() === cine || String(x.nume || '').toLowerCase() === cine));
+    return r ? { nume: r.nume, telefon: r.telefon } : null;
+}
+window.telefonParticipantulMeu = telefonParticipantulMeu;
+
+function linkTelefon(tel) {
+    const t = String(tel || '').trim();
+    if (!t) return '<span class="fac-tel fac-tel--lipsa">fără telefon</span>';
+    const cifre = t.replace(/[^0-9+]/g, '');
+    return `<a class="fac-tel" href="tel:${escapeHtml(cifre)}">📞 ${escapeHtml(t)}</a>`;
+}
+
+function renderActivitatileMele() {
+    const host = document.getElementById('fac-activitati');
+    if (!host) return;
+    host.hidden = false;
+    if (participantiiMeiIndisponibil) {
+        host.innerHTML = '<div class="empty-state"><p>Lista activităților tale va apărea după ce fondatorii activează funcția în Supabase.</p></div>';
+        return;
+    }
+    const azi = new Date().toISOString().slice(0, 10);
+    const grupe = new Map();
+    participantiiMei.forEach(r => {
+        if (!grupe.has(r.activitate_id)) {
+            grupe.set(r.activitate_id, { id: r.activitate_id, nume: r.activitate, data: r.data, ora: r.ora, locatie: r.locatie, oameni: [] });
+        }
+        if (r.nume || r.email) grupe.get(r.activitate_id).oameni.push(r);
+    });
+    const toate = [...grupe.values()];
+    const viitoare = toate.filter(a => !a.data || a.data >= azi).sort((a, b) => String(a.data || '').localeCompare(String(b.data || '')));
+    const trecute = toate.filter(a => a.data && a.data < azi).sort((a, b) => String(b.data).localeCompare(String(a.data))).slice(0, 5);
+
+    const card = (a, trecuta) => `
+        <div class="fac-act${trecuta ? ' fac-act--trecuta' : ''}">
+            <div class="fac-act-head">
+                <span class="fac-act-nume">${escapeHtml(a.nume || 'Activitate')}</span>
+                <span class="fac-act-meta">📅 ${a.data ? escapeHtml(formatDate(a.data)) : 'fără dată'}${a.ora ? ` · 🕐 ${escapeHtml(a.ora)}` : ''}${a.locatie ? ` · 📍 ${escapeHtml(a.locatie)}` : ''} · <strong>${a.oameni.length}</strong> ${a.oameni.length === 1 ? 'participant' : 'participanți'}</span>
+            </div>
+            ${a.oameni.length
+                ? `<ul class="fac-pers">${a.oameni.map(o => `
+                    <li><span class="fac-pers-nume">${escapeHtml(o.nume || o.email || '')}</span>${linkTelefon(o.telefon)}</li>`).join('')}</ul>`
+                : '<div class="fac-gol">Nu s-a înscris nimeni încă.</div>'}
+        </div>`;
+
+    host.innerHTML = `
+        <div class="section-header">
+            <h2>Activitățile mele</h2>
+            <p class="section-subtitle">Cine s-a înscris la activitățile pe care le conduci. Apasă pe număr ca să suni. Telefoanele sunt doar pentru organizare.</p>
+        </div>
+        ${viitoare.length ? viitoare.map(a => card(a, false)).join('') : '<div class="empty-state"><p>Nu ai activități viitoare. Le creezi din tab-ul Activități → „Adaugă activitate”.</p></div>'}
+        ${trecute.length ? `<h3 class="fac-trecute-titlu">Ultimele activități trecute</h3>${trecute.map(a => card(a, true)).join('')}` : ''}`;
+}
+
 // ---------- Pornire ----------
 
 async function initSituatie() {
@@ -306,6 +392,10 @@ async function initSituatie() {
     document.querySelectorAll('.facilitator-only').forEach(el => {
         el.style.display = poateVedea ? '' : 'none';
     });
+    if (esteFacilitator()) {
+        await incarcaParticipantiiMei();
+        renderActivitatileMele();
+    }
     if (poateVedea) {
         document.getElementById('participanti-cauta')?.addEventListener('input', renderParticipanti);
         document.getElementById('participanti-lista')?.addEventListener('click', (e) => {

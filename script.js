@@ -5,6 +5,7 @@ let selectedActivityForJoin = null;
 let joinedActivityIds = []; // Track which activity IDs the user has joined
 let userPrivilegii = null; // Rank from Voluntari (Privilegii column)
 let isOwner = false; // true when Privilegii === "Owner"
+let isFacilitator = false; // true when Privilegii === "Facilitator" (a terminat programul, organizează activități)
 let allVolunteers = []; // Loaded only for Owner in stats tab
 let ownerVolunteersReady = false; // true after a successful owner fetch of Voluntari
 let ownerVolunteersFailed = false;
@@ -181,7 +182,9 @@ async function setupAuthUI(user) {
     if (avatarEl) avatarEl.textContent = getInitials(displayName);
     userPrivilegii = await fetchVolunteerPrivilegii(user?.email || '');
     isOwner = userPrivilegii === 'Owner';
+    isFacilitator = !isOwner && (userPrivilegii || '').trim().toLowerCase() === 'facilitator';
     document.body.classList.toggle('is-owner', isOwner);
+    document.body.classList.toggle('is-facilitator', isFacilitator);
     if (rankEl && userPrivilegii) {
         rankEl.textContent = userPrivilegii;
         rankEl.style.display = '';
@@ -383,6 +386,7 @@ async function loadActivitiesFromSupabase() {
                 date: row.Data || new Date().toISOString().split('T')[0],
                 hours: parseFloat(row.Ore) || 0,
                 organiser: row.Organizatori || '',
+                facilitatorEmail: String(row[ACTIVITY_FACILITATOR_COLUMN] || '').trim().toLowerCase(),
                 incharge: row[ACTIVITY_INCHARGE_COLUMN] || row.Organizatori || '',
                 inchargeEmail: '',
                 location: row.Locatie || '',
@@ -457,7 +461,21 @@ const CHECKLIST_REQUIRED_2_COLUMN = "Required 2";
 // You need to create this text column in Supabase table "Activitati".
 const ACTIVITY_SPECIAL_CHECKLIST_NAME_COLUMN = "SpecialChecklistName";
 const ACTIVITY_INCHARGE_COLUMN = "Responsabil";
+// Emailul facilitatorului care conduce activitatea (supabase/facilitatori-activitati.sql).
+const ACTIVITY_FACILITATOR_COLUMN = "FacilitatorEmail";
+
+// Activitatea e condusă de mine, ca facilitator? (aceeași regulă ca ausf_e_activitatea_mea din Supabase)
+function isMyFacilitatedActivity(activity) {
+    if (!isFacilitator || !activity) return false;
+    const user = getCurrentUser();
+    const email = (user?.email || '').trim().toLowerCase();
+    const name = (getUserDisplayName(user) || '').trim().toLowerCase();
+    const org = String(activity.organiser || '').trim().toLowerCase();
+    return (!!email && (activity.facilitatorEmail === email || org === email))
+        || (!!name && !name.includes('@') && org === name);
+}
 let activityInchargeColumnAvailable = false; // enable only when detected in loaded rows
+let activityFacilitatorColumnAvailable = null; // null = încercăm; false = coloana nu există încă
 
 async function resolveVolunteerEmail(identifier) {
     const raw = String(identifier || '').trim();
@@ -872,6 +890,13 @@ async function syncActivityToSupabase(type, activity) {
         if (activityInchargeColumnAvailable !== false) {
             payload[ACTIVITY_INCHARGE_COLUMN] = activity.incharge || activity.organiser || null;
         }
+        // Cine conduce activitatea. La facilitatori, Supabase pune oricum emailul lor.
+        const facilitatorEmail = isFacilitator
+            ? (getCurrentUser()?.email || '').trim().toLowerCase()
+            : (activity.organiserEmail || '').trim().toLowerCase();
+        if (facilitatorEmail && activityFacilitatorColumnAvailable !== false) {
+            payload[ACTIVITY_FACILITATOR_COLUMN] = facilitatorEmail;
+        }
 
         let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?select=*`, {
             method: 'POST',
@@ -887,6 +912,10 @@ async function syncActivityToSupabase(type, activity) {
             // fallback if Responsabil column is not present yet
             const fallbackPayload = { ...payload };
             delete fallbackPayload[ACTIVITY_INCHARGE_COLUMN];
+            if ((text || '').includes(ACTIVITY_FACILITATOR_COLUMN)) {
+                activityFacilitatorColumnAvailable = false;
+                delete fallbackPayload[ACTIVITY_FACILITATOR_COLUMN];
+            }
             if ((text || '').includes(ACTIVITY_INCHARGE_COLUMN)) {
                 activityInchargeColumnAvailable = false;
             }
@@ -1142,11 +1171,12 @@ function setupForms() {
     // Owner-only: Add New Activity - hide if not Owner (Join Activity stays visible for all)
     const addCurrentBtn = document.getElementById('add-current-activity');
     const addCurrentBox = addCurrentBtn?.closest('.action-box');
-    if (!isOwner) {
+    // Fondatorii și facilitatorii pot crea activități.
+    if (!isOwner && !isFacilitator) {
         addCurrentBox?.style.setProperty('display', 'none');
     }
     addCurrentBtn?.addEventListener('click', () => {
-        if (isOwner) openActivityModal('current');
+        if (isOwner || isFacilitator) openActivityModal('current');
     });
     document.getElementById('add-my-activity')?.addEventListener('click', () => {
         openJoinActivityModal();
@@ -1295,6 +1325,16 @@ function openActivityModal(type) {
     });
     closeActivityDepartmentDropdown();
     updateActivityDeptDropdownLabel();
+
+    // Facilitatorul își creează propria activitate: el e organizatorul.
+    if (isFacilitator) {
+        const me = getCurrentUser();
+        const myEmail = (me?.email || '').trim().toLowerCase();
+        const orgInput = document.getElementById('activity-organiser');
+        if (orgInput) orgInput.value = getUserDisplayName(me) || myEmail;
+        if (organiserEmailInput) organiserEmailInput.value = myEmail;
+        activityOrganiserSelectedEmail = myEmail;
+    }
 
     modal.classList.add('active');
 }
@@ -1464,6 +1504,15 @@ async function openParticipantsModal(activity) {
     } else {
         listEl.innerHTML = '<div class="empty-state"><p>Se încarcă participanții...</p></div>';
         const infoMap = await fetchVolunteerInfoForParticipants(names);
+        // Facilitatorul vede telefoanele participanților la activitățile lui (din Supabase, ausf_participantii_mei).
+        if (isFacilitator && typeof telefonParticipantulMeu === 'function' && isMyFacilitatedActivity(activity)) {
+            names.forEach(raw => {
+                const key = (raw || '').trim().toLowerCase();
+                const f = telefonParticipantulMeu(activity.supabase_id, raw);
+                if (!f) return;
+                infoMap[key] = Object.assign({}, infoMap[key], { displayName: f.nume || raw, phone: f.telefon || null });
+            });
+        }
         listEl.innerHTML = names.map(raw => {
             const key = (raw || '').trim().toLowerCase();
             const info = infoMap[key] || null;
@@ -1571,6 +1620,7 @@ async function addActivity(type) {
         organiser: finalOrganiser,
         incharge: incharge || finalOrganiser,
         inchargeEmail: inchargeEmail || organiserEmail || '',
+        organiserEmail: organiserEmail || '',
         location: location || '',
         timeInterval: timeInterval || '',
         isChecklistSpecial,
@@ -1587,6 +1637,10 @@ async function addActivity(type) {
         if (supaResult && supaResult.id) {
             // Reload activities from Supabase to get the latest
             await loadActivitiesFromSupabase();
+            if (isFacilitator && typeof incarcaParticipantiiMei === 'function') {
+                await incarcaParticipantiiMei();
+                renderActivitatileMele();
+            }
             renderAll();
             closeModal();
         } else {
@@ -1742,13 +1796,19 @@ async function deleteActivityFromSupabase(supabaseId) {
 
 // Delete activity
 async function deleteActivity(type, id) {
+    if (type === 'current') {
+        const act = currentActivities.find(a => a.id === id || a.supabase_id === id);
+        if (!act || !(isOwner || isMyFacilitatedActivity(act))) return;
+        if (!confirm(`Ștergi activitatea „${act.name || ''}”? Elevii nu o vor mai vedea.`)) return;
+    }
     showLoading('Ștergem...');
     try {
         if (type === 'current') {
             // Delete hosted activity from Supabase
             const activity = currentActivities.find(a => a.id === id || a.supabase_id === id);
             if (activity && activity.supabase_id) {
-                await deleteActivityFromSupabase(activity.supabase_id);
+                const sters = await deleteActivityFromSupabase(activity.supabase_id);
+                if (!sters) alert('Activitatea nu a putut fi ștearsă.');
                 // Also remove from joined list if it was joined
                 joinedActivityIds = joinedActivityIds.filter(joinedId => joinedId !== activity.supabase_id);
                 saveData();
@@ -2192,9 +2252,53 @@ function renderOwnerOverview(host) {
     `;
 }
 
+// Facilitatorii au terminat programul: în locul parcursului văd activitățile pe care le conduc.
+function renderFacilitatorOverview(host) {
+    host.style.display = '';
+    host.setAttribute('aria-label', 'Activitățile tale de facilitator');
+    const user = getCurrentUser();
+    const name = getUserDisplayName(user);
+    const greeting = `Salut${name && !name.includes('@') ? `, ${escapeHtml(name)}` : ''}! 👋`;
+    const today = new Date().toISOString().slice(0, 10);
+    const mine = (currentActivities || []).filter(isMyFacilitatedActivity);
+    const upcoming = mine.filter(a => String(a.date || '') >= today);
+    const participants = upcoming.reduce((sum, a) => sum + Number(a.participantsCount || 0), 0);
+    const next = upcoming.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
+
+    host.innerHTML = `
+        <div class="journey-top">
+            <div>
+                <div class="journey-greeting">${greeting}</div>
+                <h2 class="journey-title">Facilitator · programul terminat ✓</h2>
+            </div>
+        </div>
+        <ol class="journey-steps journey-steps--overview">
+            ${ownerStatTile(String(upcoming.length), upcoming.length === 1 ? 'Activitate viitoare' : 'Activități viitoare', 'organizate de tine')}
+            ${ownerStatTile(String(participants), participants === 1 ? 'Participant înscris' : 'Participanți înscriși', 'la activitățile viitoare')}
+            ${ownerStatTile(String(mine.length), 'Activități în total', 'conduse de tine')}
+        </ol>
+        <div class="journey-next">
+            <span>${next
+                ? `<strong>Următoarea ta activitate:</strong> ${escapeHtml(next.name)} · ${formatDate(next.date)}${next.timeInterval ? `, ${escapeHtml(next.timeInterval)}` : ''}.`
+                : '<strong>Nu ai activități programate.</strong> Creează una, iar elevii se pot înscrie imediat.'}</span>
+            <button type="button" class="journey-next-btn" id="journey-fac-add">Adaugă activitate →</button>
+            <button type="button" class="journey-next-btn" id="journey-fac-part">Participanții mei →</button>
+        </div>`;
+    document.getElementById('journey-fac-add')?.addEventListener('click', () => {
+        goToTab('current-activities');
+        openActivityModal('current');
+    });
+    document.getElementById('journey-fac-part')?.addEventListener('click', () => goToTab('participanti'));
+}
+
 function renderJourney() {
     const host = document.getElementById('journey');
     if (!host) return;
+
+    if (isFacilitator) {
+        renderFacilitatorOverview(host);
+        return;
+    }
 
     // Fondatorul vede situația asociației, nu parcursul personal.
     if (isOwner) {
@@ -2378,7 +2482,8 @@ function renderCurrentActivities() {
 
     container.innerHTML = currentActivities.map(activity => `
         <div class="${getActivityCardClassName(activity)}">
-            ${isOwner ? `<button type="button" class="delete-btn" onclick="event.stopPropagation(); deleteActivity('current', ${activity.supabase_id || activity.id})" title="Șterge">×</button>` : ''}
+            ${isOwner || isMyFacilitatedActivity(activity) ? `<button type="button" class="delete-btn" onclick="event.stopPropagation(); deleteActivity('current', ${activity.supabase_id || activity.id})" title="Șterge">×</button>` : ''}
+            ${isMyFacilitatedActivity(activity) ? '<span class="activity-mine-badge">Activitatea ta</span>' : ''}
             <div class="activity-card-body-clickable" role="button" tabindex="0" onclick="openQuickJoinModal(${activity.supabase_id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openQuickJoinModal(${activity.supabase_id});}" title="Apasă ca să te înscrii">
             ${renderActivityDepartmentBadgesHtml(activity)}
             <h3>${escapeHtml(activity.name)}</h3>
@@ -2693,6 +2798,16 @@ function renderChecklist() {
         ].filter(Boolean).join(' ');
 
         let checkIcon = isOwner ? '📋' : '⬜';
+        if (isFacilitator) {
+            // Facilitatorii au terminat deja programul: totul apare bifat.
+            return `
+            <div class="checklist-item checklist-item-completed">
+                <div class="checklist-main">
+                    <span class="checklist-check">✅</span>
+                    <span class="checklist-name">${escapeHtml(item.name || '')}</span>
+                </div>
+            </div>`;
+        }
         if (isOwner) {
             // fondatorii doar supraveghează; nu au checklist personal
         } else if (item.isCompletedByCurrentUser) {

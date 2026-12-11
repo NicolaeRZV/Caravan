@@ -2232,3 +2232,65 @@ button.sit-cifra:hover { border-color: var(--brand-600); transform: translateY(-
     .part-bar { width: 56px; }
     .part-sarcini { padding-left: 14px; }
 }
+
+/* ===== Facilitatori (script.js → isFacilitator, situatie.js → renderActivitatileMele) ===== */
+body.is-facilitator .not-facilitator { display: none !important; }
+
+.activity-mine-badge {
+    position: absolute;
+    top: 12px;
+    right: 44px;
+    z-index: 2;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--brand-50);
+    color: var(--brand-700);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.fac-activitati { margin-bottom: 28px; }
+.fac-act {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+.fac-act-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 12px;
+    padding: 12px 16px;
+    background: var(--line-2);
+}
+.fac-act-nume { font-weight: 700; color: var(--ink); }
+.fac-act-meta { font-size: 0.84rem; color: var(--muted); }
+.fac-act--trecuta { opacity: 0.7; }
+.fac-pers {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.fac-pers li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--line-2);
+}
+.fac-pers-nume { font-weight: 600; color: var(--ink-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fac-tel {
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    color: var(--brand-700);
+    font-weight: 600;
+    text-decoration: none;
+}
+.fac-tel:hover { text-decoration: underline; }
+.fac-tel--lipsa { color: var(--muted); font-weight: 400; }
+.fac-gol { padding: 10px 16px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line-2); }
+.fac-trecute-titlu { margin: 20px 0 10px; font-size: 0.95rem; color: var(--muted); }

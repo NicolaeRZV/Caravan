@@ -162,6 +162,19 @@ Fișierul [supabase/ore-calculate.sql](supabase/ore-calculate.sql) a fost rulat:
 
 Pasul 13 fusese rulat după pasul 14 și pusese la loc o condiție veche: un elev își putea crea rândul în Voluntari doar dacă avea 0 ore. Cum orele sunt acum calculate din cereri, un elev cu ore deja aprobate, dar fără rând în Voluntari, ar fi fost blocat. Fișierul [supabase/voluntari-insert.sql](supabase/voluntari-insert.sql) a refăcut regula fără această condiție. Nu a modificat date, iar orele tot nu pot fi trimise de elev: baza de date le recalculează la fiecare salvare.
 
+## Pasul 16 – Facilitatorii organizează activități
+
+Fișierul [supabase/facilitatori-activitati.sql](supabase/facilitatori-activitati.sql) nu șterge date. Adaugă în **Activitati** o coloană nouă, goală, `FacilitatorEmail`, și reguli noi:
+- un **facilitator** (în Voluntari, `Privilegii` = `Facilitator`) poate **crea** activități, care apar direct elevilor;
+- își poate **modifica și șterge doar activitățile lui**;
+- vede **participanții activităților lui, cu telefonul** (tab-ul Participanți → „Activitățile mele”). Alți elevi nu văd telefoane.
+
+Rulare: Supabase → **SQL Editor** → **New query** → lipește tot fișierul → **Run**. La avertismentul „destructive operations” apasă **Run query**: vine de la „drop policy/trigger if exists”, care înlocuiește doar regulile pentru activități.
+
+Cum faci pe cineva facilitator: în aplicație, tab-ul **Voluntari** → rangul persoanei → **Facilitator** (sau în Table Editor → Voluntari → coloana `Privilegii`).
+
+Pentru activitățile create **înainte** de acest pas, facilitatorul le vede ca fiind ale lui doar dacă în „Organizatori” e scris exact numele lui complet sau emailul lui.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
