@@ -156,6 +156,13 @@ create trigger ausf_voluntari_guard
 -- =====================================================================
 alter table public."Activitati" enable row level security;
 
+-- Reguli vechi, create înainte de Caravan: erau pentru rolul "public" (inclusiv fără cont)
+-- și permiteau oricui să adauge/șteargă activități. Le înlocuiesc regulile ausf_ de mai jos.
+drop policy if exists "Owners can delete activitati" on public."Activitati";
+drop policy if exists "Owners can insert activitati" on public."Activitati";
+drop policy if exists "Voluntari can Update activitati" on public."Activitati";
+drop policy if exists "Voluntari can select activitati" on public."Activitati";
+
 drop policy if exists ausf_activitati_select on public."Activitati";
 create policy ausf_activitati_select on public."Activitati"
   for select to authenticated using (true);
