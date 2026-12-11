@@ -127,11 +127,28 @@ create policy ausf_voluntari_delete on public."Voluntari"
   using (public.ausf_is_owner());
 
 -- Un voluntar nu-și poate schimba singur: orele aprobate, rangul, emailul.
+-- Table Editor / SQL Editor (fără JWT de utilizator), service_role, postgres și
+-- supabase_admin pot modifica orice coloană. Sesiunile din aplicație
+-- (authenticated / anon) rămân restricționate.
 create or replace function public.ausf_voluntari_guard()
 returns trigger
 language plpgsql
 as $$
+declare
+  jwt_role text := coalesce(auth.role(), '');
 begin
+  if jwt_role not in ('authenticated', 'anon')
+     and (
+       jwt_role = ''
+       or jwt_role = 'service_role'
+       or current_user::text in ('postgres', 'supabase_admin')
+     ) then
+    if tg_op = 'DELETE' then
+      return old;
+    end if;
+    return new;
+  end if;
+
   if public.ausf_is_owner() then
     return new;
   end if;
