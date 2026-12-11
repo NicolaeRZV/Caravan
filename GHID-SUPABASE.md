@@ -175,6 +175,10 @@ Cum faci pe cineva facilitator: în aplicație, tab-ul **Voluntari** → rangul 
 
 Pentru activitățile create **înainte** de acest pas, facilitatorul le vede ca fiind ale lui doar dacă în „Organizatori” e scris exact numele lui complet sau emailul lui.
 
+## Pasul 17 – Orele activităților cu zecimale (deja făcut, 12 dec. 2026)
+
+Fișierul [supabase/activitati-ore.sql](supabase/activitati-ore.sql) a trecut coloana `Ore` din **Activitati** de la număr întreg la număr cu o zecimală, ca o activitate să poată avea de exemplu 2,5 ore. Orele existente au rămas la fel. Nu a șters nimic.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
