@@ -3,20 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b8a43">
     <title>AUSF - Autentificare</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=11">
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1 class="logo">
-                <span class="logo-text">Un strop de fericire</span>
-                <span class="sun-icon">☀️</span>
-            </h1>
-            <p class="tagline">AUSF - Autentificare</p>
-        </header>
+<body class="auth-body">
+    <main class="auth-card">
+        <img src="logo.png" alt="Youth Hub AUSF - Asociația Un Strop de Fericire" class="auth-logo">
 
-        <div class="content-box" style="max-width: 420px; margin: 40px auto;">
             <div class="section-header">
                 <h2 id="auth-title">Intră în cont</h2>
                 <p class="section-subtitle" id="auth-subtitle">Activitățile și orele tale AUSF</p>
@@ -39,20 +33,20 @@
                     <label for="auth-password">Parolă</label>
                     <input type="password" id="auth-password" placeholder="Parola ta" autocomplete="current-password">
                 </div>
-                <div id="auth-error" style="color: #d32f2f; margin-bottom: 10px; font-size: 14px;"></div>
-                <div id="auth-info" style="color: #2e7d32; margin-bottom: 10px; font-size: 14px;"></div>
+                <div id="auth-error" class="auth-message auth-message--error" role="alert"></div>
+                <div id="auth-info" class="auth-message auth-message--info" role="status"></div>
                 <button type="submit" class="submit-btn" id="auth-submit-btn">Intră în cont</button>
             </form>
 
-            <div style="margin-top: 12px; font-size: 14px; text-align: center;">
+            <div class="auth-links">
                 <button id="forgot-password-btn" class="auth-link-btn">Ai uitat parola?</button>
             </div>
-            <div style="margin-top: 8px; font-size: 14px; text-align: center;">
+            <div class="auth-links">
                 <span id="auth-helper-text">Nu ai cont?</span>
                 <button id="toggle-auth-mode" class="auth-link-btn">Creează unul</button>
             </div>
-        </div>
-    </div>
+        <p class="auth-footer">Asociația „Un Strop de Fericire” · Ploiești</p>
+    </main>
 
     <div id="loading-overlay" class="loading-overlay">
         <div class="loading-spinner"></div>

@@ -1,7 +1,6 @@
-// Data storage (activities only in Supabase, payments still local)
+// Date în memorie (activitățile vin din Supabase; cotizația e în cotizatie.js)
 let currentActivities = [];
 let myActivities = [];
-let payments = [];
 let selectedActivityForJoin = null;
 let joinedActivityIds = []; // Track which activity IDs the user has joined
 let userPrivilegii = null; // Rank from Voluntari (Privilegii column)
@@ -144,6 +143,19 @@ async function fetchVolunteerPrivilegii(email) {
     }
 }
 
+function getUserDisplayName(user) {
+    const meta = (user && user.user_metadata) || {};
+    return String(meta.name || meta.full_name || (user && user.email) || '').trim();
+}
+
+function getInitials(name) {
+    const clean = String(name || '').replace(/@.*/, '').trim();
+    if (!clean) return '?';
+    const parts = clean.split(/[\s._-]+/).filter(Boolean);
+    const letters = parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : clean.slice(0, 2);
+    return letters.toUpperCase();
+}
+
 // Setup header UI with user email and Rank from Privilegii
 async function setupAuthUI(user) {
     const emailEl = document.getElementById('user-email');
@@ -151,6 +163,11 @@ async function setupAuthUI(user) {
     if (emailEl && user.email) {
         emailEl.textContent = user.email;
     }
+    const displayName = getUserDisplayName(user);
+    const nameEl = document.getElementById('user-name');
+    if (nameEl) nameEl.textContent = displayName;
+    const avatarEl = document.getElementById('user-avatar');
+    if (avatarEl) avatarEl.textContent = getInitials(displayName);
     userPrivilegii = await fetchVolunteerPrivilegii(user?.email || '');
     isOwner = userPrivilegii === 'Owner';
     if (rankEl && userPrivilegii) {
@@ -282,14 +299,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     setupForms();
     renderAll();
     setDefaultDate();
+    if (typeof initCotizatie === 'function') await initCotizatie();
 });
 
-// Load data from Supabase (activities, checklist) and localStorage (payments and joined IDs)
+// Încarcă activitățile și checklistul din Supabase (cotizația se încarcă în cotizatie.js)
 async function loadData() {
-    // Load payments from localStorage (still using local storage for payments)
-    const savedPayments = localStorage.getItem('ausf_payments');
-    if (savedPayments) payments = JSON.parse(savedPayments);
-
     // Load joined activity IDs from localStorage
     const savedJoinedIds = localStorage.getItem('ausf_joinedActivityIds');
     if (savedJoinedIds) joinedActivityIds = JSON.parse(savedJoinedIds);
@@ -402,9 +416,8 @@ function buildMyActivities() {
         }));
 }
 
-// Save data to localStorage (payments and joined activity IDs)
+// Salvează local ID-urile activităților la care e înscris utilizatorul
 function saveData() {
-    localStorage.setItem('ausf_payments', JSON.stringify(payments));
     localStorage.setItem('ausf_joinedActivityIds', JSON.stringify(joinedActivityIds));
 }
 
@@ -1212,12 +1225,6 @@ function setupForms() {
         addActivity(activityType);
     });
 
-    // Payment form submission
-    document.getElementById('payment-form').addEventListener('submit', (e) => {
-        e.preventDefault();
-        addPayment();
-    });
-
     // Close modals
     document.querySelector('.close').addEventListener('click', closeModal);
     document.getElementById('close-join-modal').addEventListener('click', closeJoinModal);
@@ -1381,7 +1388,7 @@ function openJoinActivityModal() {
     }
     
     listContainer.innerHTML = currentActivities.map(activity => `
-        <div class="${getActivityCardClassName(activity)} join-activity-pick-card" style="cursor: pointer; margin-bottom: 10px;" data-activity-id="${activity.supabase_id}" onclick="selectActivityForJoin(${activity.supabase_id}, this)">
+        <div class="${getActivityCardClassName(activity)} join-activity-pick-card" style="cursor: pointer; margin-bottom: 10px;" role="button" tabindex="0" data-activity-id="${activity.supabase_id}" onclick="selectActivityForJoin(${activity.supabase_id}, this)">
             ${renderActivityDepartmentBadgesHtml(activity)}
             <h3>${escapeHtml(activity.name)}</h3>
             ${activity.isChecklistSpecial && activity.specialChecklistName ? `<div class="activity-special-badge">Checklist: ${escapeHtml(activity.specialChecklistName)}</div>` : ''}
@@ -1390,7 +1397,7 @@ function openJoinActivityModal() {
             ${activity.organiser ? `<div class="activity-organiser">👤 ${escapeHtml(activity.organiser)}</div>` : ''}
             <div class="activity-date">📅 ${formatDate(activity.date)}</div>
             ${activity.timeInterval ? `<div class="activity-time">🕐 ${escapeHtml(activity.timeInterval)}</div>` : ''}
-            <div class="activity-hours" style="margin-top: 8px; font-weight: bold;">⏱️ ${activity.hours || 0} ore</div>
+            <div class="activity-hours">⏱️ ${activity.hours || 0} ore</div>
             <div class="activity-participants">
                 👥 ${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
             </div>
@@ -1831,52 +1838,20 @@ async function deleteActivity(type, id) {
     }
 }
 
-// Add payment
-function addPayment() {
-    const amount = parseFloat(document.getElementById('payment-amount').value);
-    const date = document.getElementById('payment-date').value;
-    const description = document.getElementById('payment-description').value || 'Payment';
-
-    const payment = {
-        id: Date.now(),
-        amount,
-        date,
-        description
-    };
-
-    payments.push(payment);
-    saveData();
-    renderAll();
-    document.getElementById('payment-form').reset();
-    setDefaultDate();
-}
-
-// Delete payment
-function deletePayment(id) {
-    payments = payments.filter(p => p.id !== id);
-    saveData();
-    renderAll();
-}
-
 // Calculate total hours
 function calculateTotalHours() {
     // "Total Hours" should represent approved hours only
     return Number(currentVolunteerHoursApproved || 0);
 }
 
-// Calculate total paid
-function calculateTotalPaid() {
-    return payments.reduce((total, payment) => total + (payment.amount || 0), 0);
-}
-
 // Render all sections
 function renderAll() {
+    renderJourney();
     renderQuickVolunteerHours();
     renderCurrentActivities();
     renderMyActivities();
     renderMyActivitys();
     renderTotalHours();
-    renderPayments();
     renderChecklist();
 }
 
@@ -1938,6 +1913,170 @@ function renderQuickVolunteerHours() {
     });
 }
 
+// Este utilizatorul înscris la această activitate?
+function isJoinedActivity(activity) {
+    return (myActivities || []).some(m => m.supabase_id === activity.supabase_id);
+}
+
+// =====================================================================
+// Parcursul elevului: 100 ore activități + 20 ore voluntariat = 120 → certificat.
+// Hackathonul (primăvara / toamna) se deblochează pe la 100 de ore.
+// =====================================================================
+const JOURNEY_GOAL_ACTIVITIES = 100;
+const JOURNEY_GOAL_VOLUNTEERING = 20;
+const JOURNEY_GOAL_TOTAL = JOURNEY_GOAL_ACTIVITIES + JOURNEY_GOAL_VOLUNTEERING;
+const JOURNEY_HACKATHON_UNLOCK = 100;
+
+function formatHours(n) {
+    return Number(n || 0).toLocaleString('ro-RO', { maximumFractionDigits: 1 });
+}
+
+function goToTab(tabId) {
+    const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+    if (btn) btn.click();
+    const nav = document.querySelector('nav.tabs');
+    if (nav && window.innerWidth > 720) {
+        window.scrollTo({ top: nav.offsetTop - 80, behavior: 'smooth' });
+    }
+}
+window.goToTab = goToTab;
+
+function renderJourney() {
+    const host = document.getElementById('journey');
+    if (!host) return;
+
+    const act = Math.max(0, Number(currentVolunteerHoursApproved || 0));
+    const vol = Math.max(0, Number(currentVolunteerHoursApprovedV2 || 0));
+    const pending = Math.max(0, Number(currentVolunteerHoursPending || 0) + Number(currentVolunteerHoursPendingV2 || 0));
+
+    const actCounted = Math.min(act, JOURNEY_GOAL_ACTIVITIES);
+    const volCounted = Math.min(vol, JOURNEY_GOAL_VOLUNTEERING);
+    const total = actCounted + volCounted;
+    const pendingShown = Math.min(pending, JOURNEY_GOAL_TOTAL - total);
+    const pct = v => `${(v / JOURNEY_GOAL_TOTAL * 100).toFixed(2)}%`;
+
+    const actLeft = JOURNEY_GOAL_ACTIVITIES - actCounted;
+    const volLeft = JOURNEY_GOAL_VOLUNTEERING - volCounted;
+    const hackathonUnlocked = total >= JOURNEY_HACKATHON_UNLOCK;
+    const finished = total >= JOURNEY_GOAL_TOTAL;
+
+    const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+    const lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+    const steps = [
+        {
+            title: 'Activități',
+            meta: actLeft <= 0 ? `${formatHours(act)} ore · gata!` : `${formatHours(act)} din ${JOURNEY_GOAL_ACTIVITIES} ore`,
+            state: actLeft <= 0 ? 'done' : 'current'
+        },
+        {
+            title: 'Voluntariat',
+            meta: volLeft <= 0 ? `${formatHours(vol)} ore · gata!` : `${formatHours(vol)} din ${JOURNEY_GOAL_VOLUNTEERING} ore`,
+            state: volLeft <= 0 ? 'done' : 'current'
+        },
+        {
+            title: 'Hackathon',
+            meta: hackathonUnlocked
+                ? 'Deblocat · înscrieri primăvara și toamna'
+                : `Se deblochează la ${JOURNEY_HACKATHON_UNLOCK} de ore`,
+            state: hackathonUnlocked ? 'current' : 'locked'
+        },
+        {
+            title: 'Certificat',
+            meta: finished ? 'Ai strâns toate orele!' : `La ${JOURNEY_GOAL_TOTAL} de ore`,
+            state: finished ? 'done' : 'locked'
+        }
+    ];
+
+    let next;
+    if (finished) {
+        next = { text: '<strong>Felicitări!</strong> Ai strâns toate cele 120 de ore. Fondatorii îți pregătesc certificatul.' };
+    } else if (actLeft > 0) {
+        next = {
+            text: `<strong>Următorul pas:</strong> mai ai ${formatHours(actLeft)} ore de activități${volLeft > 0 ? ` și ${formatHours(volLeft)} de voluntariat` : ''}.`,
+            button: 'Vezi activitățile',
+            tab: 'current-activities'
+        };
+    } else {
+        next = {
+            text: `<strong>Următorul pas:</strong> mai ai ${formatHours(volLeft)} ore de voluntariat.`,
+            button: 'Trimite ore de voluntariat',
+            tab: 'current-activities',
+            focus: 'quick-volunteer-hours'
+        };
+    }
+    if (!finished && hackathonUnlocked) {
+        next.text += ' Poți participa la hackathon!';
+    }
+    if (pending > 0) {
+        next.text += ` <span style="opacity:.85">(${formatHours(pending)} ore așteaptă aprobarea.)</span>`;
+    }
+
+    const user = getCurrentUser();
+    const name = getUserDisplayName(user);
+
+    host.innerHTML = `
+        <div class="journey-top">
+            <div>
+                <div class="journey-greeting">Salut${name && !name.includes('@') ? `, ${escapeHtml(name)}` : ''}! 👋</div>
+                <h2 class="journey-title">Parcursul tău spre certificat</h2>
+            </div>
+            <div class="journey-total">
+                <div class="journey-total-value">${formatHours(total)}<span> / ${JOURNEY_GOAL_TOTAL} ore</span></div>
+                <div class="journey-total-label">ore aprobate</div>
+            </div>
+        </div>
+
+        <div class="journey-bar-wrap">
+            <div class="journey-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${JOURNEY_GOAL_TOTAL}" aria-valuenow="${total}" aria-label="Ore aprobate din ${JOURNEY_GOAL_TOTAL}">
+                <div class="journey-seg journey-seg--act" style="width:${pct(actCounted)}"></div>
+                <div class="journey-seg journey-seg--vol" style="width:${pct(volCounted)}"></div>
+                <div class="journey-seg journey-seg--pending" style="width:${pct(pendingShown)}"></div>
+                <div class="journey-marker" style="left:${pct(JOURNEY_HACKATHON_UNLOCK)}" title="Hackathon"></div>
+            </div>
+            <div class="journey-scale" aria-hidden="true">
+                <span style="left:0">0</span>
+                <span style="left:${pct(JOURNEY_HACKATHON_UNLOCK)}">${JOURNEY_HACKATHON_UNLOCK}<em> · Hackathon</em></span>
+                <span style="left:100%">${JOURNEY_GOAL_TOTAL}<em> · Certificat</em></span>
+            </div>
+        </div>
+
+        <div class="journey-legend">
+            <span><i style="background:#fff"></i>Activități</span>
+            <span><i style="background:var(--sun)"></i>Voluntariat</span>
+            <span><i style="background:rgba(255,255,255,.4)"></i>În așteptare</span>
+        </div>
+
+        <ol class="journey-steps">
+            ${steps.map((st, i) => `
+                <li class="journey-step journey-step--${st.state}">
+                    <span class="journey-step-icon">${st.state === 'done' ? check : st.state === 'locked' ? lock : i + 1}</span>
+                    <div class="journey-step-body">
+                        <div class="journey-step-title">${st.title}</div>
+                        <div class="journey-step-meta">${st.meta}</div>
+                    </div>
+                </li>
+            `).join('')}
+        </ol>
+
+        <div class="journey-next">
+            <span>${next.text}</span>
+            ${next.button ? `<button type="button" class="journey-next-btn" id="journey-next-btn">${next.button} →</button>` : ''}
+        </div>
+    `;
+
+    const btn = document.getElementById('journey-next-btn');
+    if (btn) {
+        btn.addEventListener('click', () => {
+            goToTab(next.tab);
+            if (next.focus) {
+                const el = document.getElementById(next.focus);
+                if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+            }
+        });
+    }
+}
+
 // Render current activities
 function renderCurrentActivities() {
     const container = document.getElementById('current-activities-list');
@@ -1959,6 +2098,10 @@ function renderCurrentActivities() {
             ${activity.organiser ? `<div class="activity-organiser">👤 ${escapeHtml(activity.organiser)}</div>` : ''}
             <div class="activity-date">📅 ${formatDate(activity.date)}</div>
             ${activity.timeInterval ? `<div class="activity-time">🕐 ${escapeHtml(activity.timeInterval)}</div>` : ''}
+            ${activity.hours ? `<div class="activity-hours">⏱️ ${activity.hours} ore</div>` : ''}
+            ${isJoinedActivity(activity)
+                ? '<span class="activity-join-cta activity-join-cta--joined">✓ Ești înscris</span>'
+                : '<span class="activity-join-cta">Înscrie-te →</span>'}
             </div>
             <div class="activity-participants clickable" onclick="event.stopPropagation(); showParticipants(${activity.supabase_id || activity.id})" title="Vezi participanții">
                 👥 ${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
@@ -2184,7 +2327,7 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
                     <div class="hours-circles-center">
                         <div class="hours-circles-center-value" id="circle-center-total">0.0h</div>
                         <div class="hours-circles-center-sub">
-                            Pending: <span id="circle-center-pending" style="color: var(--dark-gray);">0.0h</span>
+                            în așteptare: <span id="circle-center-pending" style="color: var(--dark-gray);">0.0h</span>
                         </div>
                     </div>
                 </div>
@@ -2238,35 +2381,6 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
     if (ln) ln.textContent = `${safeNormal.toFixed(1)} / ${normalMax}`;
     if (lv2) lv2.textContent = `${safeV2.toFixed(1)} / ${v2Max}`;
     if (lp) lp.textContent = `${safePending.toFixed(1)} h`;
-}
-
-// Render payments
-function renderPayments() {
-    const totalPaid = calculateTotalPaid();
-    document.getElementById('total-paid').textContent = `${totalPaid.toFixed(2)} lei`;
-
-    const container = document.getElementById('payment-list');
-    
-    if (payments.length === 0) {
-        container.innerHTML = '<div class="empty-state"><p>Nicio plată notată încă.</p></div>';
-        return;
-    }
-
-    // Sort payments by date (newest first)
-    const sortedPayments = [...payments].sort((a, b) => new Date(b.date) - new Date(a.date));
-
-    container.innerHTML = sortedPayments.map(payment => `
-        <div class="payment-item">
-            <div class="payment-item-info">
-                <div class="payment-item-description">${escapeHtml(payment.description)}</div>
-                <div class="payment-item-date">${formatDate(payment.date)}</div>
-            </div>
-            <div style="display: flex; align-items: center;">
-                <span class="payment-item-amount">${payment.amount.toFixed(2)} lei</span>
-                <button class="delete-btn" onclick="deletePayment(${payment.id})" title="Șterge">×</button>
-            </div>
-        </div>
-    `).join('');
 }
 
 // Render checklist activities
@@ -2821,7 +2935,7 @@ function renderVolunteerStats() {
                 ` : ``}
             </div>
             <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
-                <span class="payment-item-amount">${(v.OreVoluntariat || 0).toFixed ? v.OreVoluntariat.toFixed(1) : Number(v.OreVoluntariat || 0).toFixed(1)} h</span>
+                <span class="payment-item-amount">${Number(v.OreVoluntariat || 0).toFixed(1)} h</span>
                 <span style="font-size: 0.8rem; color: var(--gray);">Ultima plată: —</span>
             </div>
         </div>
@@ -3365,7 +3479,6 @@ function escapeHtml(text) {
 
 // Make functions available globally for onclick handlers
 window.deleteActivity = deleteActivity;
-window.deletePayment = deletePayment;
 window.selectActivityForJoin = selectActivityForJoin;
 window.showParticipants = showParticipants;
 window.changeVolunteerRank = changeVolunteerRank;

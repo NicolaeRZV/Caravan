@@ -41,6 +41,19 @@ Ca linkurile din emailuri (confirmare cont, parolă uitată) să ducă înapoi �
 
 În **SQL Editor** rulează conținutul fișierului `supabase/rls-anulare.sql`. Totul revine ca înainte, adică **fără protecție**. Apoi spune-mi ce nu a mers.
 
+## Pasul 6 – Cotizația (Etapa 2)
+
+Rulează-l **după** pasul 3.
+
+1. **SQL Editor** → **New query**.
+2. Copiază tot conținutul fișierului `supabase/cotizatii.sql`, lipește-l și apasă **Run**.
+3. Trebuie să apară **Success**. Fișierul creează:
+   - tabelul **Cotizatii** (îl vezi în **Table Editor**);
+   - spațiul privat **dovezi-plati** pentru poze și PDF-uri (îl vezi în **Storage**).
+4. Verificare: cu un cont de test de elev, în tab-ul „Cotizație” trimite o plată cu o poză oarecare. Cu contul de fondator, plata apare la „Plăți de verificat”: apasă **Vezi dovada**, apoi **Confirmă**. Elevul trebuie să vadă acum „La zi, plătit până pe …”.
+
+Dovezile **nu sunt publice**. Le pot deschide doar elevul care le-a încărcat și fondatorii, printr-un link valabil 5 minute.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
@@ -49,6 +62,7 @@ Ca linkurile din emailuri (confirmare cont, parolă uitată) să ducă înapoi �
 | Activitati | vede tot; se poate înscrie sau retrage doar pe el | la fel | tot |
 | ChecklistACTIVITYS | vede tot; își bifează doar sarcinile lui | la fel | tot |
 | Participari | vede cererile lui; trimite ore spre aprobare | confirmă sau respinge prezența la activitățile lui | tot |
+| Cotizatii | vede și trimite doar plățile lui; poate șterge o plată cât e „În verificare” | la fel | vede tot, confirmă sau respinge |
 
 Fără cont nu se mai poate citi nimic, nici numerele de telefon.
 

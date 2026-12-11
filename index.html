@@ -4,28 +4,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Un strop de fericire - AUSF</title>
-    <link rel="stylesheet" href="styles.css?v=10">
+    <link rel="stylesheet" href="styles.css?v=11">
+    <meta name="theme-color" content="#0b8a43">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <img src="logo.png" alt="Un strop de fericire - educație pentru viitor" class="header-logo">
-        </header>
-
-        <div class="user-toolbar">
-            <span id="user-email" class="user-email"></span>
-            <span id="user-rank" class="user-rank"></span>
-            <button id="logout-btn" class="logout-btn" onclick="handleLogout()">Ieșire</button>
+    <header class="app-header">
+        <div class="app-header-inner">
+            <a class="brand" href="index.html" aria-label="Youth Hub AUSF - acasă">
+                <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+                    <g fill="#f5c400">
+                        <path d="M24 3c1.6 0 2.4 2.2 1.9 5.4L24 15l-1.9-6.6C21.6 5.2 22.4 3 24 3z"/>
+                        <path d="M9.2 9.2c1.1-1.1 3.3-.2 5.2 2.4l3.6 5.8-5.8-3.6C9.6 12 8.1 10.3 9.2 9.2z"/>
+                        <path d="M38.8 9.2c1.1 1.1-.4 2.8-3 4.6L30 17.4l3.6-5.8c1.9-2.6 4.1-3.5 5.2-2.4z"/>
+                        <path d="M3 26c0-1.6 2.2-2.4 5.4-1.9L15 26l-6.6 1.9C5.2 28.4 3 27.6 3 26z"/>
+                        <path d="M45 26c0 1.6-2.2 2.4-5.4 1.9L33 26l6.6-1.9c3.2-.5 5.4.3 5.4 1.9z"/>
+                    </g>
+                    <path d="M8 44a16 16 0 0 1 32 0" fill="none" stroke="#f5c400" stroke-width="4.5" stroke-linecap="round"/>
+                    <path d="M15 44a9 9 0 0 1 18 0" fill="none" stroke="#0b8a43" stroke-width="4.5" stroke-linecap="round"/>
+                </svg>
+                <span class="brand-text">
+                    <strong>Youth Hub AUSF</strong>
+                    <small>Asociația Un Strop de Fericire</small>
+                </span>
+            </a>
+            <div class="user-menu">
+                <span id="user-rank" class="user-rank" style="display:none"></span>
+                <div class="user-meta">
+                    <span id="user-name" class="user-name"></span>
+                    <span id="user-email" class="user-email"></span>
+                </div>
+                <div class="user-avatar" id="user-avatar" aria-hidden="true"></div>
+                <button id="logout-btn" class="logout-btn" onclick="handleLogout()" title="Ieșire din cont">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+                    <span>Ieșire</span>
+                </button>
+            </div>
         </div>
+    </header>
+
+    <main class="app-main">
+        <!-- Parcursul elevului în AUSF (completat din script.js → renderJourney) -->
+        <section class="journey" id="journey" aria-label="Progresul tău în AUSF"></section>
 
         <nav class="tabs" role="tablist" aria-label="Secțiuni">
-            <button class="tab-btn active" data-tab="current-activities">Activități curente</button>
-            <button class="tab-btn" data-tab="my-activities">Activitățile mele</button>
-            <button class="tab-btn" data-tab="my-activitys">Activități organizate</button>
-            <button class="tab-btn" data-tab="checklist">Checklist</button>
-            <button class="tab-btn" data-tab="total-hours">Orele mele</button>
-            <button class="tab-btn" data-tab="payments">Cotizație</button>
-            <button class="tab-btn owner-only" data-tab="volunteer-stats">Voluntari</button>
+            <button class="tab-btn active" data-tab="current-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Activități</span></button>
+            <button class="tab-btn" data-tab="my-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span>Ale mele</span></button>
+            <button class="tab-btn" data-tab="my-activitys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14l2 2 4-4"/></svg><span>Organizez</span></button>
+            <button class="tab-btn" data-tab="checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M3 20l2 2 3-3M12 6h9M12 13h9M12 20h9"/></svg><span>Checklist</span></button>
+            <button class="tab-btn" data-tab="total-hours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Ore</span></button>
+            <button class="tab-btn" data-tab="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg><span>Cotizație</span></button>
+            <button class="tab-btn owner-only" data-tab="volunteer-stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Voluntari</span></button>
         </nav>
 
         <!-- Current Activities Tab -->
@@ -178,63 +206,92 @@
             </div>
         </div>
 
-        <!-- Payments Tab -->
+        <!-- Cotizație -->
         <div class="tab-content" id="payments">
             <div class="content-box">
                 <div class="section-header">
                     <h2>Cotizație</h2>
-                    <p class="section-subtitle">Cotizația este de 300 de lei la 3 luni, prin transfer în contul asociației</p>
+                    <p class="section-subtitle">300 de lei la 3 luni, prin transfer în contul asociației. Notează aici plata și încarcă dovada.</p>
                 </div>
-                <div class="stats-box">
-                    <div class="payment-card">
-                        <div class="card-icon">💰</div>
-                        <div class="payment-amount" id="total-paid">0 lei</div>
-                        <div class="payment-label">Total plătit</div>
-                    </div>
+
+                <div class="cotizatie-status" id="cotizatie-status">
+                    <!-- statusul (la zi / restanță) apare aici -->
                 </div>
+
                 <div class="form-box">
                     <div class="box-header">
-                        <h3>Notează o plată</h3>
-                        <p class="box-subtitle">Deocamdată plățile se salvează doar pe acest dispozitiv</p>
+                        <h3>Am plătit cotizația</h3>
+                        <p class="box-subtitle">Un fondator verifică dovada și confirmă plata.</p>
                     </div>
-                    <form id="payment-form">
+                    <form id="cotizatie-form">
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="payment-amount">
-                                    <span class="label-icon">💵</span>
-                                    Sumă (lei)
-                                </label>
-                                <input type="number" id="payment-amount" step="0.01" min="0" placeholder="0.00" required>
+                                <label for="cotizatie-suma"><span class="label-icon">💵</span> Suma (lei)</label>
+                                <input type="number" id="cotizatie-suma" step="1" min="1" max="10000" value="300" required>
                             </div>
                             <div class="form-group">
-                                <label for="payment-date">
-                                    <span class="label-icon">📅</span>
-                                    Data
-                                </label>
-                                <input type="date" id="payment-date" required>
+                                <label for="cotizatie-data"><span class="label-icon">📅</span> Data plății</label>
+                                <input type="date" id="cotizatie-data" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="cotizatie-perioada"><span class="label-icon">🗓️</span> Perioada plătită (3 luni)</label>
+                                <select id="cotizatie-perioada" class="volunteer-rank-select" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="cotizatie-dovada"><span class="label-icon">📎</span> Dovada (poză sau PDF, max. 5 MB)</label>
+                                <input type="file" id="cotizatie-dovada" accept="image/*,application/pdf" required>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label for="payment-description">
-                                <span class="label-icon">📝</span>
-                                Descriere
-                            </label>
-                            <input type="text" id="payment-description" placeholder="ex.: Cotizație septembrie–noiembrie">
+                            <label for="cotizatie-nota"><span class="label-icon">📝</span> Observații (opțional)</label>
+                            <input type="text" id="cotizatie-nota" maxlength="300" placeholder="ex.: plătit de părinte, din alt cont">
                         </div>
+                        <p class="form-message" id="cotizatie-mesaj" role="status"></p>
                         <button type="submit" class="submit-btn">
-                            <span>Adaugă plata</span>
+                            <span>Trimite spre confirmare</span>
                             <span class="btn-arrow">→</span>
                         </button>
                     </form>
                 </div>
+
                 <div class="history-box">
                     <div class="box-header">
-                        <h3>Istoric plăți</h3>
-                        <p class="box-subtitle">Toate plățile notate</p>
+                        <h3>Plățile mele</h3>
+                        <p class="box-subtitle">Doar plățile confirmate contează la situația cotizației.</p>
                     </div>
-                    <div class="history-content" id="payment-list">
-                        <!-- Payment history will be shown here -->
+                    <div class="history-content" id="payment-list"></div>
+                </div>
+
+                <div class="history-box owner-only" id="cotizatii-owner-pending-box">
+                    <div class="box-header">
+                        <h3>Plăți de verificat</h3>
+                        <p class="box-subtitle">Deschide dovada, apoi confirmă sau respinge plata.</p>
                     </div>
+                    <div class="history-content" id="cotizatii-owner-pending"></div>
+                </div>
+
+                <div class="history-box owner-only" id="cotizatii-owner-overview-box">
+                    <div class="box-header">
+                        <h3>Situația cotizațiilor</h3>
+                        <p class="box-subtitle">Calculată doar din plățile confirmate.</p>
+                        <div class="form-row" style="margin-top: 12px;">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="cotizatii-owner-search"><span class="label-icon">🔍</span> Caută</label>
+                                <input type="text" id="cotizatii-owner-search" placeholder="Nume sau email...">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label for="cotizatii-owner-filter"><span class="label-icon">⚠️</span> Arată</label>
+                                <select id="cotizatii-owner-filter" class="volunteer-rank-select">
+                                    <option value="">Toți membrii</option>
+                                    <option value="restant">Doar restanțe</option>
+                                    <option value="lazi">Doar la zi</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="history-content" id="cotizatii-owner-overview"></div>
                 </div>
             </div>
         </div>
@@ -287,7 +344,7 @@
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 
     <!-- Modal for adding activities -->
     <div class="modal" id="activity-modal">
@@ -456,8 +513,9 @@
         <p class="loading-text">Se încarcă...</p>
     </div>
 
-    <script src="supabase-api.js?v=8"></script>
-    <script src="script.js?v=8"></script>
+    <script src="supabase-api.js?v=9"></script>
+    <script src="script.js?v=9"></script>
+    <script src="cotizatie.js?v=9"></script>
 </body>
 </html>
 

@@ -3,20 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b8a43">
     <title>AUSF - Parolă nouă</title>
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=11">
 </head>
-<body>
-    <div class="container">
-        <header>
-            <h1 class="logo">
-                <span class="logo-text">Un strop de fericire</span>
-                <span class="sun-icon">☀️</span>
-            </h1>
-            <p class="tagline">AUSF - Parolă nouă</p>
-        </header>
+<body class="auth-body">
+    <main class="auth-card">
+        <img src="logo.png" alt="Youth Hub AUSF - Asociația Un Strop de Fericire" class="auth-logo">
 
-        <div class="content-box" style="max-width: 420px; margin: 40px auto;">
             <div class="section-header">
                 <h2>Alege o parolă nouă</h2>
             </div>
@@ -30,16 +24,16 @@
                     <label for="new-password-2">Repetă parola</label>
                     <input type="password" id="new-password-2" required autocomplete="new-password">
                 </div>
-                <div id="reset-error" style="color: #d32f2f; margin-bottom: 10px; font-size: 14px;"></div>
-                <div id="reset-info" style="color: #2e7d32; margin-bottom: 10px; font-size: 14px;"></div>
+                <div id="reset-error" class="auth-message auth-message--error" role="alert"></div>
+                <div id="reset-info" class="auth-message auth-message--info" role="status"></div>
                 <button type="submit" class="submit-btn">Salvează parola</button>
             </form>
 
-            <div style="margin-top: 12px; font-size: 14px; text-align: center;">
+            <div class="auth-links">
                 <a href="login.html" class="auth-link-btn">Înapoi la autentificare</a>
             </div>
-        </div>
-    </div>
+        <p class="auth-footer">Asociația „Un Strop de Fericire” · Ploiești</p>
+    </main>
 
     <script src="supabase-api.js?v=8"></script>
     <script>
