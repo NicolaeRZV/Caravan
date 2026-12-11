@@ -162,17 +162,40 @@ function authErrorMessage(data, fallback) {
 
 async function apiSignIn(email, password) {
   const r = await authRequest("token?grant_type=password", { email, password });
-  if (!r.ok) return { error: authErrorMessage(r.data, "Email sau parolă greșită.") };
+  if (!r.ok) {
+    const code = (r.data && (r.data.error_code || r.data.code || r.data.error)) || "";
+    const msg = ((r.data && (r.data.msg || r.data.message || r.data.error_description)) || "").toLowerCase();
+    return {
+      error: authErrorMessage(r.data, "Email sau parolă greșită."),
+      needsConfirmation: code === "email_not_confirmed" || msg.includes("not confirmed"),
+    };
+  }
   return { session: saveSession(r.data) };
 }
 
 // Întoarce { session } dacă se poate intra direct, sau { needsConfirmation: true }
 // dacă Supabase cere confirmarea emailului.
+// Un email folosit deja nu creează un al doilea cont: { error, pendingEmail? }.
 async function apiSignUp(email, password, name, phone) {
   const redirect = encodeURIComponent(pageUrl("login.html"));
   const r = await authRequest(`signup?redirect_to=${redirect}`, { email, password, data: { name, phone } });
   if (!r.ok) return { error: authErrorMessage(r.data, "Nu am putut crea contul.") };
   if (r.data && r.data.access_token) return { session: saveSession(r.data) };
+
+  const user = (r.data && r.data.user) || r.data || {};
+  const identities = user.identities;
+  // Cont deja confirmat: Supabase răspunde cu succes și cu lista de identități goală.
+  if (user.email_confirmed_at || (Array.isArray(identities) && identities.length === 0)) {
+    return { error: "Există deja un cont cu acest email. Intră în cont sau folosește „Ai uitat parola?”." };
+  }
+  // Cont creat mai demult și încă neconfirmat: nu se face un cont nou.
+  const created = Date.parse(user.created_at || "");
+  if (Number.isFinite(created) && Date.now() - created > 60 * 1000) {
+    return {
+      error: "Există deja un cont cu acest email. Încă așteaptă confirmarea: verifică emailul, inclusiv Spam.",
+      pendingEmail: email,
+    };
+  }
   return { needsConfirmation: true };
 }
 
