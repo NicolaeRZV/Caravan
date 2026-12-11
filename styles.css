@@ -1111,8 +1111,7 @@ nav.tabs::-webkit-scrollbar { display: none; }
     gap: 14px;
 }
 
-.hours-card,
-.payment-card {
+.hours-card {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
@@ -1138,8 +1137,7 @@ nav.tabs::-webkit-scrollbar { display: none; }
 
 .hours-card--pending .card-icon { background: #fff4e0; }
 
-.hours-number,
-.payment-amount {
+.hours-number {
     font-size: 1.7rem;
     font-weight: 800;
     color: var(--ink);
@@ -1147,8 +1145,7 @@ nav.tabs::-webkit-scrollbar { display: none; }
     font-variant-numeric: tabular-nums;
 }
 
-.hours-label,
-.payment-label {
+.hours-label {
     font-size: 0.82rem;
     color: var(--muted);
     font-weight: 600;
@@ -1369,7 +1366,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     border-color: #fde68a;
 }
 
-.checklist-item-special { border-left: 4px solid var(--sun); }
 
 .checklist-main {
     display: flex;
@@ -1403,16 +1399,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
 /* =====================================================================
    Voluntari (fondatori)
    ===================================================================== */
-.volunteer-rank-badge {
-    display: inline-block;
-    font-size: 0.72rem;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--brand-50);
-    color: var(--brand-700);
-}
-
 .volunteer-rank-select {
     padding: 7px 10px;
     border-radius: var(--radius-sm);

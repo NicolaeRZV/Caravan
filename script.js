@@ -459,14 +459,6 @@ const ACTIVITY_SPECIAL_CHECKLIST_NAME_COLUMN = "SpecialChecklistName";
 const ACTIVITY_INCHARGE_COLUMN = "Responsabil";
 let activityInchargeColumnAvailable = false; // enable only when detected in loaded rows
 
-function getOrganiserApprovalStatus(row) {
-    return String(
-        row?.[PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY] ??
-        row?.[PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK] ??
-        ''
-    ).trim();
-}
-
 async function resolveVolunteerEmail(identifier) {
     const raw = String(identifier || '').trim();
     if (!raw) return '';
@@ -859,78 +851,6 @@ function setupActivityVolunteerPickers() {
     syncSelectedParticipantsUI();
 }
 
-// Sync volunteer total hours to Supabase (table: Voluntari)
-async function syncVolunteerHoursToSupabase(totalHours) {
-    const user = getCurrentUser();
-    if (!user || !user.email) return;
-
-    const email = user.email;
-    const name = (user.user_metadata && (user.user_metadata.name || user.user_metadata.full_name)) || email;
-
-    try {
-        // 1) Check if volunteer already exists by email
-        const checkRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=*`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-
-        if (!checkRes.ok) {
-            const text = await checkRes.text();
-            console.error('Failed to check Voluntari', checkRes.status, text);
-            return;
-        }
-
-        const rows = await checkRes.json();
-        const payload = {
-            NumeComplet: name,
-            Email: email,
-            OreVoluntariat: totalHours
-        };
-
-        if (rows.length > 0) {
-            // 2) Update existing row (do NOT overwrite existing Privilegii)
-            const existing = rows[0];
-            const id = existing.id;
-
-            const updateRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${id}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(payload)
-            });
-
-            if (!updateRes.ok) {
-                const text = await updateRes.text();
-                console.error('Failed to update Voluntari', updateRes.status, text);
-            }
-        } else {
-            // 3) Create new volunteer row with default rank "Voluntar"
-            const insertPayload = {
-                ...payload,
-                Privilegii: 'Voluntar'
-            };
-            const insertRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=*`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Prefer': 'return=representation'
-                },
-                body: JSON.stringify(insertPayload)
-            });
-
-            if (!insertRes.ok) {
-                const text = await insertRes.text();
-                console.error('Failed to insert Voluntari', insertRes.status, text);
-            }
-        }
-    } catch (err) {
-        console.error('Error syncing volunteer hours to Supabase', err);
-    }
-}
-
 // Sync activity to Supabase REST (table: Activitati)
 async function syncActivityToSupabase(type, activity) {
     try {
@@ -952,8 +872,6 @@ async function syncActivityToSupabase(type, activity) {
         if (activityInchargeColumnAvailable !== false) {
             payload[ACTIVITY_INCHARGE_COLUMN] = activity.incharge || activity.organiser || null;
         }
-
-        console.log('Sending activity to Supabase:', payload);
 
         let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?select=*`, {
             method: 'POST',
@@ -990,7 +908,6 @@ async function syncActivityToSupabase(type, activity) {
         }
 
         const data = await res.json();
-        console.log('Supabase insert success:', data);
         return data[0] || null;
     } catch (err) {
         console.error('Error syncing to Supabase', err);
@@ -1816,7 +1733,6 @@ async function deleteActivityFromSupabase(supabaseId) {
             return false;
         }
 
-        console.log('Activity deleted from Supabase successfully');
         return true;
     } catch (err) {
         console.error('Error deleting from Supabase', err);
@@ -1853,12 +1769,6 @@ async function deleteActivity(type, id) {
     } finally {
         hideLoading();
     }
-}
-
-// Calculate total hours
-function calculateTotalHours() {
-    // "Total Hours" should represent approved hours only
-    return Number(currentVolunteerHoursApproved || 0);
 }
 
 // La Owner nu contează orele proprii: ascundem formularul de ore și cardurile „Orele mele”.

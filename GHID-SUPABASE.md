@@ -39,7 +39,9 @@ Ca linkurile din emailuri (confirmare cont, parolă uitată) să ducă înapoi �
 
 ## Pasul 5 – Dacă ceva nu merge
 
-În **SQL Editor** rulează conținutul fișierului `supabase/rls-anulare.sql`. Totul revine ca înainte, adică **fără protecție**. Apoi spune-mi ce nu a mers.
+Nu dezactiva protecția: aplicația are nevoie de ea ca să meargă corect. Notează ce nu merge (ce ai apăsat și ce mesaj a apărut) și spune-mi; reparăm regula respectivă.
+
+(Fișierul vechi de anulare, `rls-anulare.sql`, a fost scos: nu mai anula tot ce s-a adăugat între timp și ar fi lăsat datele neprotejate.)
 
 ## Pasul 6 – Cotizația (Etapa 2)
 
