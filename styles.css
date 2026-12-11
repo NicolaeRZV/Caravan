@@ -1803,3 +1803,138 @@ nav.tabs::-webkit-scrollbar { display: none; }
     .cot-item { flex-direction: column; }
     .cot-actions { justify-content: flex-start; }
 }
+
+/* ---------- Voluntariat: alegerea locului ---------- */
+.volunteer-box form { display: flex; flex-direction: column; }
+
+.place-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 8px;
+}
+
+.form-group label.place-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    padding: 11px 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+    background: var(--surface);
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-group label.place-option:hover { border-color: #94a3b8; }
+
+.form-group .place-option input[type="radio"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex-shrink: 0;
+    accent-color: var(--brand);
+}
+
+.form-group label.place-option:has(input:checked) {
+    border-color: var(--brand);
+    background: var(--brand-50);
+    color: var(--brand-700);
+    box-shadow: var(--ring);
+}
+
+.form-hint {
+    margin-top: 10px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    min-height: 1.2em;
+}
+
+.form-hint--error { color: var(--c-danger); }
+.form-hint--ok { color: var(--brand-700); font-weight: 600; }
+
+@media (max-width: 720px) {
+    .place-options { grid-template-columns: 1fr 1fr; }
+    .form-group label.place-option { padding: 10px 12px; font-size: 0.85rem; }
+}
+
+/* ---------- Voluntariat: istoric ---------- */
+.vol-history {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+}
+
+.vol-history-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 10px;
+}
+
+.vol-history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.vol-history-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+}
+
+.vol-history-date {
+    flex: 0 0 96px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+}
+
+.vol-history-main { flex: 1; min-width: 0; }
+
+.vol-history-place {
+    font-weight: 650;
+    color: var(--ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vol-history-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.vol-status {
+    flex-shrink: 0;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.vol-status--pending { background: #fff4e0; color: #92400e; }
+.vol-status--approved { background: var(--brand-50); color: var(--brand-700); }
+.vol-status--declined { background: var(--c-danger-50); color: #991b1b; }
+
+.vol-history-empty {
+    font-size: 0.88rem;
+    color: var(--muted);
+    padding: 6px 2px;
+}
+
+@media (max-width: 720px) {
+    .vol-history-item { flex-wrap: wrap; gap: 4px 10px; }
+    .vol-history-date { flex-basis: auto; }
+    .vol-history-main { flex-basis: 100%; order: 3; }
+}

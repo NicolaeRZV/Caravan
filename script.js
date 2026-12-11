@@ -1855,62 +1855,210 @@ function renderAll() {
     renderChecklist();
 }
 
+// Locurile unde se poate face voluntariat (se pot adăuga altele aici).
+const VOLUNTEER_PLACES = [
+    'Concordia Casa Alexandra',
+    'Concordia Casa Austria',
+    'Filarmonica Ploiești',
+    'Republic Fest'
+];
+const VOLUNTEER_PLACE_OTHER = '__altele__';
+
+// Cererile de voluntariat au ActivityName de forma „Voluntariat Extern · Loc”.
+function isVolunteeringEntry(row) {
+    const noActivity = !row.ActivityId || String(row.ActivityId).trim() === '';
+    return noActivity && /^Voluntariat (Intern|Extern)\b/.test(String(row.ActivityName || '').trim());
+}
+
 function renderQuickVolunteerHours() {
     const host = document.getElementById('quick-volunteer-hours');
     if (!host) return;
 
     host.innerHTML = `
-        <div class="history-box" style="margin-bottom: 14px;">
+        <div class="history-box volunteer-box">
             <div class="box-header">
-                <h3 style="margin-bottom: 4px;">Voluntariat (Intern / Extern)</h3>
-                <p class="box-subtitle">Trimite ore pentru aprobare. Poti face asta de mai multe ori.</p>
+                <h3>Am făcut voluntariat</h3>
+                <p class="box-subtitle">Alege unde ai fost și câte ore ai făcut. Fondatorii aprobă orele. Poți trimite de mai multe ori.</p>
             </div>
-            <div class="history-content">
-                <div class="form-row">
-                    <div class="form-group" style="margin-bottom: 0;">
-                        <label for="quick-vol-type"><span class="label-icon">🏷️</span> Tip</label>
-                        <select id="quick-vol-type" class="volunteer-rank-select">
-                            <option value="Voluntariat Intern">Voluntariat Intern</option>
-                            <option value="Voluntariat Extern">Voluntariat Extern</option>
-                        </select>
-                    </div>
-                    <div class="form-group" style="margin-bottom: 0;">
-                        <label for="quick-vol-hours"><span class="label-icon">⏱️</span> Ore</label>
-                        <input id="quick-vol-hours" type="number" step="0.5" min="0" placeholder="ex.: 2" />
+            <form id="quick-vol-form" novalidate>
+                <div class="form-group">
+                    <label>Locul</label>
+                    <div class="place-options" role="radiogroup" aria-label="Locul de voluntariat">
+                        ${VOLUNTEER_PLACES.map((place, i) => `
+                            <label class="place-option">
+                                <input type="radio" name="quick-vol-place" value="${escapeHtml(place)}" ${i === 0 ? 'checked' : ''}>
+                                <span>${escapeHtml(place)}</span>
+                            </label>
+                        `).join('')}
+                        <label class="place-option">
+                            <input type="radio" name="quick-vol-place" value="${VOLUNTEER_PLACE_OTHER}">
+                            <span>Altele…</span>
+                        </label>
                     </div>
                 </div>
-                <button type="button" class="submit-btn" id="quick-vol-submit" style="margin-top: 12px; max-width: 280px;">
+                <div class="form-group" id="quick-vol-other-wrap" hidden>
+                    <label for="quick-vol-other">Unde ai făcut voluntariat?</label>
+                    <input id="quick-vol-other" type="text" maxlength="80" placeholder="ex.: Crucea Roșie Prahova" autocomplete="off">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="quick-vol-date">Data voluntariatului</label>
+                        <input id="quick-vol-date" type="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="quick-vol-type">Tip</label>
+                        <select id="quick-vol-type">
+                            <option value="Voluntariat Extern">Extern (în oraș)</option>
+                            <option value="Voluntariat Intern">Intern (în asociație)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="quick-vol-hours">Ore</label>
+                        <input id="quick-vol-hours" type="number" step="0.5" min="0.5" max="24" placeholder="ex.: 2" inputmode="decimal">
+                    </div>
+                </div>
+                <button type="submit" class="submit-btn" id="quick-vol-submit" style="max-width: 280px;">
                     <span>Trimite spre aprobare</span>
                     <span class="btn-arrow">→</span>
                 </button>
-                <div id="quick-vol-hint" style="margin-top: 8px; font-size: 0.85rem; color: var(--gray);"></div>
+                <div id="quick-vol-hint" class="form-hint" role="status"></div>
+            </form>
+            <div class="vol-history">
+                <h4 class="vol-history-title">Voluntariatul meu</h4>
+                <div id="vol-history-list" class="vol-history-list">
+                    <div class="vol-history-empty">Se încarcă…</div>
+                </div>
             </div>
         </div>
     `;
 
-    const btn = document.getElementById('quick-vol-submit');
-    if (!btn) return;
-    btn.addEventListener('click', async () => {
+    const dateInput = document.getElementById('quick-vol-date');
+    if (dateInput) {
+        const today = new Date();
+        const iso = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        dateInput.max = iso;
+        dateInput.value = iso;
+    }
+    loadMyVolunteeringHistory();
+
+    const form = document.getElementById('quick-vol-form');
+    const otherWrap = document.getElementById('quick-vol-other-wrap');
+    const otherInput = document.getElementById('quick-vol-other');
+    const hint = document.getElementById('quick-vol-hint');
+    if (!form) return;
+
+    const selectedPlace = () => (form.querySelector('input[name="quick-vol-place"]:checked') || {}).value || '';
+
+    form.addEventListener('change', (e) => {
+        if (e.target.name !== 'quick-vol-place') return;
+        const isOther = selectedPlace() === VOLUNTEER_PLACE_OTHER;
+        otherWrap.hidden = !isOther;
+        if (isOther) otherInput.focus();
+    });
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
         const type = (document.getElementById('quick-vol-type')?.value || '').trim();
         const hours = Number(document.getElementById('quick-vol-hours')?.value || 0);
-        const hint = document.getElementById('quick-vol-hint');
-        if (!type) return;
-        if (!hours || hours <= 0) {
-            if (hint) hint.textContent = 'Scrie un număr de ore valid.';
+        const dateIso = (dateInput?.value || '').trim();
+        let place = selectedPlace();
+        hint.classList.remove('form-hint--error', 'form-hint--ok');
+
+        if (place === VOLUNTEER_PLACE_OTHER) {
+            place = otherInput.value.replace(/\s+/g, ' ').trim();
+            if (place.length < 3) {
+                hint.textContent = 'Scrie unde ai făcut voluntariat.';
+                hint.classList.add('form-hint--error');
+                otherInput.focus();
+                return;
+            }
+        }
+        if (!type || !place) return;
+        if (!dateIso) {
+            hint.textContent = 'Alege data la care ai făcut voluntariat.';
+            hint.classList.add('form-hint--error');
             return;
         }
-        if (hint) hint.textContent = '';
+        if (dateInput.max && dateIso > dateInput.max) {
+            hint.textContent = 'Data nu poate fi în viitor.';
+            hint.classList.add('form-hint--error');
+            return;
+        }
+        if (!hours || hours <= 0 || hours > 24) {
+            hint.textContent = 'Scrie un număr de ore între 0,5 și 24.';
+            hint.classList.add('form-hint--error');
+            return;
+        }
+        hint.textContent = '';
         showLoading('Trimitem spre aprobare...');
         try {
-            await createCustomPendingParticipation(type, hours);
+            await createCustomPendingParticipation(`${type} · ${place}`, hours, dateIso);
             await loadCurrentVolunteerHoursFromSupabase();
             if (isOwner) await loadPendingParticipationsForOwner();
             renderAll();
-            if (hint) hint.textContent = 'Trimis! Așteaptă aprobarea fondatorilor.';
+            const newHint = document.getElementById('quick-vol-hint');
+            if (newHint) {
+                newHint.textContent = `Trimis! ${formatHours(hours)} ore la ${place} (${formatShortDate(dateIso)}) așteaptă aprobarea fondatorilor.`;
+                newHint.classList.add('form-hint--ok');
+            }
         } finally {
             hideLoading();
         }
     });
+}
+
+// Lista cu voluntariatul trimis de utilizator: dată, loc, ore, stare.
+const PARTICIPATION_STATUS_LABELS = {
+    Pending: { text: 'În așteptare', cls: 'pending' },
+    Approved: { text: 'Aprobat', cls: 'approved' },
+    Declined: { text: 'Respins', cls: 'declined' }
+};
+
+async function loadMyVolunteeringHistory() {
+    const list = document.getElementById('vol-history-list');
+    if (!list) return;
+    const user = getCurrentUser();
+    const email = (user && user.email) ? user.email.trim().toLowerCase() : '';
+    if (!email) return;
+
+    let rows = [];
+    try {
+        const res = await supaFetch(
+            `${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*&VolunteerEmail=eq.${encodeURIComponent(email)}&ActivityId=is.null&order=id.desc&limit=50`,
+            { method: 'GET', headers: { 'Content-Type': 'application/json' } }
+        );
+        if (res.ok) rows = (await res.json()).filter(isVolunteeringEntry);
+    } catch (err) {
+        console.error('Error loading volunteering history', err);
+    }
+
+    const target = document.getElementById('vol-history-list');
+    if (!target) return;
+    if (!rows.length) {
+        target.innerHTML = '<div class="vol-history-empty">Nu ai trimis încă ore de voluntariat.</div>';
+        return;
+    }
+
+    target.innerHTML = rows.map(row => {
+        // „Voluntariat Extern · Loc · 12 dec. 2026” → tip, loc, (dată veche din nume)
+        const parts = String(row.ActivityName || '').split(' · ');
+        const type = (parts[0] || '').replace('Voluntariat ', '');
+        const place = parts[1] || 'Loc nespecificat';
+        const dateText = row[PARTICIPATION_DATE_COLUMN]
+            ? formatShortDate(row[PARTICIPATION_DATE_COLUMN])
+            : (parts[2] || (row.created_at ? formatShortDate(row.created_at) : '—'));
+        const st = PARTICIPATION_STATUS_LABELS[row.Status] || { text: row.Status || '—', cls: 'pending' };
+        return `
+            <div class="vol-history-item">
+                <div class="vol-history-date">${escapeHtml(dateText)}</div>
+                <div class="vol-history-main">
+                    <div class="vol-history-place">${escapeHtml(place)}</div>
+                    <div class="vol-history-meta">${escapeHtml(type)} · ${formatHours(row.Hours)} ore</div>
+                </div>
+                <span class="vol-status vol-status--${st.cls}">${escapeHtml(st.text)}</span>
+            </div>
+        `;
+    }).join('');
 }
 
 // Este utilizatorul înscris la această activitate?
@@ -3315,7 +3463,18 @@ async function createPendingParticipationForCurrentUser(activity) {
 }
 
 // Custom pending participation (no ActivityId), used for Voluntariat Intern/Extern.
-async function createCustomPendingParticipation(activityName, hoursValue) {
+// Coloana Participari.DataActivitate (supabase/participari-data.sql). Dacă nu există încă,
+// data se pune în numele cererii, ca fondatorii să o vadă oricum.
+const PARTICIPATION_DATE_COLUMN = 'DataActivitate';
+
+function formatShortDate(iso) {
+    if (!iso) return '';
+    const d = new Date(`${String(iso).slice(0, 10)}T12:00:00`);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+async function createCustomPendingParticipation(activityName, hoursValue, dateIso) {
     const user = getCurrentUser();
     const email = (user && user.email) ? user.email.trim().toLowerCase() : '';
     if (!email) return;
@@ -3334,14 +3493,25 @@ async function createCustomPendingParticipation(activityName, hoursValue) {
             Hours: hours,
             Status: 'Pending'
         };
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
+        if (dateIso) payload[PARTICIPATION_DATE_COLUMN] = dateIso;
+        const post = (body) => supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
                 'Prefer': 'return=representation'
             },
-            body: JSON.stringify(payload)
+            body: JSON.stringify(body)
         });
+        let res = await post(payload);
+        if (!res.ok && dateIso) {
+            const text = await res.clone().text();
+            if (text.includes(PARTICIPATION_DATE_COLUMN)) {
+                // Coloana nu există încă: data merge în nume.
+                const fallback = { ...payload, ActivityName: `${name} · ${formatShortDate(dateIso)}` };
+                delete fallback[PARTICIPATION_DATE_COLUMN];
+                res = await post(fallback);
+            }
+        }
         if (!res.ok) {
             const text = await res.text();
             console.error('Failed to create custom participation record', res.status, text);
@@ -3376,9 +3546,7 @@ async function approveParticipation(participationId) {
         const hours = Number(row.Hours || 0);
         if (!email || !hours) return;
 
-        const isV2 =
-            (!row.ActivityId || String(row.ActivityId).trim() === '') &&
-            ['Voluntariat Intern', 'Voluntariat Extern'].includes(String(row.ActivityName || '').trim());
+        const isV2 = isVolunteeringEntry(row);
 
         let vRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, {
             method: 'GET',
@@ -3451,9 +3619,7 @@ async function declineParticipation(participationId) {
         const hours = Number(row.Hours || 0);
         if (!email || !hours) return;
 
-        const isV2 =
-            (!row.ActivityId || String(row.ActivityId).trim() === '') &&
-            ['Voluntariat Intern', 'Voluntariat Extern'].includes(String(row.ActivityName || '').trim());
+        const isV2 = isVolunteeringEntry(row);
 
         let vRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreNeaprobate,OreNeaprobateV2`, {
             method: 'GET',

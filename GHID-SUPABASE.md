@@ -58,6 +58,16 @@ Dovezile **nu sunt publice**. Le pot deschide doar elevul care le-a încărcat �
 
 Coloana `Telefon` din Voluntari era de tip număr: pierdea zeroul din față și refuza numerele scrise cu spații. Acum e text (fișierul `supabase/telefon-text.sql`, deja rulat). Aplicația salvează numărul curățat, de exemplu „0712 345 678” sau „+40 712 345 678” devin „0712345678”.
 
+## Pasul 7 – Data voluntariatului
+
+Ca data voluntariatului să fie salvată separat (utilă la export și rapoarte):
+
+1. **SQL Editor** → **New query**.
+2. Copiază conținutul fișierului `supabase/participari-data.sql`, lipește-l și apasă **Run**.
+3. Trebuie să apară **Success**. Se adaugă doar o coloană nouă, goală (`DataActivitate`), în tabelul **Participari**. Datele existente nu sunt atinse.
+
+Până rulezi pasul acesta, aplicația merge oricum: pune data în numele cererii (de exemplu „Voluntariat Extern · Filarmonica Ploiești · 6 dec. 2026”).
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
