@@ -1919,13 +1919,40 @@ function isJoinedActivity(activity) {
 }
 
 // =====================================================================
-// Parcursul elevului: 100 ore activități + 20 ore voluntariat = 120 → certificat.
-// Hackathonul (primăvara / toamna) se deblochează pe la 100 de ore.
+// Parcursul elevului (regulile AUSF, confirmate de asociație):
+//   • certificat la 120 de ore = 100 de ore de activități + 20 de ore de voluntariat;
+//   • hackathonul e ultima parte a formării: se începe pe la ~90 de ore
+//     și durează 20–30 de ore, care se adaugă la orele de ACTIVITĂȚI (din cele 100);
+//   • hackathon doar de 2 ori pe an: la începutul primăverii și al toamnei.
+// Orele de hackathon nu au încă evidență separată (vine în Etapa 3).
 // =====================================================================
-const JOURNEY_GOAL_ACTIVITIES = 100;
+const JOURNEY_GOAL_TOTAL = 120;
 const JOURNEY_GOAL_VOLUNTEERING = 20;
-const JOURNEY_GOAL_TOTAL = JOURNEY_GOAL_ACTIVITIES + JOURNEY_GOAL_VOLUNTEERING;
-const JOURNEY_HACKATHON_UNLOCK = 100;
+const JOURNEY_GOAL_ACTIVITIES = JOURNEY_GOAL_TOTAL - JOURNEY_GOAL_VOLUNTEERING; // 100
+const JOURNEY_HACKATHON_UNLOCK = 90;
+const JOURNEY_HACKATHON_MIN_HOURS = 20;
+const JOURNEY_HACKATHON_MAX_HOURS = 30;
+const HACKATHON_SESSION_MONTHS = [2, 8]; // martie, septembrie (lunile încep de la 0)
+
+const RO_MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie',
+    'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
+
+// Următoarea sesiune de hackathon (început de martie sau de septembrie).
+function getNextHackathonSession(now = new Date()) {
+    const y = now.getFullYear();
+    const m = now.getMonth();
+    if (HACKATHON_SESSION_MONTHS.includes(m)) {
+        return { label: `acum (${RO_MONTHS[m]} ${y})`, isNow: true, season: m === 2 ? 'primăvara' : 'toamna' };
+    }
+    const month = HACKATHON_SESSION_MONTHS.find(sm => sm > m);
+    const year = month === undefined ? y + 1 : y;
+    const target = month === undefined ? HACKATHON_SESSION_MONTHS[0] : month;
+    return {
+        label: `începutul lui ${RO_MONTHS[target]} ${year}`,
+        isNow: false,
+        season: target === 2 ? 'primăvara' : 'toamna'
+    };
+}
 
 function formatHours(n) {
     return Number(n || 0).toLocaleString('ro-RO', { maximumFractionDigits: 1 });
@@ -1957,8 +1984,10 @@ function renderJourney() {
 
     const actLeft = JOURNEY_GOAL_ACTIVITIES - actCounted;
     const volLeft = JOURNEY_GOAL_VOLUNTEERING - volCounted;
+    const toHackathon = Math.max(0, JOURNEY_HACKATHON_UNLOCK - total);
     const hackathonUnlocked = total >= JOURNEY_HACKATHON_UNLOCK;
     const finished = total >= JOURNEY_GOAL_TOTAL;
+    const session = getNextHackathonSession();
 
     const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
     const lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
@@ -1976,10 +2005,12 @@ function renderJourney() {
         },
         {
             title: 'Hackathon',
-            meta: hackathonUnlocked
-                ? 'Deblocat · înscrieri primăvara și toamna'
-                : `Se deblochează la ${JOURNEY_HACKATHON_UNLOCK} de ore`,
-            state: hackathonUnlocked ? 'current' : 'locked'
+            meta: finished
+                ? 'Gata!'
+                : hackathonUnlocked
+                    ? `Poți intra · sesiunea: ${session.label}`
+                    : `Pe la ${JOURNEY_HACKATHON_UNLOCK} de ore · ${JOURNEY_HACKATHON_MIN_HOURS}–${JOURNEY_HACKATHON_MAX_HOURS} ore`,
+            state: finished ? 'done' : hackathonUnlocked ? 'current' : 'locked'
         },
         {
             title: 'Certificat',
@@ -1990,23 +2021,28 @@ function renderJourney() {
 
     let next;
     if (finished) {
-        next = { text: '<strong>Felicitări!</strong> Ai strâns toate cele 120 de ore. Fondatorii îți pregătesc certificatul.' };
-    } else if (actLeft > 0) {
+        next = { text: `<strong>Felicitări!</strong> Ai strâns toate cele ${JOURNEY_GOAL_TOTAL} de ore. Fondatorii îți pregătesc certificatul.` };
+    } else if (hackathonUnlocked) {
         next = {
-            text: `<strong>Următorul pas:</strong> mai ai ${formatHours(actLeft)} ore de activități${volLeft > 0 ? ` și ${formatHours(volLeft)} de voluntariat` : ''}.`,
+            text: `<strong>Poți intra la hackathon!</strong> Următoarea sesiune: <strong>${session.label}</strong>. Hackathonul durează ${JOURNEY_HACKATHON_MIN_HOURS}–${JOURNEY_HACKATHON_MAX_HOURS} de ore, facilitezi activități pentru alți copii, iar orele se adaugă la activități.`
+                + (volLeft > 0 ? ` Nu uita de cele ${formatHours(volLeft)} ore de voluntariat.` : '')
+        };
+        if (volLeft > 0) {
+            next.button = 'Trimite ore de voluntariat';
+            next.tab = 'current-activities';
+            next.focus = 'quick-volunteer-hours';
+        }
+    } else {
+        const nearSessionNote = toHackathon <= 15
+            ? ` Următoarea sesiune de hackathon: ${session.label}.`
+            : '';
+        next = {
+            text: `<strong>Următorul pas:</strong> mai ai ${formatHours(toHackathon)} ore până poți intra la hackathon (pe la ${JOURNEY_HACKATHON_UNLOCK})`
+                + (volLeft > 0 ? `, iar din voluntariat îți mai lipsesc ${formatHours(volLeft)} ore.` : '.')
+                + nearSessionNote,
             button: 'Vezi activitățile',
             tab: 'current-activities'
         };
-    } else {
-        next = {
-            text: `<strong>Următorul pas:</strong> mai ai ${formatHours(volLeft)} ore de voluntariat.`,
-            button: 'Trimite ore de voluntariat',
-            tab: 'current-activities',
-            focus: 'quick-volunteer-hours'
-        };
-    }
-    if (!finished && hackathonUnlocked) {
-        next.text += ' Poți participa la hackathon!';
     }
     if (pending > 0) {
         next.text += ` <span style="opacity:.85">(${formatHours(pending)} ore așteaptă aprobarea.)</span>`;
@@ -2029,6 +2065,7 @@ function renderJourney() {
 
         <div class="journey-bar-wrap">
             <div class="journey-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${JOURNEY_GOAL_TOTAL}" aria-valuenow="${total}" aria-label="Ore aprobate din ${JOURNEY_GOAL_TOTAL}">
+                <div class="journey-hack-zone${hackathonUnlocked ? ' is-unlocked' : ''}" style="left:${pct(JOURNEY_HACKATHON_UNLOCK)}; width:${pct(JOURNEY_GOAL_TOTAL - JOURNEY_HACKATHON_UNLOCK)}"></div>
                 <div class="journey-seg journey-seg--act" style="width:${pct(actCounted)}"></div>
                 <div class="journey-seg journey-seg--vol" style="width:${pct(volCounted)}"></div>
                 <div class="journey-seg journey-seg--pending" style="width:${pct(pendingShown)}"></div>
@@ -2036,7 +2073,7 @@ function renderJourney() {
             </div>
             <div class="journey-scale" aria-hidden="true">
                 <span style="left:0">0</span>
-                <span style="left:${pct(JOURNEY_HACKATHON_UNLOCK)}">${JOURNEY_HACKATHON_UNLOCK}<em> · Hackathon</em></span>
+                <span style="left:${pct(JOURNEY_HACKATHON_UNLOCK)}">~${JOURNEY_HACKATHON_UNLOCK}<em> · Hackathon</em></span>
                 <span style="left:100%">${JOURNEY_GOAL_TOTAL}<em> · Certificat</em></span>
             </div>
         </div>
@@ -2045,6 +2082,7 @@ function renderJourney() {
             <span><i style="background:#fff"></i>Activități</span>
             <span><i style="background:var(--sun)"></i>Voluntariat</span>
             <span><i style="background:rgba(255,255,255,.4)"></i>În așteptare</span>
+            <span><i style="background:transparent; outline:1.5px dashed rgba(255,255,255,.8); outline-offset:-1.5px"></i>Zona de hackathon (martie / septembrie)</span>
         </div>
 
         <ol class="journey-steps">
@@ -2300,7 +2338,7 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
     const host = document.getElementById('hours-circles');
     if (!host) return;
 
-    const normalMax = 100;
+    const normalMax = JOURNEY_GOAL_ACTIVITIES; // 100
     const v2Max = 20;
     const pendingMax = 100;
 

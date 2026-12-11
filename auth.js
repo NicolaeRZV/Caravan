@@ -80,7 +80,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     const email = $("auth-email").value.trim();
     const password = $("auth-password").value;
     const name = $("auth-name").value.trim();
-    const phone = $("auth-phone").value.trim();
+    const phone = normalizePhone($("auth-phone").value);
 
     if (!email) {
       errorEl.textContent = "Scrie adresa de email.";
@@ -104,6 +104,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (mode === "signup") {
         if (!name) return void (errorEl.textContent = "Scrie numele complet.");
         if (!phone) return void (errorEl.textContent = "Scrie numărul de telefon.");
+        if (!isValidPhone(phone)) {
+          return void (errorEl.textContent = "Numărul de telefon nu pare corect. Exemplu: 0712 345 678.");
+        }
         if (password.length < 8) return void (errorEl.textContent = "Parola trebuie să aibă cel puțin 8 caractere.");
 
         showLoading("Creăm contul...");
@@ -134,6 +137,20 @@ document.addEventListener("DOMContentLoaded", async () => {
   updateModeUI();
 });
 
+// Telefonul se salvează ca text, doar cifre: „0712 345 678” / „+40 712-345-678” → „0712345678”.
+// Numerele din alte țări își păstrează „+” în față.
+function normalizePhone(raw) {
+  let p = String(raw || "").replace(/[\s.\-()\/]/g, "");
+  if (p.startsWith("00")) p = "+" + p.slice(2);
+  if (p.startsWith("+40")) p = "0" + p.slice(3);
+  if (/^7\d{8}$/.test(p)) p = "0" + p; // zeroul din față lipsă
+  return p;
+}
+
+function isValidPhone(p) {
+  return /^0\d{9}$/.test(p) || /^\+\d{8,15}$/.test(p);
+}
+
 // După intrarea în cont: ne asigurăm că există rândul din Voluntari, cu nume și telefon.
 async function afterLogin(session) {
   try {
@@ -149,7 +166,7 @@ async function ensureVolunteerProfile(user) {
   if (!email) return;
   const meta = (user && user.user_metadata) || {};
   const name = (meta.name || "").trim() || email;
-  const phone = (meta.phone || "").trim();
+  const phone = normalizePhone(meta.phone);
 
   const base = `${SUPABASE_URL}/rest/v1/Voluntari`;
   const checkRes = await supaFetch(`${base}?Email=eq.${encodeURIComponent(email)}&select=id,Telefon`);

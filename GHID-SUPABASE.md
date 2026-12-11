@@ -54,6 +54,10 @@ Rulează-l **după** pasul 3.
 
 Dovezile **nu sunt publice**. Le pot deschide doar elevul care le-a încărcat și fondatorii, printr-un link valabil 5 minute.
 
+## Telefonul (deja făcut)
+
+Coloana `Telefon` din Voluntari era de tip număr: pierdea zeroul din față și refuza numerele scrise cu spații. Acum e text (fișierul `supabase/telefon-text.sql`, deja rulat). Aplicația salvează numărul curățat, de exemplu „0712 345 678” sau „+40 712 345 678” devin „0712345678”.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
