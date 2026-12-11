@@ -140,7 +140,7 @@ Rezultat în Supabase → **Advisors → Security Advisor**: 0 erori (înainte 1
 Fișierul [supabase/reparatii-verificare.sql](supabase/reparatii-verificare.sql) nu șterge date. Repară trei lucruri:
 - **orele cu jumătate** (de exemplu 1,5 ore) se pot salva; înainte dădeau eroare, pentru că coloanele de ore acceptau doar numere întregi. Orele existente rămân la fel;
 - un elev **nu-și mai poate trece singur prezența confirmată** la o activitate (se putea, dacă se trecea pe el ca responsabil). Important acum, când fondatorii au butonul „Aprobă tot”;
-- un cont nou **nu mai poate porni cu ore de voluntariat deja aprobate**.
+- regula de creare a contului în Voluntari (orele unui cont nou le pune oricum baza de date, vezi pasul 14).
 
 1. Supabase → **SQL Editor** → **New query**.
 2. Lipește tot fișierul și apasă **Run**. La avertismentul „destructive operations” apasă **Run query**: e din cauza schimbării tipului coloanelor de ore (din număr întreg în număr cu o zecimală), nu se pierde nimic.
@@ -157,6 +157,10 @@ Fișierul [supabase/ore-calculate.sql](supabase/ore-calculate.sql) a fost rulat:
 - `VolunteerEmail` = emailul elevului;
 - `ActivityName` = „Ore transferate din Vic” (pentru activități) sau „Voluntariat Extern · Ore transferate din Vic” (pentru voluntariat);
 - `Hours` = numărul de ore, `Status` = `Approved`.
+
+## Pasul 15 – Reparație la regula contului nou (deja făcut, 12 dec. 2026)
+
+Pasul 13 fusese rulat după pasul 14 și pusese la loc o condiție veche: un elev își putea crea rândul în Voluntari doar dacă avea 0 ore. Cum orele sunt acum calculate din cereri, un elev cu ore deja aprobate, dar fără rând în Voluntari, ar fi fost blocat. Fișierul [supabase/voluntari-insert.sql](supabase/voluntari-insert.sql) a refăcut regula fără această condiție. Nu a modificat date, iar orele tot nu pot fi trimise de elev: baza de date le recalculează la fiecare salvare.
 
 ## Ce face fiecare regulă (pe scurt)
 
