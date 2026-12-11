@@ -2106,7 +2106,8 @@ function isJoinedActivity(activity) {
 // =====================================================================
 // Parcursul elevului (regulile AUSF, confirmate de asociație):
 //   • certificat la 120 de ore = 100 de ore de activități + 20 de ore de voluntariat;
-//   • hackathonul e ultima parte a formării: se începe pe la ~90 de ore
+//   • hackathonul e ultima parte a formării: se intră de la 90 de ore aprobate în total,
+//     DIN CARE minim 20 de ore de voluntariat (ex. 70 + 20 da; 100 + 10 nu),
 //     și durează 20–30 de ore, care se adaugă la orele de ACTIVITĂȚI (din cele 100);
 //   • hackathon doar de 2 ori pe an: la începutul primăverii și al toamnei.
 // Orele de hackathon nu au încă evidență separată (vine în Etapa 3).
@@ -2115,6 +2116,19 @@ const JOURNEY_GOAL_TOTAL = 120;
 const JOURNEY_GOAL_VOLUNTEERING = 20;
 const JOURNEY_GOAL_ACTIVITIES = JOURNEY_GOAL_TOTAL - JOURNEY_GOAL_VOLUNTEERING; // 100
 const JOURNEY_HACKATHON_UNLOCK = 90;
+const JOURNEY_HACKATHON_MIN_VOLUNTEERING = 20;
+
+// Cine poate intra la hackathon: 90 de ore aprobate în total, din care minim 20 de voluntariat.
+// Aceeași regulă e verificată și în Supabase (supabase/ore-calculate.sql).
+function getHackathonEligibility(activityHours, volunteeringHours) {
+    const act = Math.max(0, Number(activityHours || 0));
+    const vol = Math.max(0, Number(volunteeringHours || 0));
+    const total = act + vol;
+    const missingTotal = Math.max(0, JOURNEY_HACKATHON_UNLOCK - total);
+    const missingVol = Math.max(0, JOURNEY_HACKATHON_MIN_VOLUNTEERING - vol);
+    return { ok: missingTotal === 0 && missingVol === 0, total, vol, missingTotal, missingVol };
+}
+window.getHackathonEligibility = getHackathonEligibility;
 const JOURNEY_HACKATHON_MIN_HOURS = 20;
 const JOURNEY_HACKATHON_MAX_HOURS = 30;
 const HACKATHON_SESSION_MONTHS = [2, 8]; // martie, septembrie (lunile încep de la 0)
@@ -2292,8 +2306,9 @@ function renderJourney() {
 
     const actLeft = JOURNEY_GOAL_ACTIVITIES - actCounted;
     const volLeft = JOURNEY_GOAL_VOLUNTEERING - volCounted;
-    const toHackathon = Math.max(0, JOURNEY_HACKATHON_UNLOCK - total);
-    const hackathonUnlocked = total >= JOURNEY_HACKATHON_UNLOCK;
+    const eligibility = getHackathonEligibility(act, vol);
+    const toHackathon = eligibility.missingTotal;
+    const hackathonUnlocked = eligibility.ok;
     const finished = total >= JOURNEY_GOAL_TOTAL;
     const session = getNextHackathonSession();
     // Din hackathon.js (dacă e încărcat): orele de hackathon finalizate și certificatul emis.
@@ -2321,7 +2336,9 @@ function renderJourney() {
                 ? `${formatHours(hackHours)} ore · gata!`
                 : hackathonUnlocked
                     ? `Poți intra · sesiunea: ${session.label}`
-                    : `Pe la ${JOURNEY_HACKATHON_UNLOCK} de ore · ${JOURNEY_HACKATHON_MIN_HOURS}–${JOURNEY_HACKATHON_MAX_HOURS} ore`,
+                    : eligibility.missingTotal === 0
+                        ? `Îți mai trebuie ${formatHours(eligibility.missingVol)} ore de voluntariat`
+                        : `De la ${JOURNEY_HACKATHON_UNLOCK} de ore, din care ${JOURNEY_HACKATHON_MIN_VOLUNTEERING} de voluntariat`,
             state: hackathonDone ? 'done' : hackathonUnlocked ? 'current' : 'locked'
         },
         {
@@ -2353,11 +2370,19 @@ function renderJourney() {
         const nearSessionNote = toHackathon <= 15
             ? ` Următoarea sesiune de hackathon: ${session.label}.`
             : '';
+        let hackText;
+        if (eligibility.missingTotal === 0) {
+            // Are destule ore în total, dar nu și cele 20 de voluntariat.
+            hackText = `<strong>Următorul pas:</strong> ai destule ore, dar ca să intri la hackathon îți mai trebuie <strong>${formatHours(eligibility.missingVol)} ore de voluntariat</strong> (minim ${JOURNEY_HACKATHON_MIN_VOLUNTEERING}).`;
+        } else {
+            hackText = `<strong>Următorul pas:</strong> mai ai ${formatHours(toHackathon)} ore până la ${JOURNEY_HACKATHON_UNLOCK}, de la care poți intra la hackathon`
+                + (eligibility.missingVol > 0
+                    ? `; din ele, minim ${formatHours(eligibility.missingVol)} trebuie să fie de voluntariat.`
+                    : '.');
+        }
         next = {
-            text: `<strong>Următorul pas:</strong> mai ai ${formatHours(toHackathon)} ore până poți intra la hackathon (pe la ${JOURNEY_HACKATHON_UNLOCK})`
-                + (volLeft > 0 ? `, iar din voluntariat îți mai lipsesc ${formatHours(volLeft)} ore.` : '.')
-                + nearSessionNote,
-            button: 'Vezi activitățile',
+            text: hackText + nearSessionNote,
+            button: eligibility.missingTotal === 0 ? 'Adaugă voluntariat' : 'Vezi activitățile',
             tab: 'current-activities'
         };
     }

@@ -1,7 +1,7 @@
 // =====================================================================
 //  Hackathon și certificat (Etapa 3). Tabele: hackathoane, hackathon_inscrieri,
 //  certificate (supabase/hackathon.sql).
-//   • Elevul vede sesiunile, se înscrie de la ~90 de ore, își vede orele
+//   • Elevul vede sesiunile, se înscrie de la 90 de ore (din care 20 de voluntariat), își vede orele
 //     de hackathon și certificatul (când e emis).
 //   • Fondatorii creează sesiuni, deschid/închid înscrierile, trec orele
 //     de hackathon (se adaugă la activități) și emit certificatele.
@@ -247,8 +247,12 @@ function hkRenderElev() {
     }
 
     const ore = hkOreAprobateMele();
+    const elig = getHackathonEligibility(currentVolunteerHoursApproved, currentVolunteerHoursApprovedV2);
     const terminat = hackathonOreMele >= 20;
-    const poate = ore >= HK_ORE_INSCRIERE && !terminat;
+    const poate = elig.ok && !terminat;
+    const cePlipseste = [];
+    if (elig.missingTotal > 0) cePlipseste.push(`${formatHours(elig.missingTotal)} ore în total`);
+    if (elig.missingVol > 0) cePlipseste.push(`${formatHours(elig.missingVol)} ore de voluntariat`);
     const sesiune = getNextHackathonSession();
     const deschise = hkSesiuni.filter(s => s.inscrieri_deschise);
     const azi = new Date().toISOString().slice(0, 10);
@@ -261,9 +265,9 @@ function hkRenderElev() {
                     ? `Ai terminat hackathonul: ${formatHours(hackathonOreMele)} ore!`
                     : poate
                         ? 'Poți participa la hackathon!'
-                        : `Te poți înscrie de la ${HK_ORE_INSCRIERE} de ore aprobate`}</div>
+                        : `Te poți înscrie de la ${HK_ORE_INSCRIERE} de ore aprobate, din care ${JOURNEY_HACKATHON_MIN_VOLUNTEERING} de voluntariat`}</div>
                 <div class="hk-hero-sub">
-                    Ai <strong>${formatHours(ore)}</strong> ore aprobate${poate ? '' : ` · îți mai trebuie ${formatHours(HK_ORE_INSCRIERE - ore)}`}.
+                    Ai <strong>${formatHours(ore)}</strong> ore aprobate, din care <strong>${formatHours(elig.vol)}</strong> de voluntariat${poate || terminat || !cePlipseste.length ? '' : ` · îți mai trebuie ${cePlipseste.join(' și ')}`}.
                     Hackathonul durează 20–30 de ore, în care facilitezi activități pentru alți copii; orele se adaugă la activități.
                     Sesiuni: la începutul primăverii și al toamnei · următoarea: <strong>${escapeHtml(sesiune.label)}</strong>.
                 </div>
@@ -285,7 +289,7 @@ function hkRenderElev() {
             } else if (poate) {
                 actiune = `<button type="button" class="add-btn" data-hk="inscrie" data-id="${s.id}">Mă înscriu</button>`;
             } else {
-                actiune = `<button type="button" class="add-btn" disabled title="De la ${HK_ORE_INSCRIERE} de ore">Mă înscriu</button>`;
+                actiune = `<button type="button" class="add-btn" disabled title="De la ${HK_ORE_INSCRIERE} de ore, din care ${JOURNEY_HACKATHON_MIN_VOLUNTEERING} de voluntariat">Mă înscriu</button>`;
             }
             return `
                 <div class="hk-session">

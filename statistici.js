@@ -224,7 +224,7 @@ function stRender() {
             ${stCard(stNr(s.ore_luna_asta), 'ore luna asta', { hint: `${stNr(s.ore_totale)} ore aprobate în total` })}
             ${stCard(stNr(deVerificat), 'cereri de ore de verificat', { ton: deVerificat ? 'warn' : '', tab: 'volunteer-stats', hint: deVerificat ? 'Deschide Voluntari →' : 'Totul e la zi' })}
             ${stCard(stNr(cotDeVerificat), 'plăți de verificat', { ton: cotDeVerificat ? 'warn' : '', tab: 'payments', hint: `${stNr(s.cotizatie_restanta)} elevi cu cotizația restantă` })}
-            ${stCard(stNr(s.pot_intra_hackathon), 'pot intra la hackathon', { hint: 'între 90 și 119 ore', tab: 'hackathon' })}
+            ${stCard(stNr(s.pot_intra_hackathon), 'pot intra la hackathon', { hint: '90+ ore, din care 20 de voluntariat', tab: 'hackathon' })}
             ${stCard(stNr(s.gata_de_certificat), 'gata de certificat', { ton: Number(s.gata_de_certificat) ? 'ok' : '', hint: `${stNr(s.certificate_emise)} certificate emise`, tab: 'hackathon' })}
         </div>
 

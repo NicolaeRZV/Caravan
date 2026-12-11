@@ -194,6 +194,7 @@ begin
   with elevi as (
     select lower(trim(v."Email")) as email,
            coalesce(v."OreVoluntariat", 0) + coalesce(v."OreAprobateV2", 0) as ore,
+           coalesce(v."OreAprobateV2", 0) as ore_vol,
            coalesce(nullif(trim(v."Departament"), ''), 'Nespecificat') as dept
     from public."Voluntari" v
     where coalesce(v."Privilegii", '') <> 'Owner'
@@ -224,7 +225,8 @@ begin
     'cotizatii_de_verificat', (select count(*) from public."Cotizatii" where status = 'In verificare'),
     'cotizatie_la_zi', (select count(*) from elevi where email in (select email from cotizatie_la_zi)),
     'cotizatie_restanta', (select count(*) from elevi where email not in (select email from cotizatie_la_zi)),
-    'pot_intra_hackathon', (select count(*) from elevi where ore >= 90 and ore < 120),
+    -- hackathon: 90 de ore în total, din care minim 20 de voluntariat
+    'pot_intra_hackathon', (select count(*) from elevi where ore >= 90 and ore_vol >= 20 and ore < 120),
     'gata_de_certificat', (select count(*) from elevi where ore >= 120
                              and email not in (select lower(email) from public.certificate)),
     'certificate_emise', (select count(*) from public.certificate),

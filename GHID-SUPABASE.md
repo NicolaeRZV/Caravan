@@ -133,6 +133,18 @@ Rezultat în Supabase → **Advisors → Security Advisor**: 0 erori (înainte 1
 - „GraphQL”: aplicația nu folosește GraphQL;
 - „Signed-in users can execute”: funcții de care aplicația are nevoie.
 
+## Pasul 14 – Orele se calculează din cereri (deja făcut, 12 dec. 2026)
+
+Fișierul [supabase/ore-calculate.sql](supabase/ore-calculate.sql) a fost rulat:
+- **Contoarele de ore** din Voluntari (OreVoluntariat, OreAprobateV2, OreNeaprobate, OreNeaprobateV2) sunt calculate de baza de date din cereri (Participari) și din orele de hackathon, la fiecare schimbare. Nu mai pot ajunge să nu se potrivească.
+- **Orele pot avea zecimale** (ex. 1,5 ore).
+- **Hackathonul**: înscrierea cere minim 90 de ore aprobate în total, **din care minim 20 de voluntariat**.
+
+**Important pentru fondatori:** dacă scrieți ore direct în coloanele de ore din Table Editor, ele sunt înlocuite la următoarea schimbare cu valoarea calculată. Pentru ore vechi (de ex. din Vic), adăugați în **Participari** un rând cu:
+- `VolunteerEmail` = emailul elevului;
+- `ActivityName` = „Ore transferate din Vic” (pentru activități) sau „Voluntariat Extern · Ore transferate din Vic” (pentru voluntariat);
+- `Hours` = numărul de ore, `Status` = `Approved`.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
