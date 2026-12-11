@@ -68,6 +68,22 @@ Ca data voluntariatului să fie salvată separat (utilă la export și rapoarte)
 
 Până rulezi pasul acesta, aplicația merge oricum: pune data în numele cererii (de exemplu „Voluntariat Extern · Filarmonica Ploiești · 6 dec. 2026”).
 
+## Pasul 8 – Hackathon și certificat (Etapa 3)
+
+Rulează-l **după** pasul 3.
+
+1. **SQL Editor** → **New query**.
+2. Copiază tot conținutul fișierului `supabase/hackathon.sql`, lipește-l și apasă **Run**.
+3. Trebuie să apară **Success**. În **Table Editor** apar trei tabele noi: **hackathoane**, **hackathon_inscrieri** și **certificate**.
+4. Verificare, cu contul de fondator, în tab-ul „Hackathon”:
+   - creează o sesiune de test și apasă **Deschide înscrierile**;
+   - cu un cont de test de elev care are cel puțin 90 de ore, apasă **Mă înscriu**; cu unul sub 90 de ore, butonul trebuie să fie inactiv;
+   - ca fondator, trece orele (de exemplu 20) și apasă **Finalizează**: orele se adaugă automat la activitățile elevului;
+   - la elevii cu 120+ ore apare **Emite certificatul**: marchează că elevul a primit certificatul (modelul oficial îl fac fondatoarele).
+5. La final șterge sesiunea de test din **Table Editor → hackathoane** (se șterg și înscrierile ei; orele trecute de test se scad automat).
+
+Ce verifică serverul, nu doar aplicația: înscrierea doar cât e deschisă și doar de la 90 de ore; elevul nu-și poate trece singur ore; certificatele le emit doar fondatorii.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
@@ -77,6 +93,9 @@ Până rulezi pasul acesta, aplicația merge oricum: pune data în numele cereri
 | ChecklistACTIVITYS | vede tot; își bifează doar sarcinile lui | la fel | tot |
 | Participari | vede cererile lui; trimite ore spre aprobare | confirmă sau respinge prezența la activitățile lui | tot |
 | Cotizatii | vede și trimite doar plățile lui; poate șterge o plată cât e „În verificare” | la fel | vede tot, confirmă sau respinge |
+| hackathoane | vede sesiunile | la fel | creează, deschide/închide înscrierile |
+| hackathon_inscrieri | se înscrie (de la 90 ore, cât e deschis) sau se retrage; vede doar înscrierile lui | la fel | vede tot, trece orele |
+| certificate | vede doar certificatul lui | la fel | emite certificate |
 
 Fără cont nu se mai poate citi nimic, nici numerele de telefon.
 

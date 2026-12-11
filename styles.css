@@ -1938,3 +1938,135 @@ nav.tabs::-webkit-scrollbar { display: none; }
     .vol-history-date { flex-basis: auto; }
     .vol-history-main { flex-basis: 100%; order: 3; }
 }
+
+/* ---------- Hackathon și certificat ---------- */
+.hk-hero {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 18px 20px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+}
+
+.hk-hero--ok {
+    background: linear-gradient(135deg, var(--brand-50) 0%, var(--sun-50) 100%);
+    border-color: var(--brand-100);
+}
+
+.hk-hero-icon { font-size: 1.9rem; line-height: 1; }
+.hk-hero-title { font-weight: 750; font-size: 1.05rem; color: var(--ink); margin-bottom: 4px; }
+.hk-hero-sub { font-size: 0.9rem; color: var(--ink-2); line-height: 1.5; }
+
+.hk-session {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.hk-session-name { font-weight: 700; color: var(--ink); }
+.hk-session-meta { font-size: 0.84rem; color: var(--muted); }
+
+.hk-session-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.hk-session-actions .add-btn { padding: 8px 16px; font-size: 0.86rem; }
+.hk-session-actions .join-quick-cancel-btn { width: auto; padding: 8px 16px; font-size: 0.86rem; }
+
+.add-btn:disabled {
+    background: #cbd5e1;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.hk-link-btn {
+    border: none;
+    background: none;
+    color: var(--c-danger);
+    font-weight: 650;
+    font-size: 0.84rem;
+    cursor: pointer;
+    padding: 4px;
+}
+
+.hk-link-btn:hover { text-decoration: underline; }
+
+.hk-cert {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    border: 1px dashed #cbd5e1;
+    background: var(--line-2);
+}
+
+.hk-cert--ok {
+    border: 1px solid #f5e08a;
+    background: linear-gradient(135deg, var(--sun-50) 0%, #fff 100%);
+}
+
+.hk-cert-icon { font-size: 1.8rem; }
+.hk-cert-body { flex: 1; min-width: 180px; }
+.hk-cert-title { font-weight: 700; color: var(--ink); }
+.hk-cert-sub { font-size: 0.85rem; color: var(--muted); }
+.hk-cert .add-btn { text-decoration: none; }
+
+.hk-admin-session {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 10px;
+    background: var(--line-2);
+}
+
+.hk-admin-session > .hk-session { border: none; }
+
+.hk-reg-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.hk-reg {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+}
+
+.hk-reg-main { flex: 1; min-width: 180px; }
+
+.hk-reg-hours {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hk-reg-hours input {
+    width: 72px;
+    padding: 7px 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+}
+
+.hk-reg a.volunteer-rank-add-btn { text-decoration: none; }

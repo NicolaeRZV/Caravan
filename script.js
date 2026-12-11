@@ -300,6 +300,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderAll();
     setDefaultDate();
     if (typeof initCotizatie === 'function') await initCotizatie();
+    if (typeof initHackathon === 'function') await initHackathon();
 });
 
 // Încarcă activitățile și checklistul din Supabase (cotizația se încarcă în cotizatie.js)
@@ -2136,6 +2137,10 @@ function renderJourney() {
     const hackathonUnlocked = total >= JOURNEY_HACKATHON_UNLOCK;
     const finished = total >= JOURNEY_GOAL_TOTAL;
     const session = getNextHackathonSession();
+    // Din hackathon.js (dacă e încărcat): orele de hackathon finalizate și certificatul emis.
+    const hackHours = typeof hackathonOreMele !== 'undefined' ? Number(hackathonOreMele || 0) : 0;
+    const certificate = typeof certificatulMeu !== 'undefined' ? certificatulMeu : null;
+    const hackathonDone = hackHours >= JOURNEY_HACKATHON_MIN_HOURS;
 
     const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
     const lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
@@ -2153,33 +2158,38 @@ function renderJourney() {
         },
         {
             title: 'Hackathon',
-            meta: finished
-                ? 'Gata!'
+            meta: hackathonDone
+                ? `${formatHours(hackHours)} ore · gata!`
                 : hackathonUnlocked
                     ? `Poți intra · sesiunea: ${session.label}`
                     : `Pe la ${JOURNEY_HACKATHON_UNLOCK} de ore · ${JOURNEY_HACKATHON_MIN_HOURS}–${JOURNEY_HACKATHON_MAX_HOURS} ore`,
-            state: finished ? 'done' : hackathonUnlocked ? 'current' : 'locked'
+            state: hackathonDone ? 'done' : hackathonUnlocked ? 'current' : 'locked'
         },
         {
             title: 'Certificat',
-            meta: finished ? 'Ai strâns toate orele!' : `La ${JOURNEY_GOAL_TOTAL} de ore`,
-            state: finished ? 'done' : 'locked'
+            meta: certificate
+                ? `Emis pe ${formatShortDate(certificate.data_emiterii)}`
+                : finished ? 'Fondatorii îl pregătesc' : `La ${JOURNEY_GOAL_TOTAL} de ore`,
+            state: certificate ? 'done' : finished ? 'current' : 'locked'
         }
     ];
 
     let next;
-    if (finished) {
+    if (certificate) {
+        next = {
+            text: '<strong>Felicitări!</strong> Certificatul tău a fost emis. Îl primești de la fondatoare.',
+            button: 'Detalii',
+            tab: 'hackathon'
+        };
+    } else if (finished) {
         next = { text: `<strong>Felicitări!</strong> Ai strâns toate cele ${JOURNEY_GOAL_TOTAL} de ore. Fondatorii îți pregătesc certificatul.` };
     } else if (hackathonUnlocked) {
         next = {
             text: `<strong>Poți intra la hackathon!</strong> Următoarea sesiune: <strong>${session.label}</strong>. Hackathonul durează ${JOURNEY_HACKATHON_MIN_HOURS}–${JOURNEY_HACKATHON_MAX_HOURS} de ore, facilitezi activități pentru alți copii, iar orele se adaugă la activități.`
                 + (volLeft > 0 ? ` Nu uita de cele ${formatHours(volLeft)} ore de voluntariat.` : '')
         };
-        if (volLeft > 0) {
-            next.button = 'Trimite ore de voluntariat';
-            next.tab = 'current-activities';
-            next.focus = 'quick-volunteer-hours';
-        }
+        next.button = 'Mergi la hackathon';
+        next.tab = 'hackathon';
     } else {
         const nearSessionNote = toHackathon <= 15
             ? ` Următoarea sesiune de hackathon: ${session.label}.`

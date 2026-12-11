@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Un strop de fericire - AUSF</title>
-    <link rel="stylesheet" href="styles.css?v=11">
+    <link rel="stylesheet" href="styles.css?v=12">
     <meta name="theme-color" content="#0b8a43">
 </head>
 <body>
@@ -52,6 +52,7 @@
             <button class="tab-btn" data-tab="my-activitys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14l2 2 4-4"/></svg><span>Organizez</span></button>
             <button class="tab-btn" data-tab="checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M3 20l2 2 3-3M12 6h9M12 13h9M12 20h9"/></svg><span>Checklist</span></button>
             <button class="tab-btn" data-tab="total-hours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Ore</span></button>
+            <button class="tab-btn" data-tab="hackathon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Hackathon</span></button>
             <button class="tab-btn" data-tab="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg><span>Cotizație</span></button>
             <button class="tab-btn owner-only" data-tab="volunteer-stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Voluntari</span></button>
         </nav>
@@ -207,6 +208,69 @@
         </div>
 
         <!-- Cotizație -->
+        <!-- Hackathon + certificat (hackathon.js) -->
+        <div class="tab-content" id="hackathon">
+            <div class="content-box">
+                <div class="section-header">
+                    <h2>Hackathon și certificat</h2>
+                    <p class="section-subtitle">Ultima parte a formării: 20–30 de ore, de la aproximativ 90 de ore aprobate</p>
+                </div>
+                <div id="hk-elev" class="content-box">
+                    <div class="vol-history-empty">Se încarcă…</div>
+                </div>
+
+                <div class="form-box owner-only">
+                    <div class="box-header">
+                        <h3>Sesiune nouă de hackathon</h3>
+                        <p class="box-subtitle">Doar fondatorii. Sesiunile sunt la începutul primăverii și al toamnei.</p>
+                    </div>
+                    <form id="hk-nou-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="hk-nou-nume">Nume</label>
+                                <input type="text" id="hk-nou-nume" maxlength="120" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="hk-nou-sezon">Sezon</label>
+                                <select id="hk-nou-sezon">
+                                    <option value="primavara">Primăvara (martie)</option>
+                                    <option value="toamna">Toamna (septembrie)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="hk-nou-start">Începe pe</label>
+                                <input type="date" id="hk-nou-start" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="hk-nou-sfarsit">Se termină pe</label>
+                                <input type="date" id="hk-nou-sfarsit" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="submit-btn" style="max-width: 280px;">Creează sesiunea</button>
+                        <div id="hk-nou-mesaj" class="form-hint" role="status"></div>
+                    </form>
+                </div>
+
+                <div class="history-box owner-only">
+                    <div class="box-header">
+                        <h3>Sesiuni și înscriși</h3>
+                        <p class="box-subtitle">Deschide înscrierile, iar la final trece orele de hackathon (se adaugă la activități).</p>
+                    </div>
+                    <div id="hk-fondatori-lista" class="content-box"></div>
+                </div>
+
+                <div class="history-box owner-only">
+                    <div class="box-header">
+                        <h3>Certificate</h3>
+                        <p class="box-subtitle">Verifică orele, apoi marchează certificatul ca emis. Certificatul oficial îl faceți pe modelul vostru; elevul vede doar data emiterii.</p>
+                    </div>
+                    <div id="hk-fondatori-certificate"></div>
+                </div>
+            </div>
+        </div>
+
         <div class="tab-content" id="payments">
             <div class="content-box">
                 <div class="section-header">
@@ -514,8 +578,9 @@
     </div>
 
     <script src="supabase-api.js?v=9"></script>
-    <script src="script.js?v=9"></script>
+    <script src="script.js?v=10"></script>
     <script src="cotizatie.js?v=9"></script>
+    <script src="hackathon.js?v=2"></script>
 </body>
 </html>
 
