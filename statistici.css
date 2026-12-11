@@ -92,3 +92,7 @@ button.st-kpi:focus-visible { outline: none; box-shadow: var(--ring); }
     .st-bar-lbl { font-size: 0.62rem; }
     .st-export .add-btn { flex: 1 1 100%; }
 }
+
+/* Buton „Instalează” (pwa.js) – apare doar pe Android/Chrome când se poate instala */
+#pwa-install-btn[hidden] { display: none !important; }
+#pwa-install-btn { white-space: nowrap; }

@@ -131,12 +131,21 @@ function stListaOrizontala(randuri, cheieNume, cheieNr) {
     }).join('')}</div>`;
 }
 
+const ST_STATUS_RO = {
+    Pending: 'În așteptare', Approved: 'Aprobat', Declined: 'Respins',
+    Inscris: 'Înscris', Retras: 'Retras', Finalizat: 'Finalizat'
+};
+function stStatusRo(v) {
+    if (v === null || v === undefined || v === '') return '—';
+    return ST_STATUS_RO[v] || String(v);
+}
+
 function stDetaliiIstoric(r) {
     const d = r.detalii || {};
     const parti = [];
     if (d.activitate) parti.push(d.activitate);
     if (d.ore != null) parti.push(`${formatHours(Number(d.ore))} ore`);
-    if (d.din !== undefined && d.in !== undefined && d.din !== d.in) parti.push(`${d.din ?? '—'} → ${d.in ?? '—'}`);
+    if (d.din !== undefined && d.in !== undefined && d.din !== d.in) parti.push(`${stStatusRo(d.din)} → ${stStatusRo(d.in)}`);
     if (d.suma != null) parti.push(`${stNr(d.suma)} lei`);
     if (d.cod) parti.push(d.cod);
     if (d.motiv) parti.push(`motiv: ${d.motiv}`);
@@ -189,7 +198,7 @@ function stRender() {
         root.innerHTML = `
             <div class="hk-hero"><div class="hk-hero-icon">📊</div><div>
                 <div class="hk-hero-title">Statisticile nu sunt încă activate</div>
-                <div class="hk-hero-sub">Trebuie rulat o dată fișierul <code>supabase/istoric-statistici.sql</code> în Supabase (pasul 10 din ghid). Exportul de mai jos merge și până atunci.</div>
+                <div class="hk-hero-sub">Trebuie rulat o dată fișierul <code>supabase/istoric-statistici.sql</code> în Supabase (pasul 11 din ghid). Exportul de mai jos merge și până atunci.</div>
             </div></div>${exportBox}`;
         return;
     }
@@ -402,3 +411,17 @@ async function initStatistici() {
         }
     });
 }
+
+// Pornește singur când script.js marchează contul ca fondator (body.is-owner),
+// fără să fie nevoie de modificări în script.js.
+(function () {
+    const porneste = () => {
+        if (document.body.classList.contains('is-owner')) initStatistici();
+    };
+    const start = () => {
+        porneste();
+        new MutationObserver(porneste).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+    else start();
+})();

@@ -6,6 +6,14 @@
     <title>Un strop de fericire - AUSF</title>
     <link rel="stylesheet" href="styles.css?v=14">
     <meta name="theme-color" content="#0b8a43">
+    <link rel="stylesheet" href="statistici.css?v=1">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="AUSF">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
     <header class="app-header">
@@ -34,6 +42,7 @@
                     <span id="user-email" class="user-email"></span>
                 </div>
                 <div class="user-avatar" id="user-avatar" aria-hidden="true"></div>
+                <button id="pwa-install-btn" class="logout-btn" type="button" hidden title="Instalează aplicația pe telefon">⬇︎ Instalează</button>
                 <button id="logout-btn" class="logout-btn" onclick="handleLogout()" title="Ieșire din cont">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
                     <span>Ieșire</span>
@@ -58,6 +67,7 @@
             <button class="tab-btn" data-tab="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg><span>Cotizație</span></button>
             <button class="tab-btn facilitator-only" data-tab="participanti" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Participanți</span></button>
             <button class="tab-btn owner-only" data-tab="volunteer-stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Voluntari</span></button>
+            <button class="tab-btn owner-only" data-tab="statistici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg><span>Statistici</span></button>
         </nav>
 
         <!-- Current Activities Tab -->
@@ -405,6 +415,11 @@
             </div>
         </div>
 
+        <!-- Statistici, istoric și export (statistici.js) -->
+        <div class="tab-content owner-only" id="statistici">
+            <div class="content-box" id="st-root"></div>
+        </div>
+
         <div class="tab-content owner-only" id="volunteer-stats">
             <div class="content-box">
                 <div class="section-header">
@@ -627,6 +642,8 @@
     <script src="cotizatie.js?v=11"></script>
     <script src="hackathon.js?v=4"></script>
     <script src="notite.js?v=1"></script>
+    <script src="statistici.js?v=1"></script>
+    <script src="pwa.js?v=1"></script>
     <script src="situatie.js?v=1"></script>
 </body>
 </html>
