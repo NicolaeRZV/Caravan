@@ -133,6 +133,17 @@ Rezultat în Supabase → **Advisors → Security Advisor**: 0 erori (înainte 1
 - „GraphQL”: aplicația nu folosește GraphQL;
 - „Signed-in users can execute”: funcții de care aplicația are nevoie.
 
+## Pasul 13 – Reparații după verificare (deja făcut, 12 dec. 2026)
+
+Fișierul [supabase/reparatii-verificare.sql](supabase/reparatii-verificare.sql) nu șterge date. Repară trei lucruri:
+- **orele cu jumătate** (de exemplu 1,5 ore) se pot salva; înainte dădeau eroare, pentru că coloanele de ore acceptau doar numere întregi. Orele existente rămân la fel;
+- un elev **nu-și mai poate trece singur prezența confirmată** la o activitate (se putea, dacă se trecea pe el ca responsabil). Important acum, când fondatorii au butonul „Aprobă tot”;
+- un cont nou **nu mai poate porni cu ore de voluntariat deja aprobate**.
+
+1. Supabase → **SQL Editor** → **New query**.
+2. Lipește tot fișierul și apasă **Run**. La avertismentul „destructive operations” apasă **Run query**: e din cauza schimbării tipului coloanelor de ore (din număr întreg în număr cu o zecimală), nu se pierde nimic.
+3. Trebuie să apară **Success**.
+
 ## Pasul 14 – Orele se calculează din cereri (deja făcut, 12 dec. 2026)
 
 Fișierul [supabase/ore-calculate.sql](supabase/ore-calculate.sql) a fost rulat:

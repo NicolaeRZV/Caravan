@@ -3634,7 +3634,7 @@ async function approveVolunteerPendingHours(volunteerId) {
 async function loadPendingParticipationsForOwner() {
     if (!isOwner) return;
     try {
-        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityId,ActivityName,Hours,Status,${encodeURIComponent(PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY)}&Status=eq.Pending&${encodeURIComponent(PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY)}=eq.Acepted`, {
+        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityId,ActivityName,Hours,Status,${encodeURIComponent(PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY)}&Status=eq.Pending&or=${encodeURIComponent(`("${PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY}".eq.Acepted,ActivityId.is.null)`)}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -3642,7 +3642,7 @@ async function loadPendingParticipationsForOwner() {
         });
         if (!res.ok) {
             // fallback to alternative no-space column name
-            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityId,ActivityName,Hours,Status,${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}&Status=eq.Pending&${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}=eq.Acepted`, {
+            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityId,ActivityName,Hours,Status,${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}&Status=eq.Pending&or=${encodeURIComponent(`(${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}.eq.Acepted,ActivityId.is.null)`)}`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
