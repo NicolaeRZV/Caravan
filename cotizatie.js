@@ -426,6 +426,7 @@ function cotRenderTot() {
     cotRenderSituatie();
     cotRenderMele();
     cotRenderFondatori();
+    if (typeof renderSituatie === 'function') renderSituatie();
 }
 
 async function cotReincarca() {

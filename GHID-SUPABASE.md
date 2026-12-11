@@ -84,6 +84,30 @@ Rulează-l **după** pasul 3.
 
 Ce verifică serverul, nu doar aplicația: înscrierea doar cât e deschisă și doar de la 90 de ore; elevul nu-și poate trece singur ore; certificatele le emit doar fondatorii.
 
+## Pasul 9 – Notițele fondatorilor și „Activism civic”
+
+Fișierul `supabase/notite-facilitator.sql` face două lucruri:
+- creează tabelul **notite**, unde fiecare fondator își scrie idei în tab-ul „Ale mele” (le vede doar el);
+- redenumește departamentul „Activitati ciclism” în „Activism civic” acolo unde apare deja.
+
+1. Supabase → **SQL Editor** → **New query**.
+2. Copiază tot fișierul `supabase/notite-facilitator.sql`, lipește-l și apasă **Run**. Dacă apare avertismentul „destructive operations”, e din cauza liniilor „drop policy if exists”; apasă **Run query**.
+3. Trebuie să apară **Success**. În **Table Editor** apare tabelul **notite**.
+
+Până îl rulezi, notițele se salvează doar pe dispozitivul pe care au fost scrise.
+
+Rangul **Facilitator** nu are nevoie de nimic în Supabase: apare direct în lista de ranguri din tab-ul Voluntari.
+
+## Pasul 10 – Lista de participanți pentru facilitatori
+
+Fișierul `supabase/facilitatori.sql` le permite facilitatorilor (rang **Facilitator**) și fondatorilor să vadă, în tab-ul **Participanți**, ce a bifat fiecare elev în checklist. Facilitatorii primesc doar numele, emailul și rangul elevilor, fără telefon sau ore. Fișierul nu modifică și nu șterge date.
+
+1. Supabase → **SQL Editor** → **New query**.
+2. Copiază tot fișierul `supabase/facilitatori.sql`, lipește-l și apasă **Run**.
+3. Trebuie să apară **Success**.
+
+Ca cineva să fie facilitator, fondatorul îi schimbă rangul în **Facilitator** din tab-ul Voluntari. Tab-ul „Participanți” îi apare după ce se reconectează.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
@@ -96,6 +120,8 @@ Ce verifică serverul, nu doar aplicația: înscrierea doar cât e deschisă și
 | hackathoane | vede sesiunile | la fel | creează, deschide/închide înscrierile |
 | hackathon_inscrieri | se înscrie (de la 90 ore, cât e deschis) sau se retrage; vede doar înscrierile lui | la fel | vede tot, trece orele |
 | certificate | vede doar certificatul lui | la fel | emite certificate |
+| notite | nu vede nimic | nu vede nimic | fiecare fondator își vede doar notițele lui |
+| Lista de participanți (funcție) | nu vede nimic | facilitatorii văd nume, email și rang | tot |
 
 Fără cont nu se mai poate citi nimic, nici numerele de telefon.
 

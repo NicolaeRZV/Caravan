@@ -771,7 +771,7 @@ nav.tabs::-webkit-scrollbar { display: none; }
 
 .activity-dept-badge--steam { background: #7c3aed; }
 .activity-dept-badge--diy { background: #ea580c; }
-.activity-dept-badge--activitati-ciclism { background: #16a34a; }
+.activity-dept-badge--activism-civic { background: #16a34a; }
 .activity-dept-badge--fun { background: #db2777; }
 .activity-dept-badge--minte-sanatoasa { background: #0891b2; }
 .activity-dept-badge--book-club { background: #ca8a04; }
@@ -780,7 +780,7 @@ nav.tabs::-webkit-scrollbar { display: none; }
 .activity-card-dept-multi { border-top-color: var(--sun); }
 .activity-card-dept-steam { border-top-color: #7c3aed; }
 .activity-card-dept-diy { border-top-color: #ea580c; }
-.activity-card-dept-activitati-ciclism { border-top-color: #16a34a; }
+.activity-card-dept-activism-civic { border-top-color: #16a34a; }
 .activity-card-dept-fun { border-top-color: #db2777; }
 .activity-card-dept-minte-sanatoasa { border-top-color: #0891b2; }
 .activity-card-dept-book-club { border-top-color: #ca8a04; }
@@ -2070,3 +2070,145 @@ nav.tabs::-webkit-scrollbar { display: none; }
 }
 
 .hk-reg a.volunteer-rank-add-btn { text-decoration: none; }
+
+/* ===== Conturi de fondator: ascundem ce ține de elev ===== */
+body.is-owner .not-owner { display: none !important; }
+
+/* ===== Voluntari: ore de confirmat ===== */
+.vol-approve-banner {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    flex-wrap: wrap;
+    margin: 4px 0 16px; padding: 14px 18px;
+    border-radius: 14px;
+    background: rgba(245, 196, 0, 0.14);
+    border: 1px solid rgba(245, 196, 0, 0.55);
+}
+.vol-approve-banner-sub { font-size: 0.85rem; color: var(--gray); margin-top: 2px; }
+.vol-approve-banner-btn { width: auto; max-width: none; margin: 0; padding: 10px 18px; }
+.payment-item--has-pending { border-left: 4px solid #f5c400; }
+.vol-pending-badge {
+    display: inline-block; margin-left: 6px; padding: 2px 8px;
+    border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    background: #f5c400; color: #3b2f00; vertical-align: middle;
+}
+.vol-pending-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 0.85rem; font-weight: 600; color: var(--dark-gray); margin-bottom: 6px;
+}
+.vol-approve-all-btn { padding: 6px 10px; font-size: 0.8rem; }
+
+/* ===== Notițele fondatorilor ===== */
+.notita {
+    padding: 14px 16px; margin: 0 0 10px;
+    border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 12px;
+    background: #fff;
+}
+.notita-text { white-space: normal; line-height: 1.5; color: var(--dark-gray); word-wrap: break-word; }
+.notita-meta {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-top: 10px; font-size: 0.78rem; color: var(--gray);
+}
+.notita-actiuni { display: flex; gap: 6px; }
+.notita-btn {
+    border: 1px solid rgba(0, 0, 0, 0.12); background: transparent; border-radius: 8px;
+    padding: 4px 10px; font-size: 0.78rem; cursor: pointer; color: var(--dark-gray);
+}
+.notita-btn:hover { background: rgba(0, 0, 0, 0.04); }
+.notita-btn--sterge { color: #c62828; border-color: rgba(198, 40, 40, 0.3); }
+.notita-btn--salveaza { background: #0b8a43; color: #fff; border-color: #0b8a43; }
+.notita-edit {
+    width: 100%; box-sizing: border-box; padding: 10px; border-radius: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.15); font: inherit; resize: vertical;
+}
+.notite-avertisment { margin-bottom: 12px; }
+
+/* ---------- Situația mea (elev) ---------- */
+.situatie:empty { display: none; }
+.situatie {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    padding: 20px 22px;
+    margin-bottom: 20px;
+}
+.sit-head h2 { font-size: 1.15rem; margin: 0 0 14px; }
+.sit-cifre { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+.sit-cifra {
+    display: flex; flex-direction: column; gap: 2px;
+    background: var(--line-2); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 12px 14px;
+    text-align: left; font: inherit; color: inherit;
+}
+button.sit-cifra { cursor: pointer; transition: border-color .15s, transform .15s; }
+button.sit-cifra:hover { border-color: var(--brand-600); transform: translateY(-1px); }
+.sit-val { font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
+.sit-et { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.sit-det { font-size: .82rem; color: var(--muted); }
+.sit-cot-ok { background: var(--brand-50); border-color: var(--brand-100); }
+.sit-cot-ok .sit-val { color: var(--brand-700); }
+.sit-cot-rau { background: var(--c-danger-50); border-color: #fecaca; }
+.sit-cot-rau .sit-val { color: var(--c-danger); }
+.sit-sub h3 { font-size: .95rem; margin: 0 0 8px; }
+.sit-lista { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.sit-lista li {
+    display: grid; grid-template-columns: auto 1fr auto auto; gap: 10px; align-items: center;
+    padding: 9px 12px; border-top: 1px solid var(--line-2); font-size: .92rem;
+}
+.sit-lista li:first-child { border-top: 0; }
+.sit-tip { font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--brand-50); color: var(--brand-700); }
+.sit-tip-voluntariat { background: #eff6ff; color: var(--c-voluntariat); }
+.sit-tip-hackathon { background: #eef2ff; color: #4338ca; }
+.sit-nume { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sit-data { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.sit-ore { font-weight: 700; white-space: nowrap; }
+.sit-gol { color: var(--muted); font-size: .92rem; padding: 10px 0; }
+.sit-mai-mult {
+    margin-top: 8px; background: none; border: 0; padding: 4px 0;
+    color: var(--brand-700); font-weight: 700; cursor: pointer; font: inherit; font-weight: 700;
+}
+
+/* ---------- Bife în checklist ---------- */
+.checklist-toggle {
+    background: none; border: 0; padding: 2px; margin: -2px;
+    font-size: 1.25rem; line-height: 1; cursor: pointer; border-radius: 6px;
+}
+.checklist-toggle:hover { transform: scale(1.12); }
+.checklist-toggle:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
+
+/* ---------- Participanți (facilitatori) ---------- */
+.part-legenda { display: flex; gap: 14px; font-size: .82rem; color: var(--muted); margin: 4px 0 12px; flex-wrap: wrap; }
+.part-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-bottom: 8px; overflow: hidden; }
+.part-card.deschis { border-color: var(--brand-100); box-shadow: var(--shadow-sm); }
+.part-head {
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    background: none; border: 0; padding: 10px 14px; cursor: pointer; text-align: left; font: inherit; color: inherit;
+}
+.part-head:hover { background: var(--line-2); }
+.part-avatar {
+    width: 34px; height: 34px; border-radius: 50%; flex: none;
+    display: grid; place-items: center; font-size: .8rem; font-weight: 800;
+    background: var(--brand-50); color: var(--brand-700);
+}
+.part-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.part-nume { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.part-rang { font-size: .78rem; color: var(--muted); }
+.part-progres { display: flex; align-items: center; gap: 8px; flex: none; }
+.part-bar { width: 90px; height: 8px; border-radius: 999px; background: var(--line-2); overflow: hidden; }
+.part-bar span { display: block; height: 100%; background: var(--brand-600); border-radius: 999px; }
+.part-nr { font-size: .85rem; font-weight: 700; min-width: 36px; text-align: right; }
+.part-sarcini { list-style: none; margin: 0; padding: 4px 14px 12px 60px; }
+.part-sarcini li { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: .92rem; }
+.part-sarcini li.gata span:nth-child(2) { color: var(--brand-700); font-weight: 600; }
+
+@media (max-width: 720px) {
+    .situatie { padding: 16px; }
+    .sit-cifre { grid-template-columns: 1fr 1fr; }
+    .sit-cot { grid-column: 1 / -1; }
+    .sit-val { font-size: 1.3rem; }
+    .sit-lista li { grid-template-columns: 1fr auto; row-gap: 2px; }
+    .sit-tip { grid-column: 1 / -1; justify-self: start; }
+    .sit-data { grid-column: 1; }
+    .part-bar { width: 56px; }
+    .part-sarcini { padding-left: 14px; }
+}

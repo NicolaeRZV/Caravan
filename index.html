@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Un strop de fericire - AUSF</title>
-    <link rel="stylesheet" href="styles.css?v=12">
+    <link rel="stylesheet" href="styles.css?v=14">
     <meta name="theme-color" content="#0b8a43">
 </head>
 <body>
@@ -44,16 +44,19 @@
 
     <main class="app-main">
         <!-- Parcursul elevului în AUSF (completat din script.js → renderJourney) -->
-        <section class="journey" id="journey" aria-label="Progresul tău în AUSF"></section>
+        <section class="journey not-owner" id="journey" aria-label="Progresul tău în AUSF"></section>
+
+        <section class="situatie not-owner" id="situatie" aria-label="Situația mea"></section>
 
         <nav class="tabs" role="tablist" aria-label="Secțiuni">
             <button class="tab-btn active" data-tab="current-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Activități</span></button>
             <button class="tab-btn" data-tab="my-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span>Ale mele</span></button>
             <button class="tab-btn" data-tab="my-activitys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14l2 2 4-4"/></svg><span>Organizez</span></button>
             <button class="tab-btn" data-tab="checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M3 20l2 2 3-3M12 6h9M12 13h9M12 20h9"/></svg><span>Checklist</span></button>
-            <button class="tab-btn" data-tab="total-hours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Ore</span></button>
+            <button class="tab-btn not-owner" data-tab="total-hours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Ore</span></button>
             <button class="tab-btn" data-tab="hackathon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Hackathon</span></button>
             <button class="tab-btn" data-tab="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg><span>Cotizație</span></button>
+            <button class="tab-btn facilitator-only" data-tab="participanti" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Participanți</span></button>
             <button class="tab-btn owner-only" data-tab="volunteer-stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Voluntari</span></button>
         </nav>
 
@@ -75,23 +78,43 @@
                         <span>Adaugă activitate</span>
                     </button>
                 </div>
-                <div id="quick-volunteer-hours"></div>
+                <div id="quick-volunteer-hours" class="not-owner"></div>
             </div>
         </div>
 
         <!-- My Activities Tab -->
         <div class="tab-content" id="my-activities">
             <div class="content-box">
-                <div class="section-header">
+                <div class="section-header not-owner">
                     <h2>Activitățile la care particip</h2>
                     <p class="section-subtitle">Activitățile la care te-ai înscris</p>
                 </div>
-                <div class="activities-container">
+                <div class="section-header owner-only">
+                    <h2>Notițele mele</h2>
+                    <p class="section-subtitle">Idei, observații și lucruri de reținut. Le vezi doar tu.</p>
+                </div>
+                <div class="form-box owner-only">
+                    <form id="notite-form">
+                        <div class="form-group">
+                            <label for="notite-text"><span class="label-icon">📝</span> Notiță nouă</label>
+                            <textarea id="notite-text" rows="4" maxlength="4000" placeholder="ex.: idee de activitate pentru toamnă, cine poate fi facilitator..." required></textarea>
+                        </div>
+                        <p class="form-hint" id="notite-mesaj" role="status"></p>
+                        <button type="submit" class="submit-btn" style="max-width: 280px;">
+                            <span>Salvează notița</span>
+                            <span class="btn-arrow">→</span>
+                        </button>
+                    </form>
+                </div>
+                <div class="history-box owner-only">
+                    <div class="history-content" id="notite-lista"></div>
+                </div>
+                <div class="activities-container not-owner">
                     <div class="activities-grid" id="my-activities-list">
                         <!-- Activities will be populated here -->
                     </div>
                 </div>
-                <div class="action-box">
+                <div class="action-box not-owner">
                     <button class="add-btn" id="add-my-activity">
                         <span class="btn-icon">+</span>
                         <span>Înscrie-te la o activitate</span>
@@ -124,12 +147,17 @@
             <div class="content-box">
                 <div class="section-header">
                     <h2>Checklist</h2>
-                    <p class="section-subtitle">Sarcinile se bifează automat când te înscrii la activitățile legate de ele</p>
+                    <p class="section-subtitle not-owner">Bifează sarcinile pe care le-ai terminat. Facilitatorii văd ce ai bifat. Unele se bifează și singure, când te înscrii la activitatea legată de ele.</p>
+                    <p class="section-subtitle owner-only">Supraveghere: câți elevi au terminat fiecare sarcină</p>
                 </div>
                 <div class="history-box">
-                    <div class="box-header">
+                    <div class="box-header not-owner">
                         <h3>Checklistul meu</h3>
-                        <p class="box-subtitle">Bifa verde înseamnă că ai terminat sarcina</p>
+                        <p class="box-subtitle">Apasă pe pătrățel ca să bifezi sau să debifezi</p>
+                    </div>
+                    <div class="box-header owner-only">
+                        <h3>Sarcinile elevilor</h3>
+                        <p class="box-subtitle">Numărul arată câți elevi au terminat sarcina</p>
                     </div>
                     <div class="history-content" id="checklist-list">
                         <!-- Checklist activities will be rendered here -->
@@ -158,7 +186,7 @@
         </div>
 
         <!-- Total Hours Tab -->
-        <div class="tab-content" id="total-hours">
+        <div class="tab-content not-owner" id="total-hours">
             <div class="content-box">
                 <div class="section-header">
                     <h2>Orele mele</h2>
@@ -215,7 +243,7 @@
                     <h2>Hackathon și certificat</h2>
                     <p class="section-subtitle">Ultima parte a formării: 20–30 de ore, de la aproximativ 90 de ore aprobate</p>
                 </div>
-                <div id="hk-elev" class="content-box">
+                <div id="hk-elev" class="content-box not-owner">
                     <div class="vol-history-empty">Se încarcă…</div>
                 </div>
 
@@ -275,14 +303,15 @@
             <div class="content-box">
                 <div class="section-header">
                     <h2>Cotizație</h2>
-                    <p class="section-subtitle">300 de lei la 3 luni, prin transfer în contul asociației. Notează aici plata și încarcă dovada.</p>
+                    <p class="section-subtitle not-owner">300 de lei la 3 luni, prin transfer în contul asociației. Notează aici plata și încarcă dovada.</p>
+                    <p class="section-subtitle owner-only">Verifică plățile trimise de elevi și vezi cine e la zi.</p>
                 </div>
 
-                <div class="cotizatie-status" id="cotizatie-status">
+                <div class="cotizatie-status not-owner" id="cotizatie-status">
                     <!-- statusul (la zi / restanță) apare aici -->
                 </div>
 
-                <div class="form-box">
+                <div class="form-box not-owner">
                     <div class="box-header">
                         <h3>Am plătit cotizația</h3>
                         <p class="box-subtitle">Un fondator verifică dovada și confirmă plata.</p>
@@ -320,7 +349,7 @@
                     </form>
                 </div>
 
-                <div class="history-box">
+                <div class="history-box not-owner">
                     <div class="box-header">
                         <h3>Plățile mele</h3>
                         <p class="box-subtitle">Doar plățile confirmate contează la situația cotizației.</p>
@@ -361,11 +390,26 @@
         </div>
 
         <!-- Owner-only Volunteer Stats Tab -->
+        <!-- Participanți (facilitatori și fondatori): checklistul fiecărui elev -->
+        <div class="tab-content facilitator-only" id="participanti" style="display:none">
+            <div class="content-box">
+                <div class="section-header">
+                    <h2>Participanți</h2>
+                    <p class="section-subtitle">Ce a bifat fiecare elev în checklist. Apasă pe un nume ca să vezi sarcinile.</p>
+                </div>
+                <div class="form-group">
+                    <input type="search" id="participanti-cauta" placeholder="Caută după nume sau email..." autocomplete="off">
+                </div>
+                <div class="part-legenda"><span>✅ terminat</span><span>🔄 1 din 2</span><span>⬜ nebifat</span></div>
+                <div id="participanti-lista"><div class="empty-state"><p>Se încarcă...</p></div></div>
+            </div>
+        </div>
+
         <div class="tab-content owner-only" id="volunteer-stats">
             <div class="content-box">
                 <div class="section-header">
                     <h2>Voluntari</h2>
-                    <p class="section-subtitle">Toți voluntarii înscriși</p>
+                    <p class="section-subtitle">Toți voluntarii înscriși. Cei cu ore de confirmat apar primii.</p>
                 </div>
                 <div class="history-box">
                     <div class="box-header">
@@ -396,12 +440,13 @@
                                     Adaugă un rang nou
                                 </label>
                                 <div class="volunteer-rank-add-row">
-                                    <input type="text" id="volunteer-rank-add-input" placeholder="ex.: Facilitator, Coordonator" />
+                                    <input type="text" id="volunteer-rank-add-input" placeholder="ex.: Coordonator" />
                                     <button type="button" id="volunteer-rank-add-btn" class="volunteer-rank-add-btn">Adaugă</button>
                                 </div>
                             </div>
                         </div>
                     </div>
+                    <div id="volunteer-approve-all"></div>
                     <div class="history-content" id="volunteer-stats-content">
                         <!-- Volunteer stats will be rendered here -->
                     </div>
@@ -578,9 +623,11 @@
     </div>
 
     <script src="supabase-api.js?v=9"></script>
-    <script src="script.js?v=10"></script>
-    <script src="cotizatie.js?v=9"></script>
-    <script src="hackathon.js?v=2"></script>
+    <script src="script.js?v=12"></script>
+    <script src="cotizatie.js?v=11"></script>
+    <script src="hackathon.js?v=4"></script>
+    <script src="notite.js?v=1"></script>
+    <script src="situatie.js?v=1"></script>
 </body>
 </html>
 

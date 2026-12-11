@@ -26,7 +26,7 @@ let quickJoinActivityRef = null; // activity opened from "Join" on Current Activ
 const DEPARTAMENT_OPTIONS = [
     'STEAM',
     'DIY',
-    'Activitati ciclism',
+    'Activism civic',
     'Fun',
     'Minte sanatoasa',
     'Book Club'
@@ -35,11 +35,20 @@ const DEPARTAMENT_OPTIONS = [
 // Activitati table: comma-separated department names (same list as Voluntari)
 const ACTIVITY_DEPARTMENT_COLUMN = 'Departament';
 
+// Departamente cu nume vechi, citite sub numele nou.
+const DEPARTAMENT_REDENUMIRI = {
+    'Activitati ciclism': 'Activism civic'
+};
+function normalizeDepartament(d) {
+    const v = String(d == null ? '' : d).trim();
+    return DEPARTAMENT_REDENUMIRI[v] || v;
+}
+
 function parseActivityDepartments(raw) {
     if (raw == null || raw === '') return [];
     return String(raw)
         .split(',')
-        .map(s => s.trim())
+        .map(s => normalizeDepartament(s))
         .filter(Boolean)
         .filter(d => DEPARTAMENT_OPTIONS.includes(d));
 }
@@ -170,6 +179,7 @@ async function setupAuthUI(user) {
     if (avatarEl) avatarEl.textContent = getInitials(displayName);
     userPrivilegii = await fetchVolunteerPrivilegii(user?.email || '');
     isOwner = userPrivilegii === 'Owner';
+    document.body.classList.toggle('is-owner', isOwner);
     if (rankEl && userPrivilegii) {
         rankEl.textContent = userPrivilegii;
         rankEl.style.display = '';
@@ -277,7 +287,7 @@ async function loadMyVolunteerProfile() {
             const showDept = rank && rank !== 'Voluntar';
             deptWrap.style.display = showDept ? '' : 'none';
             if (showDept) {
-                const depVal = (row && row.Departament) ? String(row.Departament).trim() : '';
+                const depVal = normalizeDepartament(row && row.Departament);
                 dept.value = DEPARTAMENT_OPTIONS.includes(depVal) ? depVal : '';
             }
         }
@@ -301,6 +311,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     setDefaultDate();
     if (typeof initCotizatie === 'function') await initCotizatie();
     if (typeof initHackathon === 'function') await initHackathon();
+    if (typeof initNotite === 'function') await initNotite();
+    if (typeof initSituatie === 'function') await initSituatie();
 });
 
 // Încarcă activitățile și checklistul din Supabase (cotizația se încarcă în cotizatie.js)
@@ -1848,6 +1860,7 @@ function calculateTotalHours() {
 // Render all sections
 function renderAll() {
     renderJourney();
+    if (typeof renderSituatie === 'function') renderSituatie();
     renderQuickVolunteerHours();
     renderCurrentActivities();
     renderMyActivities();
@@ -2592,12 +2605,14 @@ function renderChecklist() {
     container.innerHTML = checklistActivities.map(item => {
         const classes = [
             'checklist-item',
-            item.isCompletedByCurrentUser ? 'checklist-item-completed' : '',
-            item.isInProgressByCurrentUser && item.required2 ? 'checklist-item-in-progress' : ''
+            !isOwner && item.isCompletedByCurrentUser ? 'checklist-item-completed' : '',
+            !isOwner && item.isInProgressByCurrentUser && item.required2 ? 'checklist-item-in-progress' : ''
         ].filter(Boolean).join(' ');
 
-        let checkIcon = '⬜';
-        if (item.isCompletedByCurrentUser) {
+        let checkIcon = isOwner ? '📋' : '⬜';
+        if (isOwner) {
+            // fondatorii doar supraveghează; nu au checklist personal
+        } else if (item.isCompletedByCurrentUser) {
             checkIcon = '✅';
         } else if (item.isInProgressByCurrentUser && item.required2) {
             checkIcon = '🔄'; // In progress (1/2)
@@ -2605,14 +2620,24 @@ function renderChecklist() {
 
         const metaText = isOwner
             ? (item.required2
-                ? `${item.finishedCount || 0} terminat · ${item.inProgressCount || 0} în lucru`
-                : `${item.finishedCount || 0} terminat`)
-            : (item.required2 ? `Necesită 2 participări` : ``);
+                ? `${item.finishedCount || 0} au terminat · ${item.inProgressCount || 0} în lucru`
+                : `${item.finishedCount || 0} au terminat`)
+            : (item.required2
+                ? (item.isInProgressByCurrentUser && !item.isCompletedByCurrentUser
+                    ? `1 din 2 · mai bifează o dată după a doua participare`
+                    : `Necesită 2 participări`)
+                : ``);
+
+        // Elevul își bifează singur sarcinile (situatie.js → comutaBifaChecklist).
+        const bifaLabel = item.isCompletedByCurrentUser ? 'Debifează' : 'Bifează';
+        const checkEl = isOwner
+            ? `<span class="checklist-check">${checkIcon}</span>`
+            : `<button type="button" class="checklist-check checklist-toggle" data-bifa="${item.supabase_id}" aria-pressed="${!!item.isCompletedByCurrentUser}" aria-label="${bifaLabel}: ${escapeHtml(item.name || '')}" title="${bifaLabel}">${checkIcon}</button>`;
 
         return `
             <div class="${classes}">
                 <div class="checklist-main">
-                    <span class="checklist-check">${checkIcon}</span>
+                    ${checkEl}
                     <span class="checklist-name">${escapeHtml(item.name || '')}</span>
                     ${item.required2 ? '<span class="checklist-badge">2×</span>' : ''}
                 </div>
@@ -2679,7 +2704,7 @@ async function fetchVolunteerInfoForParticipants(participants) {
             const name = (v.NumeComplet || '').trim();
             const rank = (v.Privilegii || '').trim() || null;
             const phone = (v.Telefon || '').trim() || null;
-            const department = (v.Departament || '').trim() || null;
+            const department = normalizeDepartament(v.Departament) || null;
             const display = name || email || 'Necunoscut';
 
             if (email) {
@@ -2855,10 +2880,13 @@ async function loadAllVolunteersForOwner() {
     }
 }
 
+// Rangurile care apar mereu în listă (Owner rămâne doar la cei care îl au deja).
+const DEFAULT_VOLUNTEER_RANKS = ['Voluntar', 'Facilitator'];
+
 // Initialize available rank list from loaded volunteers
 function initializeAvailableVolunteerRanks() {
     availableVolunteerRanks = Array.from(new Set(
-        ['Voluntar']
+        DEFAULT_VOLUNTEER_RANKS
             .concat((allVolunteers || []).map(v => (v.Privilegii || '').trim()).filter(Boolean))
     ));
 }
@@ -2932,7 +2960,7 @@ function buildRankOptionsHtml(currentValue) {
     const normalizedCurrent = (currentValue || '').trim() || 'Voluntar';
 
     const rankSet = new Set(availableVolunteerRanks || []);
-    rankSet.add('Voluntar');
+    DEFAULT_VOLUNTEER_RANKS.forEach(r => rankSet.add(r));
 
     const ranks = Array.from(rankSet).sort((a, b) => a.localeCompare(b));
 
@@ -3052,6 +3080,18 @@ function renderVolunteerStats() {
         return matchesSearch && matchesRank;
     });
 
+    // Cei cu ore de confirmat apar primii (cei cu cele mai multe ore în așteptare sus).
+    const orePending = v => getOwnerPendingItems((v.Email || '').toLowerCase())
+        .reduce((sum, p) => sum + Number(p.Hours || 0), 0);
+    filtered.sort((a, b) => {
+        const pa = orePending(a), pb = orePending(b);
+        if ((pa > 0) !== (pb > 0)) return pb > 0 ? 1 : -1;
+        if (pa !== pb) return pb - pa;
+        return String(a.NumeComplet || a.Email || '').localeCompare(String(b.NumeComplet || b.Email || ''), 'ro');
+    });
+
+    renderApproveAllBanner();
+
     if (filtered.length === 0) {
         container.innerHTML = '<div class="empty-state"><p>Niciun voluntar nu corespunde căutării.</p></div>';
         return;
@@ -3068,7 +3108,10 @@ function renderVolunteerStats() {
             ? `<div style="margin-top: 6px; font-size: 0.8rem; color: var(--gray);">Nicio activitate în așteptare</div>`
             : `
                 <div style="margin-top: 8px;">
-                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--dark-gray); margin-bottom: 6px;">Ore de activități în așteptare</div>
+                    <div class="vol-pending-head">
+                        <span>Ore de confirmat</span>
+                        ${pendingItems.length > 1 ? `<button class="volunteer-rank-add-btn vol-approve-all-btn" onclick="approveAllPendingHours('${escapeHtml(email)}')">✓ Aprobă tot (${formatHours(pendingItems.reduce((s, p) => s + Number(p.Hours || 0), 0))} ore)</button>` : ''}
+                    </div>
                     ${pendingItems.map(item => `
                         <div class="hours-item" style="padding: 10px 12px; margin: 6px 0; border: 1px solid rgba(255,193,7,0.35); border-radius: 10px; background: rgba(255,193,7,0.08);">
                             <div style="display:flex; align-items:center; justify-content:space-between; gap: 12px;">
@@ -3077,7 +3120,7 @@ function renderVolunteerStats() {
                                         ${escapeHtml(item.ActivityName || 'Activitate')}
                                     </div>
                                     <div style="font-size: 0.8rem; color: var(--gray); margin-top: 2px;">
-                                        ${Number(item.Hours || 0).toFixed(1)} hours
+                                        ${formatHours(Number(item.Hours || 0))} ore
                                     </div>
                                 </div>
                                 <div style="display:flex; gap: 8px; flex-shrink:0;">
@@ -3090,9 +3133,9 @@ function renderVolunteerStats() {
                 </div>
             `;
         return `
-        <div class="payment-item">
+        <div class="payment-item${pendingItems.length ? ' payment-item--has-pending' : ''}">
             <div class="payment-item-info">
-                <div class="payment-item-description">${escapeHtml(v.NumeComplet || v.Email || 'Necunoscut')}</div>
+                <div class="payment-item-description">${escapeHtml(v.NumeComplet || v.Email || 'Necunoscut')}${pendingItems.length ? ` <span class="vol-pending-badge">${pendingItems.length} de confirmat</span>` : ''}</div>
                 <div class="payment-item-date">${escapeHtml(v.Email || '')}</div>
                 <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
                     Telefon: <strong>${escapeHtml(v.Telefon || '—')}</strong>
@@ -3122,7 +3165,7 @@ function renderVolunteerStats() {
                         <select class="volunteer-rank-select" onchange="changeVolunteerDepartament(${v.id}, this.value)">
                             <option value="">—</option>
                             ${DEPARTAMENT_OPTIONS.map(opt => {
-                                const sel = (String(v.Departament || '').trim() === opt) ? ' selected' : '';
+                                const sel = (normalizeDepartament(v.Departament) === opt) ? ' selected' : '';
                                 const safe = escapeHtml(opt);
                                 return `<option value="${safe}"${sel}>${safe}</option>`;
                             }).join('')}
@@ -3137,6 +3180,27 @@ function renderVolunteerStats() {
         </div>
     `;
     }).join('');
+}
+
+// Bannerul de sus din lista de voluntari: câte cereri sunt de confirmat + „Aprobă tot”.
+function renderApproveAllBanner() {
+    const host = document.getElementById('volunteer-approve-all');
+    if (!host) return;
+    const items = getOwnerPendingItems('');
+    if (items.length === 0) {
+        host.innerHTML = '';
+        return;
+    }
+    const oameni = new Set(items.map(p => (p.VolunteerEmail || '').toLowerCase())).size;
+    const ore = items.reduce((sum, p) => sum + Number(p.Hours || 0), 0);
+    host.innerHTML = `
+        <div class="vol-approve-banner">
+            <div>
+                <strong>${items.length} ${items.length === 1 ? 'cerere' : 'cereri'} de ore de confirmat</strong>
+                <div class="vol-approve-banner-sub">${oameni} ${oameni === 1 ? 'voluntar' : 'voluntari'} · ${formatHours(ore)} ore în total</div>
+            </div>
+            <button type="button" class="submit-btn vol-approve-banner-btn" onclick="approveAllPendingHours('')">✓ Aprobă toate orele</button>
+        </div>`;
 }
 
 async function loadCurrentVolunteerHoursFromSupabase() {
@@ -3537,68 +3601,66 @@ async function createCustomPendingParticipation(activityName, hoursValue, dateIs
     await addPendingHoursV2ForCurrentVolunteer(hours);
 }
 
+// Aprobă o singură cerere de ore (fără reîncărcare). Întoarce true dacă a reușit.
+// Recitește de fiecare dată rândul din Voluntari, deci se poate apela de mai multe ori la rând.
+async function approveParticipationCore(participationId) {
+    const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}&select=*`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+    });
+    if (!res.ok) return false;
+    const rows = await res.json();
+    const row = rows && rows[0] ? rows[0] : null;
+    if (!row || (row.Status || '').toLowerCase() !== 'pending') return false;
+
+    const email = (row.VolunteerEmail || '').trim().toLowerCase();
+    const hours = Number(row.Hours || 0);
+    if (!email || !hours) return false;
+
+    const isV2 = isVolunteeringEntry(row);
+
+    const vRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+    });
+    if (!vRes.ok) return false;
+    const vRows = await vRes.json();
+    const vRow = vRows && vRows[0] ? vRows[0] : null;
+    if (!vRow?.id) return false;
+
+    const approved = Number(vRow.OreVoluntariat || 0);
+    const pending = Number(vRow.OreNeaprobate || 0);
+    const pendingV2 = Number(vRow.OreNeaprobateV2 || 0);
+    const approvedV2 = Number(vRow.OreAprobateV2 || 0);
+
+    const volunteerPayload = isV2
+        ? { OreNeaprobateV2: Math.max(0, pendingV2 - hours), OreAprobateV2: approvedV2 + hours }
+        : { OreVoluntariat: approved + hours, OreNeaprobate: Math.max(0, pending - hours) };
+
+    // Întâi marcăm cererea ca aprobată, ca să nu poată fi numărată de două ori.
+    const pRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}&Status=eq.Pending`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+        body: JSON.stringify({ Status: 'Approved' })
+    });
+    if (!pRes.ok) return false;
+    const changed = await pRes.json().catch(() => []);
+    if (Array.isArray(changed) && changed.length === 0) return false;
+
+    const uRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${vRow.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(volunteerPayload)
+    });
+    return uRes.ok;
+}
+
 async function approveParticipation(participationId) {
     if (!isOwner || !participationId) return;
     showLoading('Aprobăm...');
     try {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}&select=*`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-        if (!res.ok) return;
-        const rows = await res.json();
-        const row = rows && rows[0] ? rows[0] : null;
-        if (!row || (row.Status || '').toLowerCase() !== 'pending') return;
-
-        const email = (row.VolunteerEmail || '').trim().toLowerCase();
-        const hours = Number(row.Hours || 0);
-        if (!email || !hours) return;
-
-        const isV2 = isVolunteeringEntry(row);
-
-        let vRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-        if (!vRes.ok) return;
-        const vRows = await vRes.json();
-        const vRow = vRows && vRows[0] ? vRows[0] : null;
-        if (!vRow?.id) return;
-
-        const approved = Number(vRow.OreVoluntariat || 0);
-        const pending = Number(vRow.OreNeaprobate || 0);
-        const pendingV2 = Number(vRow.OreNeaprobateV2 || 0);
-        const approvedV2 = Number(vRow.OreAprobateV2 || 0);
-
-        const nextPending = Math.max(0, pending - hours);
-        const nextPendingV2 = Math.max(0, pendingV2 - hours);
-        const nextApprovedV2 = approvedV2 + hours;
-
-        const volunteerPayload = isV2
-            ? { OreNeaprobateV2: nextPendingV2, OreAprobateV2: nextApprovedV2 }
-            : { OreVoluntariat: approved + hours, OreNeaprobate: nextPending };
-
-        await Promise.all([
-            supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${vRow.id}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(volunteerPayload)
-            }),
-            supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ Status: 'Approved' })
-            })
-        ]);
-
+        const ok = await approveParticipationCore(participationId);
+        if (!ok) alert('Nu s-a putut aproba. Încearcă din nou.');
         await loadAllVolunteersForOwner();
         await loadCurrentVolunteerHoursFromSupabase();
         renderAll();
@@ -3607,6 +3669,49 @@ async function approveParticipation(participationId) {
         alert('Nu s-a putut aproba. Încearcă din nou.');
     } finally {
         hideLoading();
+    }
+}
+
+// Cererile de ore în așteptare (doar cele confirmate deja de organizator).
+function getOwnerPendingItems(email) {
+    return (pendingParticipationsForOwner || []).filter(p =>
+        (p.Status || '').toLowerCase() === 'pending' &&
+        (!email || (p.VolunteerEmail || '').toLowerCase() === email)
+    );
+}
+
+// Aprobă toate orele în așteptare: ale unui voluntar (email) sau ale tuturor (fără email).
+// Cere dublă confirmare.
+async function approveAllPendingHours(email) {
+    if (!isOwner) return;
+    const target = (email || '').toLowerCase();
+    const items = getOwnerPendingItems(target);
+    if (items.length === 0) return;
+    const totalOre = items.reduce((sum, p) => sum + Number(p.Hours || 0), 0);
+    const volunteer = target ? (allVolunteers || []).find(v => (v.Email || '').toLowerCase() === target) : null;
+    const cui = target ? (volunteer?.NumeComplet || target) : `${new Set(items.map(p => (p.VolunteerEmail || '').toLowerCase())).size} voluntari`;
+
+    if (!confirm(`Aprobi toate cele ${items.length} cereri (${formatHours(totalOre)} ore) pentru ${cui}?`)) return;
+    if (!confirm(`Ești sigur? Orele se adaugă imediat la voluntari și nu se pot anula din aplicație.\n\nApasă OK ca să aprobi ${formatHours(totalOre)} ore.`)) return;
+
+    showLoading(`Aprobăm ${items.length} cereri...`);
+    let reusite = 0;
+    try {
+        for (const item of items) {
+            try {
+                if (await approveParticipationCore(item.id)) reusite++;
+            } catch (e) {
+                console.error('Aprobare eșuată pentru', item.id, e);
+            }
+        }
+        await loadAllVolunteersForOwner();
+        await loadCurrentVolunteerHoursFromSupabase();
+        renderAll();
+    } finally {
+        hideLoading();
+    }
+    if (reusite < items.length) {
+        alert(`Am aprobat ${reusite} din ${items.length} cereri. Celelalte nu au mers; încearcă din nou pentru ele.`);
     }
 }
 
@@ -3697,6 +3802,7 @@ window.selectActivityForJoin = selectActivityForJoin;
 window.showParticipants = showParticipants;
 window.changeVolunteerRank = changeVolunteerRank;
 window.changeVolunteerDepartament = changeVolunteerDepartament;
+window.approveAllPendingHours = approveAllPendingHours;
 window.approveVolunteerPendingHours = approveVolunteerPendingHours;
 window.approveParticipation = approveParticipation;
 window.declineParticipation = declineParticipation;
