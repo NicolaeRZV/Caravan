@@ -1,0 +1,58 @@
+# Ghid: securizarea bazei de date Supabase (Etapa 1)
+
+Aplicația trimite acum la fiecare cerere „legitimația" utilizatorului logat. Ca serverul să o și **folosească**, trebuie activate regulile de acces (RLS). Pașii de mai jos îi faci tu, o singură dată, în pagina Supabase. Durează cam 10 minute.
+
+> **Înainte să începi:** pașii 1 și 2 se pot face oricând. Pasul 3 (regulile) schimbă cine are voie să facă ce. Dacă ceva nu merge după el, pasul 5 îl anulează.
+
+## Pasul 1 – Confirmarea emailului (recomandat)
+
+Fără confirmare, cineva își poate face cont cu adresa altcuiva.
+
+1. Intră pe https://supabase.com/dashboard și deschide proiectul.
+2. În meniul din stânga: **Authentication** → **Sign In / Providers** (la unele versiuni: **Providers** → **Email**).
+3. Activează **Confirm email**, apoi apasă **Save**.
+
+Elevii care au deja cont nu sunt afectați.
+
+## Pasul 2 – Adresele pentru linkurile din email
+
+Ca linkurile din emailuri (confirmare cont, parolă uitată) să ducă înapoi în aplicație:
+
+1. **Authentication** → **URL Configuration**.
+2. La **Site URL** scrie adresa unde e publicată aplicația (de exemplu `https://ausf.ro/caravan/login.html`).
+3. La **Redirect URLs** apasă **Add URL** și adaugă:
+   - adresa aplicației urmată de `/login.html`
+   - adresa aplicației urmată de `/reset.html`
+4. **Save**.
+
+## Pasul 3 – Regulile de acces (RLS)
+
+1. În meniul din stânga: **SQL Editor** → **New query**.
+2. Deschide fișierul `supabase/rls.sql` din proiect, copiază **tot** textul și lipește-l în editor.
+3. Apasă **Run** (sau Cmd + Enter).
+4. Trebuie să apară **Success. No rows returned**. Dacă apare o eroare roșie, nu s-a schimbat nimic: copiază eroarea și trimite-mi-o.
+
+## Pasul 4 – Verificare
+
+1. Intră în aplicație cu un cont de **fondator** (Owner): tab-ul „Voluntari" trebuie să arate toți voluntarii.
+2. Intră cu un cont de **test de elev**, nu cu contul unui elev real: vezi activitățile, te poți înscrie și vezi doar orele tale.
+
+## Pasul 5 – Dacă ceva nu merge
+
+În **SQL Editor** rulează conținutul fișierului `supabase/rls-anulare.sql`. Totul revine ca înainte, adică **fără protecție**. Apoi spune-mi ce nu a mers.
+
+## Ce face fiecare regulă (pe scurt)
+
+| Tabel | Elev | Responsabil activitate | Fondator |
+|---|---|---|---|
+| Voluntari | vede și modifică doar rândul lui (nu orele aprobate și nici rangul) | la fel | tot |
+| Activitati | vede tot; se poate înscrie sau retrage doar pe el | la fel | tot |
+| ChecklistACTIVITYS | vede tot; își bifează doar sarcinile lui | la fel | tot |
+| Participari | vede cererile lui; trimite ore spre aprobare | confirmă sau respinge prezența la activitățile lui | tot |
+
+Fără cont nu se mai poate citi nimic, nici numerele de telefon.
+
+## Ce rămâne de făcut mai târziu
+
+- Orele în așteptare (`OreNeaprobate`) sunt încă un număr pe care elevul îl poate schimba. Nu poate să și le aprobe, dar fondatorul vede un număr pe care nu se poate baza. În etapele următoare orele se vor calcula direct din `Participari`.
+- Cheia `service_role` (cea secretă) nu trebuie pusă niciodată în aplicație.

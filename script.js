@@ -81,19 +81,11 @@ function renderActivityDepartmentBadgesHtml(activity) {
     }).join('')}</div>`;
 }
 
-const AUTH_STORAGE_KEY = 'ausf_auth';
 
-// Get current logged-in user from localStorage
+// Utilizatorul logat (din sesiunea salvată de supabase-api.js)
 function getCurrentUser() {
-    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-    if (!raw) return null;
-    try {
-        const data = JSON.parse(raw);
-        return data && data.user ? data.user : null;
-    } catch (e) {
-        console.error('Failed to parse auth data', e);
-        return null;
-    }
+    const session = readSession();
+    return session && session.user ? session.user : null;
 }
 
 // Redirect to login page if not authenticated
@@ -107,10 +99,9 @@ function requireAuth() {
 }
 
 // Global logout handler (can be used from HTML onclick)
-function handleLogout() {
-    localStorage.removeItem(AUTH_STORAGE_KEY);
+async function handleLogout() {
     localStorage.removeItem('ausf_joinedActivityIds');
-    // Optionally clear payments as well, but keep for now
+    await apiSignOut();
     window.location.href = 'login.html';
 }
 
@@ -138,11 +129,9 @@ function hideLoading() {
 async function fetchVolunteerPrivilegii(email) {
     if (!email) return null;
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=Privilegii`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=Privilegii`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -249,13 +238,11 @@ async function loadMyVolunteerProfile() {
     const dept = document.getElementById('profile-departament');
 
     try {
-        const res = await fetch(
+        const res = await supaFetch(
             `${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=Disponibilitate,Departament,Privilegii`,
             {
                 method: 'GET',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                 },
             }
@@ -330,11 +317,9 @@ async function loadData() {
 // Load hosted activities from Supabase
 async function loadActivitiesFromSupabase() {
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?select=*`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?select=*`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -423,9 +408,7 @@ function saveData() {
     localStorage.setItem('ausf_joinedActivityIds', JSON.stringify(joinedActivityIds));
 }
 
-// Supabase configuration (uses the same project values from supabase-client.ts)
-const SUPABASE_URL = "https://gtkxleuxhjcmxagfctgb.supabase.co";
-const SUPABASE_KEY = "sb_publishable_EFavNA6eM6-uC4FaHTsZNA_3ZlqOVYc";
+// Configurarea Supabase (URL, cheie, sesiune) e în supabase-api.js; toate cererile trec prin supaFetch().
 // IMPORTANT: table name must match exactly what exists in Supabase (case-sensitive)
 const SUPABASE_ACTIVITY_TABLE = "Activitati";
 const SUPABASE_VOLUNTEER_TABLE = "Voluntari";
@@ -464,12 +447,25 @@ async function resolveVolunteerEmail(identifier) {
     );
     if (cached?.Email) return String(cached.Email).trim().toLowerCase();
 
+    // Funcția de pe server (din supabase/rls.sql) întoarce doar emailul, fără alte date personale.
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=Email&NumeComplet=eq.${encodeURIComponent(raw)}&limit=1`, {
+        const rpcRes = await supaFetch(`${SUPABASE_URL}/rest/v1/rpc/ausf_email_by_name`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ p_name: raw })
+        });
+        if (rpcRes.ok) {
+            const email = await rpcRes.json();
+            if (email) return String(email).trim().toLowerCase();
+        }
+    } catch (e) {
+        // funcția nu există încă: continuăm cu metoda veche
+    }
+
+    try {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=Email&NumeComplet=eq.${encodeURIComponent(raw)}&limit=1`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -486,11 +482,9 @@ async function resolveVolunteerEmail(identifier) {
 // Load checklist activities from Supabase (ChecklistACTIVITYS)
 async function loadChecklistFromSupabase() {
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_CHECKLIST_TABLE}?select=*`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_CHECKLIST_TABLE}?select=*`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -577,13 +571,13 @@ function setupChecklistSearchable() {
             : items;
 
         if (filtered.length === 0) {
-            dropdown.innerHTML = '<div class="checklist-dropdown-empty">No matching tasks</div>';
+            dropdown.innerHTML = '<div class="checklist-dropdown-empty">Nicio sarcină găsită</div>';
             return;
         }
 
         dropdown.innerHTML = filtered.map(item => `
             <div class="checklist-dropdown-item" data-value="${escapeHtml(item.name || '')}" data-id="${item.supabase_id || item.id}">
-                ${escapeHtml(item.name || '')}${item.required2 ? ' <span style="font-size:0.75rem;color:var(--gray);">(requires 2)</span>' : ''}
+                ${escapeHtml(item.name || '')}${item.required2 ? ' <span style="font-size:0.75rem;color:var(--gray);">(necesită 2)</span>' : ''}
             </div>
         `).join('');
 
@@ -684,7 +678,7 @@ function setupActivityVolunteerPickers() {
 
         const limited = filtered.slice(0, 40);
         if (limited.length === 0) {
-            dropdownEl.innerHTML = '<div class="checklist-dropdown-empty">No matching volunteers</div>';
+            dropdownEl.innerHTML = '<div class="checklist-dropdown-empty">Niciun voluntar găsit</div>';
             return;
         }
 
@@ -710,13 +704,13 @@ function setupActivityVolunteerPickers() {
         activitySelectedParticipantEmails = unique;
         participantsEmailsInput.value = unique.join(',');
         if (unique.length === 0) {
-            selectedBox.innerHTML = '<div class="checklist-dropdown-empty">No participants added yet</div>';
+            selectedBox.innerHTML = '<div class="checklist-dropdown-empty">Niciun participant adăugat</div>';
             return;
         }
         selectedBox.innerHTML = unique.map(email => `
             <div class="hours-item" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
                 <span class="hours-item-name" style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(email)}</span>
-                <button type="button" class="volunteer-rank-add-btn" style="padding:6px 10px; background: rgba(244,67,54,0.12); border: 2px solid rgba(244,67,54,0.25);" data-remove="${escapeHtml(email)}">Remove</button>
+                <button type="button" class="volunteer-rank-add-btn" style="padding:6px 10px; background: rgba(244,67,54,0.12); border: 2px solid rgba(244,67,54,0.25);" data-remove="${escapeHtml(email)}">Scoate</button>
             </div>
         `).join('');
         selectedBox.querySelectorAll('button[data-remove]').forEach(btn => {
@@ -845,11 +839,9 @@ async function syncVolunteerHoursToSupabase(totalHours) {
 
     try {
         // 1) Check if volunteer already exists by email
-        const checkRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=*`, {
+        const checkRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=*`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -872,11 +864,9 @@ async function syncVolunteerHoursToSupabase(totalHours) {
             const existing = rows[0];
             const id = existing.id;
 
-            const updateRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${id}`, {
+            const updateRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${id}`, {
                 method: 'PATCH',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify(payload)
@@ -892,11 +882,9 @@ async function syncVolunteerHoursToSupabase(totalHours) {
                 ...payload,
                 Privilegii: 'Voluntar'
             };
-            const insertRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=*`, {
+            const insertRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=*`, {
                 method: 'POST',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                     'Prefer': 'return=representation'
                 },
@@ -937,12 +925,10 @@ async function syncActivityToSupabase(type, activity) {
 
         console.log('Sending activity to Supabase:', payload);
 
-        let res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?select=*`, {
+        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?select=*`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Prefer': 'return=representation'
             },
             body: JSON.stringify(payload)
@@ -956,12 +942,10 @@ async function syncActivityToSupabase(type, activity) {
             if ((text || '').includes(ACTIVITY_INCHARGE_COLUMN)) {
                 activityInchargeColumnAvailable = false;
             }
-            res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?select=*`, {
+            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?select=*`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Prefer': 'return=representation'
                 },
                 body: JSON.stringify(fallbackPayload)
@@ -1007,11 +991,9 @@ async function addParticipantToActivitySupabase(activity) {
 
         const updatedText = list.join(', ');
 
-        const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?id=eq.${activity.supabase_id}`, {
+        const patchRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?id=eq.${activity.supabase_id}`, {
             method: 'PATCH',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({ Participanti: updatedText })
@@ -1054,11 +1036,9 @@ async function removeParticipantFromActivitySupabase(activity) {
         });
         const updatedText = filtered.join(', ');
 
-        const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?id=eq.${activity.supabase_id}`, {
+        const patchRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?id=eq.${activity.supabase_id}`, {
             method: 'PATCH',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({ Participanti: updatedText })
@@ -1269,7 +1249,7 @@ function setupForms() {
             const raw = (forceAddInput.value || '').trim();
             if (!raw) return;
             if (!activeParticipantsActivity) {
-                alert('Open an activity participants list first.');
+                alert('Deschide întâi lista de participanți a unei activități.');
                 return;
             }
             await forceAddParticipantToActivitySupabase(activeParticipantsActivity, raw);
@@ -1395,7 +1375,7 @@ function openJoinActivityModal() {
     if (availabilitySelect) availabilitySelect.value = '';
     
     if (currentActivities.length === 0) {
-        listContainer.innerHTML = '<div class="empty-state"><p>No activities available to join. Please add activities first.</p></div>';
+        listContainer.innerHTML = '<div class="empty-state"><p>Nu există activități deschise momentan.</p></div>';
         modal.classList.add('active');
         return;
     }
@@ -1410,9 +1390,9 @@ function openJoinActivityModal() {
             ${activity.organiser ? `<div class="activity-organiser">👤 ${escapeHtml(activity.organiser)}</div>` : ''}
             <div class="activity-date">📅 ${formatDate(activity.date)}</div>
             ${activity.timeInterval ? `<div class="activity-time">🕐 ${escapeHtml(activity.timeInterval)}</div>` : ''}
-            <div class="activity-hours" style="margin-top: 8px; font-weight: bold;">⏱️ ${activity.hours || 0} hours</div>
+            <div class="activity-hours" style="margin-top: 8px; font-weight: bold;">⏱️ ${activity.hours || 0} ore</div>
             <div class="activity-participants">
-                👥 ${activity.participantsCount || 0} participant${(activity.participantsCount || 0) === 1 ? '' : 's'}
+                👥 ${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
             </div>
         </div>
     `).join('');
@@ -1449,7 +1429,7 @@ async function performJoinActivity(activity, availability) {
         .filter(Boolean)
         .map(x => x.toLowerCase());
     if (email && existingList.includes(email)) {
-        alert('You have already joined this activity.');
+        alert('Ești deja înscris la această activitate.');
         return false;
     }
 
@@ -1470,17 +1450,17 @@ async function performJoinActivity(activity, availability) {
 // Confirm joining activity
 async function confirmJoinActivity() {
     if (!selectedActivityForJoin) {
-        alert('Please select an activity to join');
+        alert('Alege o activitate.');
         return;
     }
 
     const availability = (document.getElementById('join-availability')?.value || '').trim();
     if (!availability) {
-        alert('Please select your Disponibilitate (Dimineata or Seara).');
+        alert('Alege disponibilitatea (Dimineața sau Seara).');
         return;
     }
 
-    showLoading('Joining activity...');
+    showLoading('Te înscriem...');
     try {
         const ok = await performJoinActivity(selectedActivityForJoin, availability);
         if (ok) closeJoinModal();
@@ -1509,7 +1489,7 @@ async function confirmQuickJoinActivity() {
     const activity = quickJoinActivityRef;
     if (!activity) return;
 
-    showLoading('Joining activity...');
+    showLoading('Te înscriem...');
     try {
         // No disponibilitate prompt here — optional update only when availability string is passed (My Activities join flow)
         const ok = await performJoinActivity(activity, null);
@@ -1539,9 +1519,9 @@ async function openParticipantsModal(activity) {
         .filter(Boolean);
 
     if (names.length === 0) {
-        listEl.innerHTML = '<div class="empty-state"><p>No participants registered yet for this activity.</p></div>';
+        listEl.innerHTML = '<div class="empty-state"><p>Nu s-a înscris nimeni încă.</p></div>';
     } else {
-        listEl.innerHTML = '<div class="empty-state"><p>Loading participant ranks...</p></div>';
+        listEl.innerHTML = '<div class="empty-state"><p>Se încarcă participanții...</p></div>';
         const infoMap = await fetchVolunteerInfoForParticipants(names);
         listEl.innerHTML = names.map(raw => {
             const key = (raw || '').trim().toLowerCase();
@@ -1638,7 +1618,7 @@ async function addActivity(type) {
 
     const finalOrganiser = organiser || incharge;
     if (!finalOrganiser) {
-        alert('Please select an Organiser (or Person in charge).');
+        alert('Alege un organizator (sau un responsabil).');
         return;
     }
 
@@ -1659,7 +1639,7 @@ async function addActivity(type) {
         departmentsText
     };
 
-    showLoading('Adding activity...');
+    showLoading('Adăugăm activitatea...');
     try {
         // Sync to Supabase
         const supaResult = await syncActivityToSupabase(type, activity);
@@ -1669,7 +1649,7 @@ async function addActivity(type) {
             renderAll();
             closeModal();
         } else {
-            alert('Failed to add activity. Please try again.');
+            alert('Activitatea nu a putut fi adăugată. Încearcă din nou.');
         }
     } finally {
         hideLoading();
@@ -1694,13 +1674,11 @@ async function addChecklistActivity() {
     payload[CHECKLIST_IN_PROGRESS_COLUMN] = '';
     payload[CHECKLIST_REQUIRED_2_COLUMN] = false;
 
-    showLoading('Adding checklist activity...');
+    showLoading('Adăugăm sarcina...');
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_CHECKLIST_TABLE}?select=*`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_CHECKLIST_TABLE}?select=*`, {
             method: 'POST',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
                 'Prefer': 'return=representation'
             },
@@ -1710,7 +1688,7 @@ async function addChecklistActivity() {
         if (!res.ok) {
             const text = await res.text();
             console.error('Supabase checklist insert failed', res.status, text);
-            alert('Failed to add checklist activity. Please check Supabase column names and try again.');
+            alert('Sarcina nu a putut fi adăugată. Încearcă din nou.');
             return;
         }
 
@@ -1773,11 +1751,9 @@ async function markChecklistDoneForActivity(activity) {
     payload[CHECKLIST_IN_PROGRESS_COLUMN] = newInProgress.join(', ');
 
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_CHECKLIST_TABLE}?id=eq.${item.supabase_id}`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_CHECKLIST_TABLE}?id=eq.${item.supabase_id}`, {
             method: 'PATCH',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify(payload)
@@ -1803,11 +1779,9 @@ async function markChecklistDoneForActivity(activity) {
 // Delete activity from Supabase
 async function deleteActivityFromSupabase(supabaseId) {
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?id=eq.${supabaseId}`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?id=eq.${supabaseId}`, {
             method: 'DELETE',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -1828,7 +1802,7 @@ async function deleteActivityFromSupabase(supabaseId) {
 
 // Delete activity
 async function deleteActivity(type, id) {
-    showLoading('Deleting activity...');
+    showLoading('Ștergem...');
     try {
         if (type === 'current') {
             // Delete hosted activity from Supabase
@@ -1927,11 +1901,11 @@ function renderQuickVolunteerHours() {
                     </div>
                     <div class="form-group" style="margin-bottom: 0;">
                         <label for="quick-vol-hours"><span class="label-icon">⏱️</span> Ore</label>
-                        <input id="quick-vol-hours" type="number" step="0.5" min="0" placeholder="e.g., 2" />
+                        <input id="quick-vol-hours" type="number" step="0.5" min="0" placeholder="ex.: 2" />
                     </div>
                 </div>
                 <button type="button" class="submit-btn" id="quick-vol-submit" style="margin-top: 12px; max-width: 280px;">
-                    <span>Send for approval</span>
+                    <span>Trimite spre aprobare</span>
                     <span class="btn-arrow">→</span>
                 </button>
                 <div id="quick-vol-hint" style="margin-top: 8px; font-size: 0.85rem; color: var(--gray);"></div>
@@ -1947,17 +1921,17 @@ function renderQuickVolunteerHours() {
         const hint = document.getElementById('quick-vol-hint');
         if (!type) return;
         if (!hours || hours <= 0) {
-            if (hint) hint.textContent = 'Please enter a valid hours amount.';
+            if (hint) hint.textContent = 'Scrie un număr de ore valid.';
             return;
         }
         if (hint) hint.textContent = '';
-        showLoading('Sending for approval...');
+        showLoading('Trimitem spre aprobare...');
         try {
             await createCustomPendingParticipation(type, hours);
             await loadCurrentVolunteerHoursFromSupabase();
             if (isOwner) await loadPendingParticipationsForOwner();
             renderAll();
-            if (hint) hint.textContent = 'Sent! Waiting for owner approval.';
+            if (hint) hint.textContent = 'Trimis! Așteaptă aprobarea fondatorilor.';
         } finally {
             hideLoading();
         }
@@ -1969,14 +1943,14 @@ function renderCurrentActivities() {
     const container = document.getElementById('current-activities-list');
     
     if (currentActivities.length === 0) {
-        container.innerHTML = '<div class="empty-state"><p>No activities yet. Click "Add New Activity" to get started!</p></div>';
+        container.innerHTML = '<div class="empty-state"><p>Nu există activități încă.</p></div>';
         return;
     }
 
     container.innerHTML = currentActivities.map(activity => `
         <div class="${getActivityCardClassName(activity)}">
-            ${isOwner ? `<button type="button" class="delete-btn" onclick="event.stopPropagation(); deleteActivity('current', ${activity.supabase_id || activity.id})" title="Delete">×</button>` : ''}
-            <div class="activity-card-body-clickable" role="button" tabindex="0" onclick="openQuickJoinModal(${activity.supabase_id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openQuickJoinModal(${activity.supabase_id});}" title="Click to join this activity">
+            ${isOwner ? `<button type="button" class="delete-btn" onclick="event.stopPropagation(); deleteActivity('current', ${activity.supabase_id || activity.id})" title="Șterge">×</button>` : ''}
+            <div class="activity-card-body-clickable" role="button" tabindex="0" onclick="openQuickJoinModal(${activity.supabase_id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openQuickJoinModal(${activity.supabase_id});}" title="Apasă ca să te înscrii">
             ${renderActivityDepartmentBadgesHtml(activity)}
             <h3>${escapeHtml(activity.name)}</h3>
             ${activity.isChecklistSpecial && activity.specialChecklistName ? `<div class="activity-special-badge">Checklist: ${escapeHtml(activity.specialChecklistName)}</div>` : ''}
@@ -1986,8 +1960,8 @@ function renderCurrentActivities() {
             <div class="activity-date">📅 ${formatDate(activity.date)}</div>
             ${activity.timeInterval ? `<div class="activity-time">🕐 ${escapeHtml(activity.timeInterval)}</div>` : ''}
             </div>
-            <div class="activity-participants clickable" onclick="event.stopPropagation(); showParticipants(${activity.supabase_id || activity.id})" title="View participants">
-                👥 ${activity.participantsCount || 0} participant${(activity.participantsCount || 0) === 1 ? '' : 's'}
+            <div class="activity-participants clickable" onclick="event.stopPropagation(); showParticipants(${activity.supabase_id || activity.id})" title="Vezi participanții">
+                👥 ${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
             </div>
         </div>
     `).join('');
@@ -1998,13 +1972,13 @@ function renderMyActivities() {
     const container = document.getElementById('my-activities-list');
     
     if (myActivities.length === 0) {
-        container.innerHTML = '<div class="empty-state"><p>You haven\'t joined any activities yet. Click "Join Activity" to get started!</p></div>';
+        container.innerHTML = '<div class="empty-state"><p>Nu te-ai înscris încă la nicio activitate.</p></div>';
         return;
     }
 
     container.innerHTML = myActivities.map(activity => `
         <div class="${getActivityCardClassName(activity)}">
-            <button class="delete-btn" onclick="deleteActivity('my', ${activity.my_activity_id || activity.id})" title="Leave activity">×</button>
+            <button class="delete-btn" onclick="deleteActivity('my', ${activity.my_activity_id || activity.id})" title="Renunță la activitate">×</button>
             ${renderActivityDepartmentBadgesHtml(activity)}
             <h3>${escapeHtml(activity.name)}</h3>
             ${activity.isChecklistSpecial && activity.specialChecklistName ? `<div class="activity-special-badge">Checklist: ${escapeHtml(activity.specialChecklistName)}</div>` : ''}
@@ -2013,9 +1987,9 @@ function renderMyActivities() {
             ${activity.organiser ? `<div class="activity-organiser">👤 ${escapeHtml(activity.organiser)}</div>` : ''}
             <div class="activity-date">📅 ${formatDate(activity.date)}</div>
             ${activity.timeInterval ? `<div class="activity-time">🕐 ${escapeHtml(activity.timeInterval)}</div>` : ''}
-            <div class="activity-hours">${activity.hours || 0} hours</div>
-            <div class="activity-participants clickable" onclick="showParticipants(${activity.supabase_id || activity.my_activity_id || activity.id})" title="View participants">
-                👥 ${activity.participantsCount || 0} participant${(activity.participantsCount || 0) === 1 ? '' : 's'}
+            <div class="activity-hours">${activity.hours || 0} ore</div>
+            <div class="activity-participants clickable" onclick="showParticipants(${activity.supabase_id || activity.my_activity_id || activity.id})" title="Vezi participanții">
+                👥 ${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
             </div>
         </div>
     `).join('');
@@ -2037,26 +2011,22 @@ async function loadPendingPresenceApprovalsForCurrentUser() {
         const encodedStatusCol = encodeURIComponent(PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY);
         const who = encodeURIComponent(email || displayName);
 
-        let res = await fetch(
+        let res = await supaFetch(
             `${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityName,Hours,Status,${encodedStatusCol},${PARTICIPATION_ORGANISER_COLUMN}&${PARTICIPATION_ORGANISER_COLUMN}=eq.${who}&${encodedStatusCol}=eq.Pending&Status=eq.Pending`,
             {
                 method: 'GET',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                 },
             }
         );
 
         if (!res.ok) {
-            res = await fetch(
+            res = await supaFetch(
                 `${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityName,Hours,Status,${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK},${PARTICIPATION_ORGANISER_COLUMN}&${PARTICIPATION_ORGANISER_COLUMN}=eq.${who}&${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}=eq.Pending&Status=eq.Pending`,
                 {
                     method: 'GET',
                     headers: {
-                        'apikey': SUPABASE_KEY,
-                        'Authorization': `Bearer ${SUPABASE_KEY}`,
                         'Content-Type': 'application/json',
                     },
                 }
@@ -2065,13 +2035,11 @@ async function loadPendingPresenceApprovalsForCurrentUser() {
 
         if (!res.ok && displayName && displayName !== email) {
             const whoByName = encodeURIComponent(displayName);
-            res = await fetch(
+            res = await supaFetch(
                 `${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityName,Hours,Status,${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK},${PARTICIPATION_ORGANISER_COLUMN}&${PARTICIPATION_ORGANISER_COLUMN}=eq.${whoByName}&${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}=eq.Pending&Status=eq.Pending`,
                 {
                     method: 'GET',
                     headers: {
-                        'apikey': SUPABASE_KEY,
-                        'Authorization': `Bearer ${SUPABASE_KEY}`,
                         'Content-Type': 'application/json',
                     },
                 }
@@ -2093,7 +2061,7 @@ function renderMyActivitys() {
     const host = document.getElementById('my-activitys-list');
     if (!host) return;
     if (!pendingPresenceApprovalsForIncharge.length) {
-        host.innerHTML = '<div class="empty-state"><p>No pending presence approvals assigned to you.</p></div>';
+        host.innerHTML = '<div class="empty-state"><p>Nu ai prezențe de confirmat.</p></div>';
         return;
     }
 
@@ -2101,14 +2069,14 @@ function renderMyActivitys() {
         <div class="hours-item" style="padding: 10px 12px; margin: 6px 0;">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
                 <div style="min-width:0;">
-                    <div style="font-weight: 600; color: var(--dark-gray);">${escapeHtml(item.ActivityName || 'Activity')}</div>
+                    <div style="font-weight: 600; color: var(--dark-gray);">${escapeHtml(item.ActivityName || 'Activitate')}</div>
                     <div style="font-size:0.8rem; color: var(--gray); margin-top:2px;">
-                        Volunteer: <strong>${escapeHtml(item.VolunteerEmail || '—')}</strong> · ${Number(item.Hours || 0).toFixed(1)}h
+                        Voluntar: <strong>${escapeHtml(item.VolunteerEmail || '—')}</strong> · ${Number(item.Hours || 0).toFixed(1)}h
                     </div>
                 </div>
                 <div style="display:flex; gap:8px; flex-shrink:0;">
-                    <button class="volunteer-rank-add-btn" style="padding: 6px 10px;" onclick="setOrganiserApproval(${item.id}, 'Acepted')">Accept</button>
-                    <button class="volunteer-rank-add-btn" style="padding: 6px 10px; background: rgba(244,67,54,0.12); border: 2px solid rgba(244,67,54,0.25);" onclick="setOrganiserApproval(${item.id}, 'Declined')">Decline</button>
+                    <button class="volunteer-rank-add-btn" style="padding: 6px 10px;" onclick="setOrganiserApproval(${item.id}, 'Acepted')">Confirmă</button>
+                    <button class="volunteer-rank-add-btn" style="padding: 6px 10px; background: rgba(244,67,54,0.12); border: 2px solid rgba(244,67,54,0.25);" onclick="setOrganiserApproval(${item.id}, 'Declined')">Respinge</button>
                 </div>
             </div>
         </div>
@@ -2117,23 +2085,19 @@ function renderMyActivitys() {
 
 async function setOrganiserApproval(participationId, nextStatus) {
     if (!participationId) return;
-    showLoading('Saving presence status...');
+    showLoading('Salvăm prezența...');
     try {
-        let res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
+        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
             method: 'PATCH',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({ [PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY]: nextStatus })
         });
         if (!res.ok) {
-            res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
+            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
                 method: 'PATCH',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({ [PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK]: nextStatus })
@@ -2142,7 +2106,7 @@ async function setOrganiserApproval(participationId, nextStatus) {
         if (!res.ok) {
             const txt = await res.text();
             console.error('Failed to set organiser approval', res.status, txt);
-            alert('Could not save organiser approval.');
+            alert('Prezența nu a putut fi salvată.');
             return;
         }
         await loadPendingPresenceApprovalsForCurrentUser();
@@ -2177,14 +2141,14 @@ function renderTotalHours() {
     const breakdown = document.getElementById('hours-breakdown');
     
     if (myActivities.length === 0) {
-        breakdown.innerHTML = '<div class="empty-state"><p>No activities to display hours for.</p></div>';
+        breakdown.innerHTML = '<div class="empty-state"><p>Nicio activitate încă.</p></div>';
         return;
     }
 
     breakdown.innerHTML = myActivities.map(activity => `
         <div class="hours-item">
             <span class="hours-item-name">${escapeHtml(activity.name)}</span>
-            <span class="hours-item-value">${activity.hours || 0} hours</span>
+            <span class="hours-item-value">${activity.hours || 0} ore</span>
         </div>
     `).join('');
 }
@@ -2206,7 +2170,7 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
         host.innerHTML = `
             <div class="hours-circles">
                 <div class="hours-circles-visual" style="position: relative;">
-                    <svg class="hours-circles-svg" viewBox="0 0 120 120" aria-label="Hours summary">
+                    <svg class="hours-circles-svg" viewBox="0 0 120 120" aria-label="Rezumat ore">
                         <!-- Tracks -->
                         <circle class="hours-circles-ring-track" cx="60" cy="60" r="46" stroke-width="10"></circle>
                         <circle class="hours-circles-ring-track" cx="60" cy="60" r="36" stroke-width="10"></circle>
@@ -2228,21 +2192,21 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
                     <div class="hours-circles-legend-item">
                         <div class="hours-circles-legend-left">
                             <span class="hours-circles-dot" style="background:#22c55e;"></span>
-                            <div class="hours-circles-legend-title">Normal (approved)</div>
+                            <div class="hours-circles-legend-title">Activități (aprobate)</div>
                         </div>
                         <div class="hours-circles-legend-meta" id="legend-normal">0 / 100</div>
                     </div>
                     <div class="hours-circles-legend-item">
                         <div class="hours-circles-legend-left">
                             <span class="hours-circles-dot" style="background:#3b82f6;"></span>
-                            <div class="hours-circles-legend-title">Intern/Extern (approved)</div>
+                            <div class="hours-circles-legend-title">Voluntariat (aprobat)</div>
                         </div>
                         <div class="hours-circles-legend-meta" id="legend-v2">0 / 20</div>
                     </div>
                     <div class="hours-circles-legend-item">
                         <div class="hours-circles-legend-left">
                             <span class="hours-circles-dot" style="background:#f59e0b;"></span>
-                            <div class="hours-circles-legend-title">Pending (total)</div>
+                            <div class="hours-circles-legend-title">În așteptare</div>
                         </div>
                         <div class="hours-circles-legend-meta" id="legend-pending">0</div>
                     </div>
@@ -2279,12 +2243,12 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
 // Render payments
 function renderPayments() {
     const totalPaid = calculateTotalPaid();
-    document.getElementById('total-paid').textContent = `€${totalPaid.toFixed(2)}`;
+    document.getElementById('total-paid').textContent = `${totalPaid.toFixed(2)} lei`;
 
     const container = document.getElementById('payment-list');
     
     if (payments.length === 0) {
-        container.innerHTML = '<div class="empty-state"><p>No payments recorded yet.</p></div>';
+        container.innerHTML = '<div class="empty-state"><p>Nicio plată notată încă.</p></div>';
         return;
     }
 
@@ -2298,8 +2262,8 @@ function renderPayments() {
                 <div class="payment-item-date">${formatDate(payment.date)}</div>
             </div>
             <div style="display: flex; align-items: center;">
-                <span class="payment-item-amount">€${payment.amount.toFixed(2)}</span>
-                <button class="delete-btn" onclick="deletePayment(${payment.id})" title="Delete">×</button>
+                <span class="payment-item-amount">${payment.amount.toFixed(2)} lei</span>
+                <button class="delete-btn" onclick="deletePayment(${payment.id})" title="Șterge">×</button>
             </div>
         </div>
     `).join('');
@@ -2311,7 +2275,7 @@ function renderChecklist() {
     if (!container) return;
 
     if (!checklistActivities || checklistActivities.length === 0) {
-        container.innerHTML = '<div class="empty-state"><p>No checklist activities defined yet.</p></div>';
+        container.innerHTML = '<div class="empty-state"><p>Checklistul este gol.</p></div>';
         return;
     }
 
@@ -2331,9 +2295,9 @@ function renderChecklist() {
 
         const metaText = isOwner
             ? (item.required2
-                ? `${item.finishedCount || 0} finished · ${item.inProgressCount || 0} in progress`
-                : `${item.finishedCount || 0} finished`)
-            : (item.required2 ? `Requires 2 participations` : ``);
+                ? `${item.finishedCount || 0} terminat · ${item.inProgressCount || 0} în lucru`
+                : `${item.finishedCount || 0} terminat`)
+            : (item.required2 ? `Necesită 2 participări` : ``);
 
         return `
             <div class="${classes}">
@@ -2368,40 +2332,32 @@ async function fetchVolunteerInfoForParticipants(participants) {
     const orFilter = `or=(${orParts.join(',')})`;
 
     try {
-        let res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=Email,NumeComplet,Privilegii,Telefon,Departament&${orFilter}`, {
+        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=Email,NumeComplet,Privilegii,Telefon,Departament&${orFilter}`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
         if (!res.ok) {
-            res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=Email,NumeComplet,Privilegii,Telefon&${orFilter}`, {
+            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=Email,NumeComplet,Privilegii,Telefon&${orFilter}`, {
                 method: 'GET',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                 },
             });
         }
         if (!res.ok) {
-            res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=Email,NumeComplet,Privilegii,Departament&${orFilter}`, {
+            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=Email,NumeComplet,Privilegii,Departament&${orFilter}`, {
                 method: 'GET',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                 },
             });
         }
         if (!res.ok) {
-            res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=Email,NumeComplet,Privilegii&${orFilter}`, {
+            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=Email,NumeComplet,Privilegii&${orFilter}`, {
                 method: 'GET',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                 },
             });
@@ -2414,7 +2370,7 @@ async function fetchVolunteerInfoForParticipants(participants) {
             const rank = (v.Privilegii || '').trim() || null;
             const phone = (v.Telefon || '').trim() || null;
             const department = (v.Departament || '').trim() || null;
-            const display = name || email || 'Unknown';
+            const display = name || email || 'Necunoscut';
 
             if (email) {
                 map[email.toLowerCase()] = { displayName: display, rank, phone, department };
@@ -2436,7 +2392,7 @@ async function forceAddParticipantToActivitySupabase(activity, rawIdentifier) {
     const identifier = (rawIdentifier || '').trim();
     if (!identifier) return;
 
-    showLoading('Adding participant...');
+    showLoading('Adăugăm participantul...');
     try {
         const existingText = activity.participantsText || '';
         const list = existingText
@@ -2449,11 +2405,9 @@ async function forceAddParticipantToActivitySupabase(activity, rawIdentifier) {
         }
 
         const updatedText = list.join(', ');
-        const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?id=eq.${activity.supabase_id}`, {
+        const patchRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?id=eq.${activity.supabase_id}`, {
             method: 'PATCH',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({ Participanti: updatedText })
@@ -2462,7 +2416,7 @@ async function forceAddParticipantToActivitySupabase(activity, rawIdentifier) {
         if (!patchRes.ok) {
             const text = await patchRes.text();
             console.error('Failed to force add participant', patchRes.status, text);
-            alert('Failed to add participant. Please try again.');
+            alert('Participantul nu a putut fi adăugat. Încearcă din nou.');
             return;
         }
 
@@ -2472,11 +2426,9 @@ async function forceAddParticipantToActivitySupabase(activity, rawIdentifier) {
 
             if (volunteerEmail) {
                 // Avoid duplicate pending records for same volunteer + same activity
-                const dupRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id&VolunteerEmail=eq.${encodeURIComponent(volunteerEmail)}&ActivityId=eq.${activity.supabase_id}&Status=eq.Pending`, {
+                const dupRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id&VolunteerEmail=eq.${encodeURIComponent(volunteerEmail)}&ActivityId=eq.${activity.supabase_id}&Status=eq.Pending`, {
                     method: 'GET',
                     headers: {
-                        'apikey': SUPABASE_KEY,
-                        'Authorization': `Bearer ${SUPABASE_KEY}`,
                         'Content-Type': 'application/json',
                     },
                 });
@@ -2498,11 +2450,9 @@ async function forceAddParticipantToActivitySupabase(activity, rawIdentifier) {
                         [PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY]: 'Pending'
                     };
 
-                    let pRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
+                    let pRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
                         method: 'POST',
                         headers: {
-                            'apikey': SUPABASE_KEY,
-                            'Authorization': `Bearer ${SUPABASE_KEY}`,
                             'Content-Type': 'application/json',
                             'Prefer': 'return=representation'
                         },
@@ -2515,11 +2465,9 @@ async function forceAddParticipantToActivitySupabase(activity, rawIdentifier) {
                             [PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK]: 'Pending'
                         };
                         delete participationPayload[PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY];
-                        pRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
+                        pRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
                             method: 'POST',
                             headers: {
-                                'apikey': SUPABASE_KEY,
-                                'Authorization': `Bearer ${SUPABASE_KEY}`,
                                 'Content-Type': 'application/json',
                                 'Prefer': 'return=representation'
                             },
@@ -2552,7 +2500,7 @@ async function forceAddParticipantToActivitySupabase(activity, rawIdentifier) {
         }
     } catch (err) {
         console.error('Error force adding participant', err);
-        alert('Error adding participant. Please try again.');
+        alert('Participantul nu a putut fi adăugat. Încearcă din nou.');
     } finally {
         hideLoading();
     }
@@ -2562,11 +2510,9 @@ async function forceAddParticipantToActivitySupabase(activity, rawIdentifier) {
 async function loadAllVolunteersForOwner() {
     if (!isOwner) return;
     try {
-        let res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=id,NumeComplet,Email,Telefon,Disponibilitate,Departament,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2,Privilegii`, {
+        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=id,NumeComplet,Email,Telefon,Disponibilitate,Departament,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2,Privilegii`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -2575,11 +2521,9 @@ async function loadAllVolunteersForOwner() {
             const text = await res.text();
             console.error('Failed to load volunteers for stats (extended columns)', res.status, text);
             // Backwards-compatible retry if new columns don't exist yet
-            res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=id,NumeComplet,Email,OreVoluntariat,OreNeaprobate,Privilegii`, {
+            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=id,NumeComplet,Email,OreVoluntariat,OreNeaprobate,Privilegii`, {
                 method: 'GET',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                 },
             });
@@ -2617,7 +2561,7 @@ function setupVolunteerRankFilterOptions() {
     const currentValue = select.value;
     const ranks = Array.from(new Set(availableVolunteerRanks)).sort();
 
-    select.innerHTML = '<option value="">All ranks</option>' +
+    select.innerHTML = '<option value="">Toate rangurile</option>' +
         ranks.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
 
     // Try to preserve previous selection if still valid
@@ -2697,17 +2641,15 @@ function buildRankOptionsHtml(currentValue) {
 // Change a volunteer's rank from the stats tab (Owner only)
 async function changeVolunteerRank(volunteerId, newRank) {
     if (!isOwner || !volunteerId) return;
-    showLoading('Updating rank...');
+    showLoading('Schimbăm rangul...');
     try {
         const normalizedRank = (newRank || '').trim() || 'Voluntar';
         const payload = {
             Privilegii: normalizedRank
         };
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}`, {
             method: 'PATCH',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify(payload)
@@ -2716,7 +2658,7 @@ async function changeVolunteerRank(volunteerId, newRank) {
         if (!res.ok) {
             const text = await res.text();
             console.error('Failed to update volunteer rank', res.status, text);
-            alert('Failed to update rank. Please try again.');
+            alert('Rangul nu a putut fi schimbat. Încearcă din nou.');
             return;
         }
 
@@ -2733,7 +2675,7 @@ async function changeVolunteerRank(volunteerId, newRank) {
         renderVolunteerStats();
     } catch (err) {
         console.error('Error updating volunteer rank', err);
-        alert('Error updating rank. Please try again.');
+        alert('Rangul nu a putut fi schimbat. Încearcă din nou.');
     } finally {
         hideLoading();
     }
@@ -2742,15 +2684,13 @@ async function changeVolunteerRank(volunteerId, newRank) {
 // Change a volunteer's departament (Owner only)
 async function changeVolunteerDepartament(volunteerId, newDepartament) {
     if (!isOwner || !volunteerId) return;
-    showLoading('Updating departament...');
+    showLoading('Schimbăm departamentul...');
     try {
         const dep = (newDepartament || '').trim() || null;
         const payload = { Departament: dep };
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}`, {
             method: 'PATCH',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify(payload)
@@ -2758,7 +2698,7 @@ async function changeVolunteerDepartament(volunteerId, newDepartament) {
         if (!res.ok) {
             const text = await res.text();
             console.error('Failed to update departament', res.status, text);
-            alert('Failed to update departament. Please try again.');
+            alert('Departamentul nu a putut fi schimbat. Încearcă din nou.');
             return;
         }
         allVolunteers = allVolunteers.map(v =>
@@ -2767,7 +2707,7 @@ async function changeVolunteerDepartament(volunteerId, newDepartament) {
         renderVolunteerStats();
     } catch (err) {
         console.error('Error updating departament', err);
-        alert('Error updating departament. Please try again.');
+        alert('Departamentul nu a putut fi schimbat. Încearcă din nou.');
     } finally {
         hideLoading();
     }
@@ -2779,7 +2719,7 @@ function renderVolunteerStats() {
     if (!container) return;
 
     if (!allVolunteers || allVolunteers.length === 0) {
-        container.innerHTML = '<div class="empty-state"><p>No volunteers found in Supabase yet.</p></div>';
+        container.innerHTML = '<div class="empty-state"><p>Nu există voluntari încă.</p></div>';
         return;
     }
 
@@ -2803,7 +2743,7 @@ function renderVolunteerStats() {
     });
 
     if (filtered.length === 0) {
-        container.innerHTML = '<div class="empty-state"><p>No volunteers match your search/filter.</p></div>';
+        container.innerHTML = '<div class="empty-state"><p>Niciun voluntar nu corespunde căutării.</p></div>';
         return;
     }
 
@@ -2815,24 +2755,24 @@ function renderVolunteerStats() {
             .filter(p => (p.VolunteerEmail || '').toLowerCase() === email && (p.Status || '').toLowerCase() === 'pending');
 
         const pendingHtml = pendingItems.length === 0
-            ? `<div style="margin-top: 6px; font-size: 0.8rem; color: var(--gray);">No pending activities</div>`
+            ? `<div style="margin-top: 6px; font-size: 0.8rem; color: var(--gray);">Nicio activitate în așteptare</div>`
             : `
                 <div style="margin-top: 8px;">
-                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--dark-gray); margin-bottom: 6px;">Pending activity hours</div>
+                    <div style="font-size: 0.85rem; font-weight: 600; color: var(--dark-gray); margin-bottom: 6px;">Ore de activități în așteptare</div>
                     ${pendingItems.map(item => `
                         <div class="hours-item" style="padding: 10px 12px; margin: 6px 0; border: 1px solid rgba(255,193,7,0.35); border-radius: 10px; background: rgba(255,193,7,0.08);">
                             <div style="display:flex; align-items:center; justify-content:space-between; gap: 12px;">
                                 <div style="min-width:0;">
                                     <div style="font-weight: 600; color: var(--dark-gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                        ${escapeHtml(item.ActivityName || 'Activity')}
+                                        ${escapeHtml(item.ActivityName || 'Activitate')}
                                     </div>
                                     <div style="font-size: 0.8rem; color: var(--gray); margin-top: 2px;">
                                         ${Number(item.Hours || 0).toFixed(1)} hours
                                     </div>
                                 </div>
                                 <div style="display:flex; gap: 8px; flex-shrink:0;">
-                                    <button class="volunteer-rank-add-btn" style="padding: 6px 10px;" onclick="approveParticipation(${item.id})">Approve</button>
-                                    <button class="volunteer-rank-add-btn" style="padding: 6px 10px; background: rgba(244,67,54,0.12); border: 2px solid rgba(244,67,54,0.25);" onclick="declineParticipation(${item.id})">Decline</button>
+                                    <button class="volunteer-rank-add-btn" style="padding: 6px 10px;" onclick="approveParticipation(${item.id})">Aprobă</button>
+                                    <button class="volunteer-rank-add-btn" style="padding: 6px 10px; background: rgba(244,67,54,0.12); border: 2px solid rgba(244,67,54,0.25);" onclick="declineParticipation(${item.id})">Respinge</button>
                                 </div>
                             </div>
                         </div>
@@ -2842,7 +2782,7 @@ function renderVolunteerStats() {
         return `
         <div class="payment-item">
             <div class="payment-item-info">
-                <div class="payment-item-description">${escapeHtml(v.NumeComplet || v.Email || 'Unknown')}</div>
+                <div class="payment-item-description">${escapeHtml(v.NumeComplet || v.Email || 'Necunoscut')}</div>
                 <div class="payment-item-date">${escapeHtml(v.Email || '')}</div>
                 <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
                     Telefon: <strong>${escapeHtml(v.Telefon || '—')}</strong>
@@ -2851,17 +2791,17 @@ function renderVolunteerStats() {
                     Disponibilitate: <strong>${escapeHtml(v.Disponibilitate || '—')}</strong>
                 </div>
                 <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
-                    Checklist activities done: <strong>${checklistDone}</strong>
+                    Sarcini din checklist terminate: <strong>${checklistDone}</strong>
                 </div>
                 <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
-                    Pending hours (total): <strong>${pending.toFixed(1)}</strong>
+                    Ore în așteptare: <strong>${pending.toFixed(1)}</strong>
                 </div>
                 <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
-                    Voluntariat Intern/Extern: <strong>${Number(v.OreAprobateV2 || 0).toFixed(1)}</strong> approved · <strong>${Number(v.OreNeaprobateV2 || 0).toFixed(1)}</strong> pending
+                    Voluntariat Intern/Extern: <strong>${Number(v.OreAprobateV2 || 0).toFixed(1)}</strong> aprobate · <strong>${Number(v.OreNeaprobateV2 || 0).toFixed(1)}</strong> în așteptare
                 </div>
                 ${pendingHtml}
                 <div style="margin-top: 6px; display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 0.85rem; color: var(--gray);">Rank:</span>
+                    <span style="font-size: 0.85rem; color: var(--gray);">Rang:</span>
                     <select class="volunteer-rank-select" onchange="changeVolunteerRank(${v.id}, this.value)">
                         ${buildRankOptionsHtml(v.Privilegii || '')}
                     </select>
@@ -2882,7 +2822,7 @@ function renderVolunteerStats() {
             </div>
             <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
                 <span class="payment-item-amount">${(v.OreVoluntariat || 0).toFixed ? v.OreVoluntariat.toFixed(1) : Number(v.OreVoluntariat || 0).toFixed(1)} h</span>
-                <span style="font-size: 0.8rem; color: var(--gray);">Last payment: N/A</span>
+                <span style="font-size: 0.8rem; color: var(--gray);">Ultima plată: —</span>
             </div>
         </div>
     `;
@@ -2894,21 +2834,17 @@ async function loadCurrentVolunteerHoursFromSupabase() {
     const email = (user && user.email) ? user.email.trim() : '';
     if (!email) return;
     try {
-        let res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, {
+        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
         if (!res.ok) {
             // Backwards-compatible retry if V2 columns don't exist yet
-            res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate`, {
+            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate`, {
                 method: 'GET',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                 },
             });
@@ -2933,11 +2869,9 @@ async function ensureVolunteerRowExistsForCurrentUser() {
     const name = (user.user_metadata && (user.user_metadata.name || user.user_metadata.full_name)) || email;
 
     try {
-        const checkRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id`, {
+        const checkRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -2952,11 +2886,9 @@ async function ensureVolunteerRowExistsForCurrentUser() {
             OreNeaprobate: 0,
             Privilegii: 'Voluntar'
         };
-        const insertRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=*`, {
+        const insertRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=*`, {
             method: 'POST',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
                 'Prefer': 'return=representation'
             },
@@ -2992,11 +2924,9 @@ async function upsertVolunteerFieldsForCurrentUser(fields) {
     const filter = volunteerId ? `id=eq.${volunteerId}` : `Email=eq.${encodeURIComponent(email)}`;
 
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?${filter}`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?${filter}`, {
             method: 'PATCH',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify(cleaned)
@@ -3022,11 +2952,9 @@ async function addPendingHoursForCurrentVolunteer(hoursToAdd) {
 
     // Read current pending hours, then PATCH with new value (avoids requiring SQL RPC)
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreNeaprobate`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreNeaprobate`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -3037,11 +2965,9 @@ async function addPendingHoursForCurrentVolunteer(hoursToAdd) {
         const currentPending = Number(row.OreNeaprobate || 0);
         const nextPending = currentPending + hours;
 
-        const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${row.id}`, {
+        const patchRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${row.id}`, {
             method: 'PATCH',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({ OreNeaprobate: nextPending })
@@ -3065,11 +2991,9 @@ async function addPendingHoursV2ForCurrentVolunteer(hoursToAdd) {
 
     try {
         // Read current pending hours, then PATCH with new value
-        let res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreNeaprobateV2`, {
+        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreNeaprobateV2`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -3086,11 +3010,9 @@ async function addPendingHoursV2ForCurrentVolunteer(hoursToAdd) {
         const currentPending = Number(row.OreNeaprobateV2 || 0);
         const nextPending = currentPending + hours;
 
-        const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${row.id}`, {
+        const patchRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${row.id}`, {
             method: 'PATCH',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({ OreNeaprobateV2: nextPending })
@@ -3108,13 +3030,11 @@ async function addPendingHoursV2ForCurrentVolunteer(hoursToAdd) {
 
 async function approveVolunteerPendingHours(volunteerId) {
     if (!isOwner || !volunteerId) return;
-    showLoading('Approving hours...');
+    showLoading('Aprobăm orele...');
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}&select=id,OreVoluntariat,OreNeaprobate`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}&select=id,OreVoluntariat,OreNeaprobate`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -3127,11 +3047,9 @@ async function approveVolunteerPendingHours(volunteerId) {
         const pending = Number(row.OreNeaprobate || 0);
         if (pending <= 0) return;
 
-        const patchRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}`, {
+        const patchRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}`, {
             method: 'PATCH',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({
@@ -3142,7 +3060,7 @@ async function approveVolunteerPendingHours(volunteerId) {
         if (!patchRes.ok) {
             const text = await patchRes.text();
             console.error('Failed to approve hours', patchRes.status, text);
-            alert('Failed to approve hours. Please try again.');
+            alert('Orele nu au putut fi aprobate. Încearcă din nou.');
             return;
         }
 
@@ -3151,7 +3069,7 @@ async function approveVolunteerPendingHours(volunteerId) {
         renderAll();
     } catch (err) {
         console.error('Error approving pending hours', err);
-        alert('Error approving hours. Please try again.');
+        alert('Orele nu au putut fi aprobate. Încearcă din nou.');
     } finally {
         hideLoading();
     }
@@ -3160,21 +3078,17 @@ async function approveVolunteerPendingHours(volunteerId) {
 async function loadPendingParticipationsForOwner() {
     if (!isOwner) return;
     try {
-        let res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityId,ActivityName,Hours,Status,${encodeURIComponent(PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY)}&Status=eq.Pending&${encodeURIComponent(PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY)}=eq.Acepted`, {
+        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityId,ActivityName,Hours,Status,${encodeURIComponent(PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY)}&Status=eq.Pending&${encodeURIComponent(PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY)}=eq.Acepted`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
         if (!res.ok) {
             // fallback to alternative no-space column name
-            res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityId,ActivityName,Hours,Status,${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}&Status=eq.Pending&${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}=eq.Acepted`, {
+            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityId,ActivityName,Hours,Status,${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}&Status=eq.Pending&${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}=eq.Acepted`, {
                 method: 'GET',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                 },
             });
@@ -3209,11 +3123,9 @@ async function createPendingParticipationForCurrentUser(activity) {
             [PARTICIPATION_ORGANISER_COLUMN]: organiserEmail || null,
             [PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY]: 'Pending'
         };
-        let res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
+        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
             method: 'POST',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
                 'Prefer': 'return=representation'
             },
@@ -3227,11 +3139,9 @@ async function createPendingParticipationForCurrentUser(activity) {
                 [PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK]: 'Pending'
             };
             delete payload[PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY];
-            res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
+            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
                 method: 'POST',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                     'Prefer': 'return=representation'
                 },
@@ -3272,11 +3182,9 @@ async function createCustomPendingParticipation(activityName, hoursValue) {
             Hours: hours,
             Status: 'Pending'
         };
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
             method: 'POST',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
                 'Prefer': 'return=representation'
             },
@@ -3285,12 +3193,12 @@ async function createCustomPendingParticipation(activityName, hoursValue) {
         if (!res.ok) {
             const text = await res.text();
             console.error('Failed to create custom participation record', res.status, text);
-            alert('Failed to send for approval. Please try again.');
+            alert('Nu s-a putut trimite spre aprobare. Încearcă din nou.');
             return;
         }
     } catch (err) {
         console.error('Error creating custom participation record', err);
-        alert('Failed to send for approval. Please try again.');
+        alert('Nu s-a putut trimite spre aprobare. Încearcă din nou.');
         return;
     }
 
@@ -3299,13 +3207,11 @@ async function createCustomPendingParticipation(activityName, hoursValue) {
 
 async function approveParticipation(participationId) {
     if (!isOwner || !participationId) return;
-    showLoading('Approving activity...');
+    showLoading('Aprobăm...');
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}&select=*`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}&select=*`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -3322,11 +3228,9 @@ async function approveParticipation(participationId) {
             (!row.ActivityId || String(row.ActivityId).trim() === '') &&
             ['Voluntariat Intern', 'Voluntariat Extern'].includes(String(row.ActivityName || '').trim());
 
-        let vRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, {
+        let vRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -3349,20 +3253,16 @@ async function approveParticipation(participationId) {
             : { OreVoluntariat: approved + hours, OreNeaprobate: nextPending };
 
         await Promise.all([
-            fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${vRow.id}`, {
+            supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${vRow.id}`, {
                 method: 'PATCH',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify(volunteerPayload)
             }),
-            fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
+            supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
                 method: 'PATCH',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({ Status: 'Approved' })
@@ -3374,7 +3274,7 @@ async function approveParticipation(participationId) {
         renderAll();
     } catch (err) {
         console.error('Error approving participation', err);
-        alert('Error approving activity. Please try again.');
+        alert('Nu s-a putut aproba. Încearcă din nou.');
     } finally {
         hideLoading();
     }
@@ -3382,13 +3282,11 @@ async function approveParticipation(participationId) {
 
 async function declineParticipation(participationId) {
     if (!isOwner || !participationId) return;
-    showLoading('Declining activity...');
+    showLoading('Respingem...');
     try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}&select=*`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}&select=*`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -3405,11 +3303,9 @@ async function declineParticipation(participationId) {
             (!row.ActivityId || String(row.ActivityId).trim() === '') &&
             ['Voluntariat Intern', 'Voluntariat Extern'].includes(String(row.ActivityName || '').trim());
 
-        let vRes = await fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreNeaprobate,OreNeaprobateV2`, {
+        let vRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreNeaprobate,OreNeaprobateV2`, {
             method: 'GET',
             headers: {
-                'apikey': SUPABASE_KEY,
-                'Authorization': `Bearer ${SUPABASE_KEY}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -3428,20 +3324,16 @@ async function declineParticipation(participationId) {
             : { OreNeaprobate: nextPending };
 
         await Promise.all([
-            fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${vRow.id}`, {
+            supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${vRow.id}`, {
                 method: 'PATCH',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify(volunteerPayload)
             }),
-            fetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
+            supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
                 method: 'PATCH',
                 headers: {
-                    'apikey': SUPABASE_KEY,
-                    'Authorization': `Bearer ${SUPABASE_KEY}`,
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({ Status: 'Declined' })
@@ -3453,7 +3345,7 @@ async function declineParticipation(participationId) {
         renderAll();
     } catch (err) {
         console.error('Error declining participation', err);
-        alert('Error declining activity. Please try again.');
+        alert('Nu s-a putut respinge. Încearcă din nou.');
     } finally {
         hideLoading();
     }
@@ -3462,7 +3354,7 @@ async function declineParticipation(participationId) {
 // Utility functions
 function formatDate(dateString) {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    return date.toLocaleDateString('ro-RO', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
 function escapeHtml(text) {
