@@ -2312,3 +2312,18 @@ body.is-facilitator .not-facilitator { display: none !important; }
 }
 .activity-edit-btn:hover { background: var(--brand-50); border-color: var(--brand-100); }
 .activity-edit-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+
+/* „Detalii ore”: cererile grupate pe Activități / Voluntariat (renderTotalHours) */
+.hours-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.hours-group:last-child { margin-bottom: 0; }
+.hours-group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 0 2px; }
+.hours-group-head strong { color: var(--ink); font-size: 0.98rem; }
+.hours-group-head span { color: var(--muted); font-size: 0.84rem; }
+.hours-item-name { display: flex; flex-direction: column; gap: 2px; }
+.hours-item-meta { font-weight: 500; font-size: 0.8rem; color: var(--muted); }
+.hours-item-value { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.hours-item--empty .hours-item-name { font-weight: 500; color: var(--muted); }
+@media (max-width: 720px) {
+    .hours-item { align-items: flex-start; }
+    .hours-item-value { flex-direction: column; align-items: flex-end; gap: 4px; }
+}

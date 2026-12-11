@@ -2784,42 +2784,107 @@ async function setOrganiserApproval(participationId, nextStatus) {
     }
 }
 
+// Cererile de ore ale elevului (activități + voluntariat), pentru „Detalii ore”.
+// Orele din contoare se calculează în Supabase din aceleași cereri, deci lista și totalurile bat.
+let myHourRequests = null;       // null = încă neîncărcate
+let myHourRequestsLoading = false;
+
+async function loadMyHourRequests() {
+    const email = (getCurrentUser()?.email || '').trim().toLowerCase();
+    if (!email || myHourRequestsLoading) return;
+    myHourRequestsLoading = true;
+    try {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*&VolunteerEmail=eq.${encodeURIComponent(email)}&Status=in.(Approved,Pending)&order=id.desc&limit=500`, {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' },
+        });
+        myHourRequests = res.ok ? await res.json() : [];
+    } catch (e) {
+        console.error('Detalii ore: încărcare eșuată', e);
+        myHourRequests = [];
+    } finally {
+        myHourRequestsLoading = false;
+    }
+    renderTotalHours();
+}
+
+function hourRequestDate(row) {
+    if (row.DataActivitate) return formatShortDate(row.DataActivitate);
+    const act = (typeof currentActivities !== 'undefined' ? currentActivities : [])
+        .find(a => String(a.id) === String(row.ActivityId));
+    return act?.date ? formatShortDate(act.date) : '';
+}
+
+function renderHourRequestGroup(title, rows) {
+    const approved = rows.filter(r => r.Status === 'Approved').reduce((s, r) => s + Number(r.Hours || 0), 0);
+    const pending = rows.filter(r => r.Status === 'Pending').reduce((s, r) => s + Number(r.Hours || 0), 0);
+    const items = rows.length
+        ? rows.map(r => {
+            const isVol = isVolunteeringEntry(r);
+            const name = isVol
+                ? (String(r.ActivityName || '').replace(/^Voluntariat (Intern|Extern)\s*·?\s*/, '').trim()
+                    || (/^Voluntariat Intern/.test(r.ActivityName || '') ? 'Voluntariat intern' : 'Voluntariat extern'))
+                : (r.ActivityName || 'Activitate');
+            const kind = isVol ? (/^Voluntariat Intern/.test(r.ActivityName || '') ? 'Intern' : 'Extern') : '';
+            const date = hourRequestDate(r);
+            const meta = [kind, date].filter(Boolean).join(' · ');
+            const status = r.Status === 'Approved'
+                ? '<span class="vol-status vol-status--approved">Aprobat</span>'
+                : '<span class="vol-status vol-status--pending">În așteptare</span>';
+            return `
+                <div class="hours-item">
+                    <span class="hours-item-name">${escapeHtml(name)}${meta ? `<small class="hours-item-meta">${escapeHtml(meta)}</small>` : ''}</span>
+                    <span class="hours-item-value">${formatHours(Number(r.Hours || 0))} ore ${status}</span>
+                </div>`;
+        }).join('')
+        : '<div class="hours-item hours-item--empty"><span class="hours-item-name">Nimic încă.</span></div>';
+    return `
+        <div class="hours-group">
+            <div class="hours-group-head">
+                <strong>${escapeHtml(title)}</strong>
+                <span>${formatHours(approved)} aprobate${pending ? ` · ${formatHours(pending)} în așteptare` : ''}</span>
+            </div>
+            ${items}
+        </div>`;
+}
+
 // Render total hours (doar pentru voluntari; Owner nu își urmărește orele proprii)
 function renderTotalHours() {
     if (isOwner) return;
 
     const approved = Number(currentVolunteerHoursApproved || 0);
     const pending = Number(currentVolunteerHoursPending || 0);
-    const totalHours = approved;
     const approvedV2 = Number(currentVolunteerHoursApprovedV2 || 0);
     const pendingV2 = Number(currentVolunteerHoursPendingV2 || 0);
 
+    // Totalurile includ și voluntariatul (activități + voluntariat).
     const totalEl = document.getElementById('total-hours-display');
-    if (totalEl) totalEl.textContent = totalHours.toFixed(1);
+    if (totalEl) totalEl.textContent = formatHours(approved + approvedV2);
     const pendingEl = document.getElementById('pending-hours-display');
-    if (pendingEl) pendingEl.textContent = pending.toFixed(1);
-
-    // (Progress bars removed; circle widget replaces them)
+    if (pendingEl) pendingEl.textContent = formatHours(pending + pendingV2);
 
     renderHoursCircles({
-        normalApproved: totalHours,
+        normalApproved: approved,
         v2Approved: approvedV2,
         pendingTotal: pending + pendingV2
     });
 
     const breakdown = document.getElementById('hours-breakdown');
-    
-    if (myActivities.length === 0) {
-        breakdown.innerHTML = '<div class="empty-state"><p>Nicio activitate încă.</p></div>';
+    if (!breakdown) return;
+
+    if (myHourRequests === null) {
+        breakdown.innerHTML = '<div class="empty-state"><p>Se încarcă orele…</p></div>';
+        loadMyHourRequests();
+        return;
+    }
+    if (myHourRequests.length === 0) {
+        breakdown.innerHTML = '<div class="empty-state"><p>Nu ai încă ore trimise. Înscrie-te la activități sau adaugă ore de voluntariat.</p></div>';
         return;
     }
 
-    breakdown.innerHTML = myActivities.map(activity => `
-        <div class="hours-item">
-            <span class="hours-item-name">${escapeHtml(activity.name)}</span>
-            <span class="hours-item-value">${activity.hours || 0} ore</span>
-        </div>
-    `).join('');
+    const vol = myHourRequests.filter(isVolunteeringEntry);
+    const act = myHourRequests.filter(r => !isVolunteeringEntry(r));
+    breakdown.innerHTML = renderHourRequestGroup('Activități', act) + renderHourRequestGroup('Voluntariat', vol);
 }
 
 function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
@@ -3540,6 +3605,7 @@ function renderApproveAllBanner() {
 }
 
 async function loadCurrentVolunteerHoursFromSupabase() {
+    myHourRequests = null; // „Detalii ore” se reîncarcă la următoarea afișare
     const user = getCurrentUser();
     const email = (user && user.email) ? user.email.trim() : '';
     if (!email) return;
