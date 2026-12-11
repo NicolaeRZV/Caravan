@@ -63,13 +63,13 @@ create trigger ausf_notite_guard
   for each row execute function public.ausf_notite_guard();
 
 -- ---------- 2. „Activitati ciclism” devine „Activism civic” ----------
--- Aplicația citește oricum numele vechi ca „Activism civic”; asta doar curăță datele.
+-- Aplicația citește oricum numele vechi ca „Activism civic”; asta doar curăță datele din Voluntari.
 update public."Voluntari"
    set "Departament" = 'Activism civic'
  where "Departament" = 'Activitati ciclism';
 
-update public."Activitati"
-   set "Departament" = replace("Departament", 'Activitati ciclism', 'Activism civic')
- where "Departament" like '%Activitati ciclism%';
+-- Activitățile vechi cu „Activitati ciclism” rămân așa în tabel (regula de protecție
+-- a tabelului Activitati nu permite modificarea lor de aici); aplicația le afișează
+-- oricum ca „Activism civic”, iar la prima salvare primesc numele nou.
 
 commit;

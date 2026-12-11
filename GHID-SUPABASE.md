@@ -88,7 +88,7 @@ Ce verifică serverul, nu doar aplicația: înscrierea doar cât e deschisă și
 
 Fișierul `supabase/notite-facilitator.sql` face două lucruri:
 - creează tabelul **notite**, unde fiecare fondator își scrie idei în tab-ul „Ale mele” (le vede doar el);
-- redenumește departamentul „Activitati ciclism” în „Activism civic” acolo unde apare deja.
+- redenumește departamentul „Activitati ciclism” în „Activism civic” la voluntari (la activități, aplicația afișează oricum numele nou).
 
 1. Supabase → **SQL Editor** → **New query**.
 2. Copiază tot fișierul `supabase/notite-facilitator.sql`, lipește-l și apasă **Run**. Dacă apare avertismentul „destructive operations”, e din cauza liniilor „drop policy if exists”; apasă **Run query**.
@@ -107,6 +107,19 @@ Fișierul `supabase/facilitatori.sql` le permite facilitatorilor (rang **Facilit
 3. Trebuie să apară **Success**.
 
 Ca cineva să fie facilitator, fondatorul îi schimbă rangul în **Facilitator** din tab-ul Voluntari. Tab-ul „Participanți” îi apare după ce se reconectează.
+
+## Pasul 11 – Istoricul aprobărilor și statisticile (Etapa 4)
+
+Fișierul [supabase/istoric-statistici.sql](supabase/istoric-statistici.sql) adaugă:
+- un **istoric** în care Supabase notează singur cine a aprobat sau a respins ore, cine a confirmat o cotizație, cine a finalizat un hackathon sau a emis un certificat, și când;
+- funcția pentru tab-ul **Statistici** al fondatorilor.
+
+Nu modifică și nu șterge date existente. Se rulează o singură dată:
+1. Supabase → **SQL Editor** → **New query**.
+2. Lipește tot conținutul fișierului și apasă **Run**. Dacă apare avertismentul „destructive operations”, apasă **Run query**: e din cauza comenzilor „drop trigger/policy if exists”, care privesc doar regulile noi.
+3. Verificare: intră în aplicație cu un cont de fondator → tab-ul **Statistici**. Trebuie să apară cifrele de sus și graficul. Istoricul e gol la început și se umple de la prima aprobare.
+
+Exportul CSV (butoanele de jos din tab-ul Statistici) merge și fără acest pas, cu excepția „Istoric aprobări”.
 
 ## Ce face fiecare regulă (pe scurt)
 
