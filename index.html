@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Un strop de fericire - AUSF</title>
-    <link rel="stylesheet" href="styles.css?v=14">
+    <link rel="stylesheet" href="styles.css?v=15">
     <meta name="theme-color" content="#0b8a43">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -52,8 +52,8 @@
     </header>
 
     <main class="app-main">
-        <!-- Parcursul elevului în AUSF (completat din script.js → renderJourney) -->
-        <section class="journey not-owner" id="journey" aria-label="Progresul tău în AUSF"></section>
+        <!-- Parcursul elevului, sau situația asociației când Privilegii este Owner (script.js → renderJourney). -->
+        <section class="journey" id="journey" aria-label="Progresul tău în AUSF"></section>
 
         <section class="situatie not-owner" id="situatie" aria-label="Situația mea"></section>
 
@@ -88,7 +88,7 @@
                         <span>Adaugă activitate</span>
                     </button>
                 </div>
-                <div id="quick-volunteer-hours" class="not-owner"></div>
+                <div id="quick-volunteer-hours" class="not-owner personal-progress"></div>
             </div>
         </div>
 
@@ -198,7 +198,7 @@
         <!-- Total Hours Tab -->
         <div class="tab-content not-owner" id="total-hours">
             <div class="content-box">
-                <div class="section-header">
+                <div class="section-header personal-progress">
                     <h2>Orele mele</h2>
                     <p class="section-subtitle">Certificatul se obține la 120 de ore: 100 de activități și 20 de voluntariat. Hackathonul (20–30 de ore) e ultima parte și se începe pe la 90 de ore.</p>
                 </div>
@@ -221,7 +221,7 @@
                     <p class="user-profile-hint" id="profile-save-hint"></p>
                 </div>
 
-                <div class="stats-box">
+                <div class="stats-box personal-progress">
                     <div class="hours-card">
                         <div class="card-icon">⏱️</div>
                         <div class="hours-number" id="total-hours-display">0</div>
@@ -233,8 +233,8 @@
                         <div class="hours-label">În așteptare</div>
                     </div>
                 </div>
-                <div id="hours-circles"></div>
-                <div class="breakdown-box">
+                <div id="hours-circles" class="personal-progress"></div>
+                <div class="breakdown-box personal-progress">
                     <div class="box-header">
                         <h3>Detalii ore</h3>
                     </div>
@@ -638,7 +638,7 @@
     </div>
 
     <script src="supabase-api.js?v=9"></script>
-    <script src="script.js?v=12"></script>
+    <script src="script.js?v=14"></script>
     <script src="cotizatie.js?v=11"></script>
     <script src="hackathon.js?v=4"></script>
     <script src="notite.js?v=1"></script>

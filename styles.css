@@ -408,6 +408,10 @@ button, input, select, textarea {
     margin-top: 20px;
 }
 
+.journey-steps--overview {
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+}
+
 .journey-step {
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.16);
@@ -440,6 +444,7 @@ button, input, select, textarea {
     font-weight: 700;
     font-size: 0.9rem;
     line-height: 1.25;
+    overflow-wrap: anywhere;
 }
 
 .journey-step-meta {
@@ -497,6 +502,34 @@ button, input, select, textarea {
 .journey-next-btn:hover {
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.journey-kicker {
+    margin: 18px 0 10px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #fff;
+}
+
+.journey-people {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 10px;
+}
+
+.journey-step--stat {
+    display: block;
+}
+
+.journey-step--stat .journey-step-title {
+    font-size: 1.35rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+}
+
+.journey-step--stat .journey-step-meta {
+    font-size: 0.78rem;
 }
 
 /* ---------- Navigare (tab-uri) ---------- */
@@ -1673,6 +1706,7 @@ nav.tabs::-webkit-scrollbar { display: none; }
 
     .journey-title { font-size: 1.2rem; }
     .journey-total-value { font-size: 1.6rem; }
+    .journey-step--stat .journey-step-title { font-size: 1.15rem; }
     .journey-steps { gap: 8px; }
     .journey-step { padding: 10px; }
     .journey-step-meta { font-size: 0.72rem; }

@@ -121,6 +121,18 @@ Nu modifică și nu șterge date existente. Se rulează o singură dată:
 
 Exportul CSV (butoanele de jos din tab-ul Statistici) merge și fără acest pas, cu excepția „Istoric aprobări”.
 
+## Pasul 12 – Curățenie de securitate (deja făcut, 12 dec. 2026)
+
+Fișierul [supabase/curatenie-securitate.sql](supabase/curatenie-securitate.sql) a fost rulat. Nu a modificat date. A făcut trei lucruri:
+- a închis tabelul nefolosit „Role Permisions”, care era deschis oricui;
+- a fixat „search_path” la funcțiile ausf_, adică fiecare funcție caută tabelele doar în locul corect;
+- a oprit apelarea directă a funcțiilor de tip trigger, care trebuie să pornească doar singure.
+
+Rezultat în Supabase → **Advisors → Security Advisor**: 0 erori (înainte 1) și 29 de avertismente (înainte 58). Avertismentele rămase sunt intenționate sau fără risc:
+- „RLS Policy Always True” la Activități și Checklist: un trigger verifică fiecare modificare;
+- „GraphQL”: aplicația nu folosește GraphQL;
+- „Signed-in users can execute”: funcții de care aplicația are nevoie.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |

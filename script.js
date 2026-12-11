@@ -6,6 +6,8 @@ let joinedActivityIds = []; // Track which activity IDs the user has joined
 let userPrivilegii = null; // Rank from Voluntari (Privilegii column)
 let isOwner = false; // true when Privilegii === "Owner"
 let allVolunteers = []; // Loaded only for Owner in stats tab
+let ownerVolunteersReady = false; // true after a successful owner fetch of Voluntari
+let ownerVolunteersFailed = false;
 let availableVolunteerRanks = []; // All known rank values for owner UI
 let checklistActivities = []; // Activities from ChecklistACTIVITYS table
 let checklistCompletionCounts = {}; // email -> how many checklist activities are finished
@@ -191,6 +193,8 @@ async function setupAuthUI(user) {
     document.querySelectorAll('.owner-only').forEach(el => {
         el.style.display = isOwner ? '' : 'none';
     });
+    // Progresul personal (certificat, orele tale) nu e pentru fondatori
+    applyPersonalProgressVisibility();
     if (isOwner) loadAllVolunteersForOwner();
 
     setupProfilePanel();
@@ -1857,6 +1861,16 @@ function calculateTotalHours() {
     return Number(currentVolunteerHoursApproved || 0);
 }
 
+// La Owner nu contează orele proprii: ascundem formularul de ore și cardurile „Orele mele”.
+// Parcursul spre certificat e înlocuit, în același loc, de situația asociației (numere, fără nume).
+// Se reaplică la fiecare render, ca să rămână ascuns și după reîncărcarea datelor.
+// Tab-ul Voluntari, aprobările și orele celorlalți rămân vizibile.
+function applyPersonalProgressVisibility() {
+    document.querySelectorAll('.personal-progress').forEach(el => {
+        el.style.display = isOwner ? 'none' : '';
+    });
+}
+
 // Render all sections
 function renderAll() {
     renderJourney();
@@ -1867,6 +1881,7 @@ function renderAll() {
     renderMyActivitys();
     renderTotalHours();
     renderChecklist();
+    applyPersonalProgressVisibility();
 }
 
 // Locurile unde se poate face voluntariat (se pot adăuga altele aici).
@@ -1887,6 +1902,14 @@ function isVolunteeringEntry(row) {
 function renderQuickVolunteerHours() {
     const host = document.getElementById('quick-volunteer-hours');
     if (!host) return;
+
+    // Fondatorul nu își trimite propriile ore de voluntariat
+    if (isOwner) {
+        host.innerHTML = '';
+        host.style.display = 'none';
+        return;
+    }
+    host.style.display = '';
 
     host.innerHTML = `
         <div class="history-box volunteer-box">
@@ -2130,9 +2153,132 @@ function goToTab(tabId) {
 }
 window.goToTab = goToTab;
 
+function ownerStatTile(value, label, detail) {
+    return `
+        <li class="journey-step journey-step--stat">
+            <div class="journey-step-body">
+                <div class="journey-step-title">${value}</div>
+                <div class="journey-step-meta">${label}${detail ? `<br>${detail}` : ''}</div>
+            </div>
+        </li>`;
+}
+
+// În locul parcursului spre certificat: cifre despre asociație, fără nume, emailuri sau telefoane.
+// Datele vin din allVolunteers, deja încărcat de loadAllVolunteersForOwner.
+function renderOwnerOverview(host) {
+    host.style.display = '';
+    host.setAttribute('aria-label', 'Situația asociației');
+
+    const user = getCurrentUser();
+    const name = getUserDisplayName(user);
+    const greeting = `Salut${name && !name.includes('@') ? `, ${escapeHtml(name)}` : ''}!`;
+    const head = `
+        <div class="journey-top">
+            <div>
+                <div class="journey-greeting">${greeting}</div>
+                <h2 class="journey-title">Situația asociației</h2>
+            </div>
+        </div>`;
+
+    if (!ownerVolunteersReady) {
+        host.innerHTML = head + `
+            <div class="journey-next">${ownerVolunteersFailed
+                ? 'Nu am putut încărca datele despre voluntari.'
+                : 'Se încarcă datele despre asociație…'}</div>`;
+        return;
+    }
+
+    const rows = allVolunteers || [];
+    if (rows.length === 0) {
+        host.innerHTML = head + '<div class="journey-next">Nu există oameni în asociație încă.</div>';
+        return;
+    }
+
+    const ownerCount = rows.filter(v => (v.Privilegii || '').trim() === 'Owner').length;
+    const volunteerCount = rows.length - ownerCount;
+
+    let approvedAct = 0;
+    let approvedVol = 0;
+    let pendingAct = 0;
+    let pendingVol = 0;
+    let peopleWithPending = 0;
+    const hasDepartment = rows.some(v => Object.prototype.hasOwnProperty.call(v, 'Departament'));
+    const deptCounts = new Map();
+
+    rows.forEach(v => {
+        const pendingRow = Number(v.OreNeaprobate || 0) + Number(v.OreNeaprobateV2 || 0);
+        approvedAct += Number(v.OreVoluntariat || 0);
+        approvedVol += Number(v.OreAprobateV2 || 0);
+        pendingAct += Number(v.OreNeaprobate || 0);
+        pendingVol += Number(v.OreNeaprobateV2 || 0);
+        if (pendingRow > 0) peopleWithPending += 1;
+        if (!hasDepartment) return;
+        const dep = String(v.Departament || '').trim() || 'Fără departament';
+        deptCounts.set(dep, (deptCounts.get(dep) || 0) + 1);
+    });
+
+    const departments = Array.from(deptCounts.entries()).sort((a, b) => {
+        const aNone = a[0] === 'Fără departament';
+        const bNone = b[0] === 'Fără departament';
+        if (aNone !== bNone) return aNone ? 1 : -1;
+        const ia = DEPARTAMENT_OPTIONS.indexOf(a[0]);
+        const ib = DEPARTAMENT_OPTIONS.indexOf(b[0]);
+        if (ia === -1 && ib === -1) return a[0].localeCompare(b[0], 'ro');
+        if (ia === -1) return 1;
+        if (ib === -1) return -1;
+        return ia - ib;
+    });
+
+    const deptCards = departments.map(([dep, count]) => {
+        const label = count === 1 ? '1 persoană' : `${count} persoane`;
+        return `
+            <li class="journey-step">
+                <div class="journey-step-body">
+                    <div class="journey-step-title">${escapeHtml(dep)}</div>
+                    <div class="journey-step-meta">${label}</div>
+                </div>
+            </li>`;
+    }).join('');
+
+    const peoplePendingLabel = peopleWithPending === 1 ? 'o persoană' : 'persoane';
+
+    host.innerHTML = `
+        <div class="journey-top">
+            <div>
+                <div class="journey-greeting">${greeting}</div>
+                <h2 class="journey-title">Situația asociației</h2>
+            </div>
+            <div class="journey-total">
+                <div class="journey-total-value">${rows.length}</div>
+                <div class="journey-total-label">${rows.length === 1 ? 'persoană' : 'oameni'}</div>
+            </div>
+        </div>
+        <ol class="journey-steps journey-steps--overview">
+            ${ownerStatTile(String(rows.length), 'Oameni', 'în total')}
+            ${ownerStatTile(String(ownerCount), ownerCount === 1 ? 'Owner' : 'Owneri', 'în asociație')}
+            ${ownerStatTile(String(volunteerCount), volunteerCount === 1 ? 'Voluntar' : 'Voluntari', 'în asociație')}
+            ${ownerStatTile(formatHours(approvedAct + approvedVol), 'Ore aprobate', `${formatHours(approvedAct)} activități, ${formatHours(approvedVol)} voluntariat`)}
+            ${ownerStatTile(formatHours(pendingAct + pendingVol), 'Ore în așteptare', `${formatHours(pendingAct)} activități, ${formatHours(pendingVol)} voluntariat`)}
+            ${ownerStatTile(String(peopleWithPending), 'Cu ore în așteptare', peoplePendingLabel)}
+        </ol>
+        ${hasDepartment ? `
+            <h3 class="journey-kicker">Pe departamente</h3>
+            <ul class="journey-people">${deptCards}</ul>
+        ` : ''}
+    `;
+}
+
 function renderJourney() {
     const host = document.getElementById('journey');
     if (!host) return;
+
+    // Fondatorul vede situația asociației, nu parcursul personal.
+    if (isOwner) {
+        renderOwnerOverview(host);
+        return;
+    }
+    host.style.display = '';
+    host.setAttribute('aria-label', 'Progresul tău în AUSF');
 
     const act = Math.max(0, Number(currentVolunteerHoursApproved || 0));
     const vol = Math.max(0, Number(currentVolunteerHoursApprovedV2 || 0));
@@ -2469,8 +2615,10 @@ async function setOrganiserApproval(participationId, nextStatus) {
     }
 }
 
-// Render total hours
+// Render total hours (doar pentru voluntari; Owner nu își urmărește orele proprii)
 function renderTotalHours() {
+    if (isOwner) return;
+
     const approved = Number(currentVolunteerHoursApproved || 0);
     const pending = Number(currentVolunteerHoursPending || 0);
     const totalHours = approved;
@@ -2865,18 +3013,25 @@ async function loadAllVolunteersForOwner() {
             if (!res.ok) {
                 const text2 = await res.text();
                 console.error('Failed to load volunteers for stats (fallback)', res.status, text2);
+                ownerVolunteersFailed = true;
+                renderJourney();
                 return;
             }
         }
 
         allVolunteers = await res.json();
+        ownerVolunteersReady = true;
+        ownerVolunteersFailed = false;
         await loadPendingParticipationsForOwner();
         initializeAvailableVolunteerRanks();
         setupVolunteerRankFilterOptions();
         setupVolunteerFilterListeners();
         renderVolunteerStats();
+        renderJourney();
     } catch (err) {
         console.error('Error loading volunteers for stats', err);
+        ownerVolunteersFailed = true;
+        renderJourney();
     }
 }
 
@@ -3011,6 +3166,7 @@ async function changeVolunteerRank(volunteerId, newRank) {
         }
 
         renderVolunteerStats();
+        renderJourney();
     } catch (err) {
         console.error('Error updating volunteer rank', err);
         alert('Rangul nu a putut fi schimbat. Încearcă din nou.');
@@ -3043,6 +3199,7 @@ async function changeVolunteerDepartament(volunteerId, newDepartament) {
             v.id === volunteerId ? { ...v, Departament: dep } : v
         );
         renderVolunteerStats();
+        renderJourney();
     } catch (err) {
         console.error('Error updating departament', err);
         alert('Departamentul nu a putut fi schimbat. Încearcă din nou.');
