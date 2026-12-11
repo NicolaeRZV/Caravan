@@ -476,6 +476,7 @@ function isMyFacilitatedActivity(activity) {
 }
 let activityInchargeColumnAvailable = false; // enable only when detected in loaded rows
 let activityFacilitatorColumnAvailable = null; // null = încercăm; false = coloana nu există încă
+let editingActivityId = null; // id-ul activității modificate (null = activitate nouă)
 
 async function resolveVolunteerEmail(identifier) {
     const raw = String(identifier || '').trim();
@@ -1287,8 +1288,13 @@ function openActivityModal(type) {
     const form = document.getElementById('activity-form');
 
     title.setAttribute('data-type', type);
-    title.textContent = type === 'current' ? 'Add Current Activity' : 'Join Activity';
+    title.textContent = 'Adaugă activitate';
     form.reset();
+    editingActivityId = null;
+    const submitBtn = document.getElementById('activity-submit-btn');
+    if (submitBtn) submitBtn.textContent = 'Adaugă activitatea';
+    const participantsGroup = document.getElementById('activity-participants-group');
+    if (participantsGroup) participantsGroup.hidden = false;
     setDefaultDate();
 
     activityOrganiserSelectedEmail = '';
@@ -1342,6 +1348,106 @@ function openActivityModal(type) {
 // Close modal
 function closeModal() {
     document.getElementById('activity-modal').classList.remove('active');
+    editingActivityId = null;
+}
+
+// Cine poate modifica / șterge o activitate: fondatorii (orice) și facilitatorul ei.
+function canManageActivity(activity) {
+    return !!activity && (isOwner || isMyFacilitatedActivity(activity));
+}
+
+// „Modifică”: același formular ca la creare, completat cu datele activității.
+// Participanții nu se schimbă de aici (se înscriu singuri sau îi adaugă fondatorii).
+function openEditActivityModal(id) {
+    const activity = currentActivities.find(a => a.supabase_id === id || a.id === id);
+    if (!canManageActivity(activity)) return;
+
+    openActivityModal('current');
+    editingActivityId = activity.supabase_id;
+
+    document.getElementById('modal-title').textContent = 'Modifică activitatea';
+    const submitBtn = document.getElementById('activity-submit-btn');
+    if (submitBtn) submitBtn.textContent = 'Salvează modificările';
+    const participantsGroup = document.getElementById('activity-participants-group');
+    if (participantsGroup) participantsGroup.hidden = true;
+
+    const setVal = (elId, v) => { const el = document.getElementById(elId); if (el) el.value = v == null ? '' : v; };
+    setVal('activity-name', activity.name);
+    setVal('activity-description', activity.description);
+    setVal('activity-location', activity.location);
+    setVal('activity-date', String(activity.date || '').slice(0, 10));
+    setVal('activity-hours', activity.hours);
+    setVal('activity-time-interval', activity.timeInterval);
+
+    if (!isFacilitator) {
+        setVal('activity-organiser', activity.organiser);
+        setVal('activity-organiser-email', activity.facilitatorEmail);
+        activityOrganiserSelectedEmail = activity.facilitatorEmail || '';
+        if (activity.incharge && activity.incharge !== activity.organiser) setVal('activity-incharge', activity.incharge);
+    }
+
+    const depts = new Set(activity.departments || []);
+    document.querySelectorAll('.activity-dept-checkbox').forEach(cb => { cb.checked = depts.has(cb.value); });
+    updateActivityDeptDropdownLabel();
+
+    const special = document.getElementById('activity-is-checklist-special');
+    const search = document.getElementById('activity-checklist-search');
+    if (special && search && activity.specialChecklistName) {
+        special.checked = true;
+        search.disabled = false;
+        search.value = activity.specialChecklistName;
+        setVal('activity-checklist-value', activity.specialChecklistName);
+    }
+}
+window.openEditActivityModal = openEditActivityModal;
+
+// Salvează modificările (PATCH). Supabase verifică dreptul: fondator sau facilitatorul activității.
+async function updateActivityInSupabase(id, activity) {
+    const payload = {
+        Nume: activity.name,
+        Descriere: activity.description,
+        Data: activity.date,
+        Ore: activity.hours,
+        Locatie: activity.location || null,
+        Organizatori: activity.organiser || activity.incharge || null,
+        "Ora Organizarii": activity.timeInterval || null,
+        [ACTIVITY_DEPARTMENT_COLUMN]: activity.departmentsText != null ? activity.departmentsText : null,
+        [ACTIVITY_SPECIAL_CHECKLIST_NAME_COLUMN]: activity.specialChecklistName || null
+    };
+    if (activityInchargeColumnAvailable) {
+        payload[ACTIVITY_INCHARGE_COLUMN] = activity.incharge || activity.organiser || null;
+    }
+    if (isOwner && activity.organiserEmail && activityFacilitatorColumnAvailable !== false) {
+        payload[ACTIVITY_FACILITATOR_COLUMN] = activity.organiserEmail;
+    }
+    try {
+        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?id=eq.${id}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+            body: JSON.stringify(payload)
+        });
+        if (!res.ok && payload[ACTIVITY_FACILITATOR_COLUMN]) {
+            const text = await res.text();
+            if (text.includes(ACTIVITY_FACILITATOR_COLUMN)) {
+                activityFacilitatorColumnAvailable = false;
+                delete payload[ACTIVITY_FACILITATOR_COLUMN];
+                res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?id=eq.${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
+                    body: JSON.stringify(payload)
+                });
+            }
+        }
+        if (!res.ok) {
+            console.error('Activity update failed', res.status, await res.text());
+            return false;
+        }
+        const rows = await res.json().catch(() => []);
+        return Array.isArray(rows) ? rows.length > 0 : true;
+    } catch (err) {
+        console.error('Activity update failed', err);
+        return false;
+    }
 }
 
 // Open join activity modal
@@ -1630,6 +1736,28 @@ async function addActivity(type) {
         departmentsText
     };
 
+    if (editingActivityId) {
+        const id = editingActivityId;
+        showLoading('Salvăm modificările...');
+        try {
+            const ok = await updateActivityInSupabase(id, activity);
+            if (!ok) {
+                alert('Modificările nu au putut fi salvate. Verifică datele (de ex. orele) și încearcă din nou.');
+                return;
+            }
+            await loadActivitiesFromSupabase();
+            if (isFacilitator && typeof incarcaParticipantiiMei === 'function') {
+                await incarcaParticipantiiMei();
+                renderActivitatileMele();
+            }
+            renderAll();
+            closeModal();
+        } finally {
+            hideLoading();
+        }
+        return;
+    }
+
     showLoading('Adăugăm activitatea...');
     try {
         // Sync to Supabase
@@ -1798,7 +1926,7 @@ async function deleteActivityFromSupabase(supabaseId) {
 async function deleteActivity(type, id) {
     if (type === 'current') {
         const act = currentActivities.find(a => a.id === id || a.supabase_id === id);
-        if (!act || !(isOwner || isMyFacilitatedActivity(act))) return;
+        if (!canManageActivity(act)) return;
         if (!confirm(`Ștergi activitatea „${act.name || ''}”? Elevii nu o vor mai vedea.`)) return;
     }
     showLoading('Ștergem...');
@@ -2482,7 +2610,7 @@ function renderCurrentActivities() {
 
     container.innerHTML = currentActivities.map(activity => `
         <div class="${getActivityCardClassName(activity)}">
-            ${isOwner || isMyFacilitatedActivity(activity) ? `<button type="button" class="delete-btn" onclick="event.stopPropagation(); deleteActivity('current', ${activity.supabase_id || activity.id})" title="Șterge">×</button>` : ''}
+            ${canManageActivity(activity) ? `<button type="button" class="delete-btn" onclick="event.stopPropagation(); deleteActivity('current', ${activity.supabase_id || activity.id})" title="Șterge">×</button>` : ''}
             ${isMyFacilitatedActivity(activity) ? '<span class="activity-mine-badge">Activitatea ta</span>' : ''}
             <div class="activity-card-body-clickable" role="button" tabindex="0" onclick="openQuickJoinModal(${activity.supabase_id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openQuickJoinModal(${activity.supabase_id});}" title="Apasă ca să te înscrii">
             ${renderActivityDepartmentBadgesHtml(activity)}
@@ -2501,6 +2629,7 @@ function renderCurrentActivities() {
             <div class="activity-participants clickable" onclick="event.stopPropagation(); showParticipants(${activity.supabase_id || activity.id})" title="Vezi participanții">
                 👥 ${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
             </div>
+            ${canManageActivity(activity) ? `<button type="button" class="activity-edit-btn" onclick="event.stopPropagation(); openEditActivityModal(${activity.supabase_id || activity.id})">✎ Modifică</button>` : ''}
         </div>
     `).join('');
 }
