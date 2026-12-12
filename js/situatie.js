@@ -335,8 +335,8 @@ function aplicaSectiuneaFac() {
             b.setAttribute('aria-selected', activ ? 'true' : 'false');
         });
     }
-    if (acts) acts.hidden = facSectiune === 'checklist';
-    if (check) check.hidden = facSectiune !== 'checklist';
+    if (acts) acts.hidden = false;
+    if (check) check.hidden = !isOwner; // checklistul elevilor îl văd doar fondatorii
 }
 
 function renderActivitatileMele() {
@@ -507,7 +507,7 @@ async function initSituatie() {
         await incarcaParticipantiiMei();
         renderActivitatileMele();
     }
-    if (poateVedea) {
+    if (isOwner) {
         document.getElementById('participanti-cauta')?.addEventListener('input', renderParticipanti);
         document.getElementById('participanti-lista')?.addEventListener('click', (e) => {
             const btn = e.target.closest('[data-part]');
@@ -517,6 +517,8 @@ async function initSituatie() {
         });
         await incarcaParticipanti();
         renderParticipanti();
+    }
+    if (poateVedea) {
         aplicaSectiuneaFac();
         const capText = document.getElementById('fac-cap-text');
         if (capText && !esteFacilitator()) capText.textContent = 'Ce a bifat fiecare elev în checklist.';

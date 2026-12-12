@@ -1,4 +1,15 @@
 let activityVolunteerPickersInitialized = false;
+// Eticheta „⭐ Contează pentru checklist” pe activitățile legate de o sarcină.
+// Elevul nu o mai vede după ce a bifat sarcina; fondatorii o văd mereu.
+function eticheteChecklist(activity) {
+    if (!activity || !activity.isChecklistSpecial || !activity.specialChecklistName) return '';
+    const nume = String(activity.specialChecklistName).toLowerCase();
+    const item = (typeof checklistActivities !== 'undefined' ? checklistActivities : [])
+        .find(a => String(a.name || '').toLowerCase() === nume);
+    if (item && item.isCompletedByCurrentUser && !isOwner) return '';
+    return `<div class="activity-special-badge" title="${escapeHtml(activity.specialChecklistName)}">⭐ Contează pentru checklist: ${escapeHtml(activity.specialChecklistName)}</div>`;
+}
+
 function setupActivityVolunteerPickers() {
     if (activityVolunteerPickersInitialized) return;
     activityVolunteerPickersInitialized = true;
@@ -402,7 +413,7 @@ function openJoinActivityModal() {
         <div class="${getActivityCardClassName(activity)} join-activity-pick-card" style="cursor: pointer; margin-bottom: 10px;" role="button" tabindex="0" data-activity-id="${activity.supabase_id}" onclick="selectActivityForJoin(${activity.supabase_id}, this)">
             ${renderActivityDepartmentBadgesHtml(activity)}
             <h3>${escapeHtml(activity.name)}</h3>
-            ${activity.isChecklistSpecial && activity.specialChecklistName ? `<div class="activity-special-badge">Checklist: ${escapeHtml(activity.specialChecklistName)}</div>` : ''}
+            ${eticheteChecklist(activity)}
             ${activity.description ? `<p>${escapeHtml(activity.description)}</p>` : ''}
             ${activity.location ? `<div class="activity-location">📍 ${escapeHtml(activity.location)}</div>` : ''}
             ${activity.organiser ? `<div class="activity-organiser">👤 ${escapeHtml(activity.organiser)}</div>` : ''}
@@ -638,7 +649,7 @@ function renderCurrentActivities() {
             <div class="activity-card-body-clickable" role="button" tabindex="0" onclick="openQuickJoinModal(${activity.supabase_id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openQuickJoinModal(${activity.supabase_id});}" title="Apasă ca să te înscrii">
             ${renderActivityDepartmentBadgesHtml(activity)}
             <h3>${escapeHtml(activity.name)}</h3>
-            ${activity.isChecklistSpecial && activity.specialChecklistName ? `<div class="activity-special-badge">Checklist: ${escapeHtml(activity.specialChecklistName)}</div>` : ''}
+            ${eticheteChecklist(activity)}
             ${activity.description ? `<p>${escapeHtml(activity.description)}</p>` : ''}
             ${activity.location ? `<div class="activity-location">📍 ${escapeHtml(activity.location)}</div>` : ''}
             ${activity.organiser ? `<div class="activity-organiser">👤 ${escapeHtml(activity.organiser)}</div>` : ''}
@@ -671,7 +682,7 @@ function renderMyActivities() {
             <button class="delete-btn" onclick="deleteActivity('my', ${activity.my_activity_id || activity.id})" title="Renunță la activitate">×</button>
             ${renderActivityDepartmentBadgesHtml(activity)}
             <h3>${escapeHtml(activity.name)}</h3>
-            ${activity.isChecklistSpecial && activity.specialChecklistName ? `<div class="activity-special-badge">Checklist: ${escapeHtml(activity.specialChecklistName)}</div>` : ''}
+            ${eticheteChecklist(activity)}
             ${activity.description ? `<p>${escapeHtml(activity.description)}</p>` : ''}
             ${activity.location ? `<div class="activity-location">📍 ${escapeHtml(activity.location)}</div>` : ''}
             ${activity.organiser ? `<div class="activity-organiser">👤 ${escapeHtml(activity.organiser)}</div>` : ''}
