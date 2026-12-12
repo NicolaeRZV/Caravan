@@ -144,6 +144,10 @@ async function changeVolunteerRank(volunteerId, newRank) {
         const payload = {
             Privilegii: normalizedRank
         };
+        if (!persoanaAreDepartament(normalizedRank)) {
+            payload.Departament = null;
+            if (volunteerChiefColumnAvailable) payload.DepartamenteSef = null;
+        }
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}`, {
             method: 'PATCH',
             headers: {
@@ -160,7 +164,7 @@ async function changeVolunteerRank(volunteerId, newRank) {
         }
 
         allVolunteers = allVolunteers.map(v =>
-            v.id === volunteerId ? { ...v, Privilegii: normalizedRank } : v
+            v.id === volunteerId ? { ...v, ...payload } : v
         );
 
         if (normalizedRank && !availableVolunteerRanks.includes(normalizedRank)) {
@@ -182,7 +186,7 @@ async function changeVolunteerRank(volunteerId, newRank) {
 async function changeVolunteerDeptRole(volunteerId, dep, role) {
     if (!isOwner || !volunteerId || !DEPARTAMENT_OPTIONS.includes(dep)) return;
     const v = allVolunteers.find(x => x.id === volunteerId);
-    if (!v) return;
+    if (!v || !persoanaAreDepartament(v.Privilegii)) return;
     const membri = new Set(parseDepartmentList(v.Departament));
     const sefi = new Set(parseDepartmentList(v.DepartamenteSef));
     membri.delete(dep);
@@ -378,7 +382,7 @@ function renderVolunteerStats() {
                         ${buildRankOptionsHtml(v.Privilegii || '')}
                     </select>
                 </div>
-                ${String(v.Privilegii || '').trim().toLowerCase() === 'facilitator' ? volunteerDeptBoxHtml(v) : ''}
+                ${persoanaAreDepartament(v.Privilegii) ? volunteerDeptBoxHtml(v) : ''}
             </div>
             <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
                 <span class="payment-item-amount">${Number(v.OreVoluntariat || 0).toFixed(1)} h</span>

@@ -548,7 +548,7 @@ async function openParticipantsModal(activity) {
             const info = infoMap[key] || null;
             const rank = info && info.rank ? info.rank : '—';
             const phone = info && info.phone ? info.phone : '—';
-            const showDept = rank && rank !== 'Voluntar' && info && info.department;
+            const showDept = persoanaAreDepartament(rank) && info && info.department;
             const deptLine = showDept
                 ? `<div style="font-size:0.8rem; color: var(--dark-gray); margin-top:2px;">Departament: <strong>${escapeHtml(info.department)}</strong></div>`
                 : '';

@@ -140,13 +140,13 @@ async function loadMyVolunteerProfile() {
             const d = (row && row.Disponibilitate) ? String(row.Disponibilitate).trim() : '';
             disp.value = d === 'Dimineata' || d === 'Seara' ? d : '';
         }
-        myDepartments = parseDepartmentList(row && row.Departament);
-        myChiefDepartments = isFacilitator
+        const showDept = persoanaAreDepartament(rank);
+        myDepartments = showDept ? parseDepartmentList(row && row.Departament) : [];
+        myChiefDepartments = showDept
             ? parseDepartmentList(row && row.DepartamenteSef).filter(d => myDepartments.includes(d))
             : [];
         document.body.classList.toggle('is-dept-chief', isDeptChief());
         if (dept && deptWrap) {
-            const showDept = rank && rank !== 'Voluntar';
             deptWrap.style.display = showDept ? '' : 'none';
             if (showDept) {
                 dept.textContent = myDepartments.length
