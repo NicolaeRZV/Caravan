@@ -239,6 +239,7 @@ function renderJourney() {
     const toHackathon = eligibility.missingTotal;
     const hackathonUnlocked = eligibility.ok;
     const finished = total >= JOURNEY_GOAL_TOTAL;
+    const realTotal = act + vol;
     const session = getNextHackathonSession();
     const hackHours = typeof hackathonOreMele !== 'undefined' ? Number(hackathonOreMele || 0) : 0;
     const certificate = typeof certificatulMeu !== 'undefined' ? certificatulMeu : null;
@@ -278,15 +279,23 @@ function renderJourney() {
         }
     ];
 
+    const dupaCertificat = (hackathonUnlocked && !hackathonDone
+        ? ` Poți intra oricând la hackathon, și peste ${JOURNEY_GOAL_TOTAL} de ore: următoarea sesiune e <strong>${session.label}</strong>.`
+        : '') + ' Rămâi în asociație cât vrei: orele noi se adaugă în continuare.';
+
     let next;
     if (certificate) {
         next = {
-            text: '<strong>Felicitări!</strong> Certificatul tău a fost emis. Îl primești de la fondatoare.',
-            button: 'Detalii',
-            tab: 'hackathon'
+            text: '<strong>Felicitări!</strong> Certificatul tău a fost emis. Îl primești de la fondatoare.' + dupaCertificat,
+            button: hackathonUnlocked && !hackathonDone ? 'Mergi la hackathon' : 'Vezi activitățile',
+            tab: hackathonUnlocked && !hackathonDone ? 'hackathon' : 'current-activities'
         };
     } else if (finished) {
-        next = { text: `<strong>Felicitări!</strong> Ai strâns toate cele ${JOURNEY_GOAL_TOTAL} de ore. Fondatorii îți pregătesc certificatul.` };
+        next = {
+            text: `<strong>Felicitări!</strong> Ai strâns cele ${JOURNEY_GOAL_TOTAL} de ore. Fondatorii îți pregătesc certificatul.` + dupaCertificat,
+            button: hackathonUnlocked && !hackathonDone ? 'Mergi la hackathon' : 'Vezi activitățile',
+            tab: hackathonUnlocked && !hackathonDone ? 'hackathon' : 'current-activities'
+        };
     } else if (hackathonUnlocked) {
         next = {
             text: `<strong>Poți intra la hackathon!</strong> Următoarea sesiune: <strong>${session.label}</strong>. Hackathonul durează ${JOURNEY_HACKATHON_MIN_HOURS}–${JOURNEY_HACKATHON_MAX_HOURS} de ore, facilitezi activități pentru alți copii, iar orele se adaugă la activități.`
@@ -327,7 +336,7 @@ function renderJourney() {
                 <h2 class="journey-title">Parcursul tău spre certificat</h2>
             </div>
             <div class="journey-total">
-                <div class="journey-total-value">${formatHours(total)}<span> / ${JOURNEY_GOAL_TOTAL} ore</span></div>
+                <div class="journey-total-value">${formatHours(realTotal)}<span>${realTotal >= JOURNEY_GOAL_TOTAL ? ' ore' : ` / ${JOURNEY_GOAL_TOTAL} ore`}</span></div>
                 <div class="journey-total-label">ore aprobate</div>
             </div>
         </div>
@@ -351,7 +360,7 @@ function renderJourney() {
             <span><i style="background:#fff"></i>Activități</span>
             <span><i style="background:var(--sun)"></i>Voluntariat</span>
             <span><i style="background:rgba(255,255,255,.4)"></i>În așteptare</span>
-            <span><i style="background:transparent; outline:1.5px dashed rgba(255,255,255,.8); outline-offset:-1.5px"></i>Zona de hackathon (martie / septembrie)</span>
+            <span><i style="background:transparent; outline:1.5px dashed rgba(255,255,255,.8); outline-offset:-1.5px"></i>Hackathon: de la ${JOURNEY_HACKATHON_UNLOCK} de ore, fără limită de sus (martie / septembrie)</span>
         </div>
 
         <ol class="journey-steps">

@@ -197,7 +197,9 @@ begin
     'cotizatii_de_verificat', (select count(*) from public."Cotizatii" where status = 'In verificare'),
     'cotizatie_la_zi', (select count(*) from elevi where email in (select email from cotizatie_la_zi)),
     'cotizatie_restanta', (select count(*) from elevi where email not in (select email from cotizatie_la_zi)),
-    'pot_intra_hackathon', (select count(*) from elevi where ore >= 90 and ore_vol >= 20 and ore < 120),
+    'pot_intra_hackathon', (select count(*) from elevi where ore >= 90 and ore_vol >= 20
+                             and email not in (select lower(email) from public.hackathon_inscrieri
+                                               where status = 'Finalizat' and coalesce(ore_aprobate, 0) >= 20)),
     'gata_de_certificat', (select count(*) from elevi where ore >= 120
                              and email not in (select lower(email) from public.certificate)),
     'certificate_emise', (select count(*) from public.certificate),

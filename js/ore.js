@@ -409,6 +409,7 @@ function renderTotalHours() {
         v2Approved: approvedV2,
         pendingTotal: pending + pendingV2
     });
+    if (typeof renderInsigne === 'function') renderInsigne();
 
     const breakdown = document.getElementById('hours-breakdown');
     if (!breakdown) return;

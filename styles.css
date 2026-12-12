@@ -2389,3 +2389,33 @@ button.user-avatar:focus-visible { outline: none; box-shadow: var(--ring); }
     }
     nav.tabs .tab-btn svg { display: none; }
 }
+
+.insigne-box {
+    margin-top: 20px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius, 14px);
+    background: var(--surface);
+}
+.insigne-box:empty { display: none; }
+.insigne-cap { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.insigne-cap h3 { margin: 0; font-size: 1.05rem; }
+.insigne-nr { font-size: 0.85rem; font-weight: 600; color: var(--brand-700); background: var(--brand-50); padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.insigne-nota { margin: 6px 0 14px; font-size: 0.85rem; color: var(--muted, #667); }
+.insigne-grila { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.insigna {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    gap: 4px; padding: 12px 8px;
+    border: 1px dashed var(--line); border-radius: var(--radius-sm, 10px);
+    background: var(--bg, #f7f8f7); opacity: 0.75;
+}
+.insigna--ok { border-style: solid; border-color: var(--brand-100); background: var(--brand-50); opacity: 1; }
+.insigna-icon { font-size: 1.8rem; line-height: 1; filter: grayscale(1); }
+.insigna--ok .insigna-icon { filter: none; }
+.insigna-nume { font-weight: 700; font-size: 0.85rem; line-height: 1.2; }
+.insigna-sub { font-size: 0.75rem; color: var(--muted, #667); line-height: 1.25; }
+@media (max-width: 480px) {
+    .insigne-grila { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .insigna { padding: 10px 4px; }
+    .insigna-icon { font-size: 1.5rem; }
+}

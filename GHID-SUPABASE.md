@@ -206,6 +206,16 @@ Dacă numărul participărilor de test nu mai e 12, fișierul se oprește și nu
 3. Supabase te avertizează că sunt operații distructive: apasă **Run query**.
 4. Trebuie să apară **Success**.
 
+## Pasul 20 – Hackathon fără limită de sus în statistici
+
+Fișierul [supabase/statistici-hackathon.sql](supabase/statistici-hackathon.sql) nu schimbă date. Înlocuiește doar funcția de statistici: la „pot intra la hackathon” erau numărați doar elevii sub 120 de ore. Acum sunt numărați toți cei cu 90+ ore, din care 20 de voluntariat, care n-au terminat încă un hackathon, oricâte ore au peste.
+
+Înscrierea la hackathon din Supabase nu avea limită de sus, deci nu trebuie schimbată.
+
+1. Supabase → **SQL Editor** → **New query**.
+2. Lipește tot fișierul și apasă **Run**.
+3. Trebuie să apară **Success**.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
