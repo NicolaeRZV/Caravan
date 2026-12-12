@@ -328,20 +328,14 @@ function renderVolunteerStats() {
                         ${pendingItems.length > 1 ? `<button class="volunteer-rank-add-btn vol-approve-all-btn" data-email="${escapeHtml(email)}" onclick="approveAllPendingHours(this.dataset.email)">✓ Aprobă tot (${formatHours(pendingItems.reduce((s, p) => s + Number(p.Hours || 0), 0))} ore)</button>` : ''}
                     </div>
                     ${pendingItems.map(item => `
-                        <div class="hours-item" style="padding: 10px 12px; margin: 6px 0; border: 1px solid rgba(255,193,7,0.35); border-radius: 10px; background: rgba(255,193,7,0.08);">
-                            <div style="display:flex; align-items:center; justify-content:space-between; gap: 12px;">
-                                <div style="min-width:0;">
-                                    <div style="font-weight: 600; color: var(--dark-gray); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                                        ${escapeHtml(item.ActivityName || 'Activitate')}
-                                    </div>
-                                    <div style="font-size: 0.8rem; color: var(--gray); margin-top: 2px;">
-                                        ${formatHours(Number(item.Hours || 0))} ore
-                                    </div>
-                                </div>
-                                <div style="display:flex; gap: 8px; flex-shrink:0;">
-                                    <button class="volunteer-rank-add-btn" style="padding: 6px 10px;" onclick="approveParticipation(${item.id})">Aprobă</button>
-                                    <button class="volunteer-rank-add-btn" style="padding: 6px 10px; background: rgba(244,67,54,0.12); border: 2px solid rgba(244,67,54,0.25);" onclick="declineParticipation(${item.id})">Respinge</button>
-                                </div>
+                        <div class="vol-ora vol-ora--asteapta">
+                            <div class="vol-ora-text">
+                                <div class="vol-ora-nume">${escapeHtml(item.ActivityName || 'Activitate')}</div>
+                                <div class="vol-ora-detalii">${formatHours(Number(item.Hours || 0))} ore</div>
+                            </div>
+                            <div class="vol-ora-butoane">
+                                <button class="volunteer-rank-add-btn" onclick="approveParticipation(${item.id})">Aprobă</button>
+                                <button class="volunteer-rank-add-btn vol-ora-respinge" onclick="declineParticipation(${item.id})">Respinge</button>
                             </div>
                         </div>
                     `).join('')}
@@ -355,7 +349,7 @@ function renderVolunteerStats() {
             </label>
         ` : '';
         return `
-        <div class="payment-item${pendingItems.length ? ' payment-item--has-pending' : ''}">
+        <div class="payment-item vol-card${pendingItems.length ? ' payment-item--has-pending' : ''}">
             ${checkHtml}
             <div class="payment-item-info">
                 <div class="payment-item-description">${escapeHtml(v.NumeComplet || v.Email || 'Necunoscut')}${pendingItems.length ? ` <span class="vol-pending-badge">${pendingItems.length} de confirmat</span>` : ''}</div>

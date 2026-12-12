@@ -266,12 +266,23 @@ Deschide aplicația cu `?testcard=1`, intră cu un cont de elev și plătește c
 
 De întrebat contabilul: dacă chitanța Stripe e suficientă pentru cotizații sau trebuie emisă și o chitanță a asociației. Dacă returnați bani din Stripe, ștergeți plata și din aplicație (o fondatoare o poate șterge).
 
+## Pasul 22 – Departamente și facilitatori șefi (deja făcut, 12 dec. 2026)
+
+Fișier: `supabase/departamente-sefi.sql`. A fost rulat întâi o probă care s-a anulat singură (11 verificări, toate corecte), apoi de-adevăratelea.
+
+- Departamentele sunt: DIY, Fun, STEAM, Activism civic, Book Club, Cooking. „Minte sănătoasă” a devenit „Cooking”.
+- Un facilitator poate fi în mai multe departamente. Coloana nouă `DepartamenteSef` din `Voluntari` ține departamentele la care e șef.
+- Activități noi pot pune în calendar doar fondatorii și șefii de departament, și doar în departamentul lor. Tot ei le pot modifica și șterge.
+- Facilitatorii simpli văd toate activitățile și confirmă prezența unde sunt responsabili, dar nu mai adaugă activități.
+- Departamentele și șefia le schimbă doar fondatorii, din tab-ul Voluntari, pe cardul fiecărui facilitator.
+- Elevii nu au departament.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
 |---|---|---|---|
 | Voluntari | vede și modifică doar rândul lui (nu orele aprobate și nici rangul) | la fel | tot |
-| Activitati | vede tot; se poate înscrie sau retrage doar pe el | la fel | tot |
+| Activitati | vede tot; se poate înscrie sau retrage doar pe el | la fel; șeful de departament adaugă, modifică și șterge activitățile departamentului lui | tot |
 | ChecklistACTIVITYS | vede tot; își bifează doar sarcinile lui | la fel | tot |
 | Participari | vede cererile lui; trimite ore spre aprobare | confirmă sau respinge prezența la activitățile lui | tot |
 | Cotizatii | vede și trimite doar plățile lui; poate șterge o plată cât e „În verificare”; plățile cu cardul le salvează doar serverul | la fel | vede tot, confirmă sau respinge |

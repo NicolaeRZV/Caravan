@@ -349,7 +349,7 @@ function renderActivitatileMele() {
             <h2>Activitățile mele</h2>
             <p class="section-subtitle">Cine s-a înscris la activitățile pe care le conduci. Apasă pe număr ca să suni. Telefoanele sunt doar pentru organizare.</p>
         </div>
-        ${viitoare.length ? viitoare.map(a => card(a, false)).join('') : '<div class="empty-state"><p>Nu ai activități viitoare. Le creezi din tab-ul Activități → „Adaugă activitate”.</p></div>'}
+        ${viitoare.length ? viitoare.map(a => card(a, false)).join('') : `<div class="empty-state"><p>Nu ai activități viitoare. ${canCreateActivities() ? 'Le creezi din tab-ul Activități → „Adaugă activitate”.' : 'Activitățile le pune în calendar șeful departamentului.'}</p></div>`}
         ${trecute.length ? `<h3 class="fac-trecute-titlu">Ultimele activități trecute</h3>${trecute.map(a => card(a, true)).join('')}` : ''}`;
 }
 

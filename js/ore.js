@@ -283,18 +283,16 @@ function renderMyActivitys() {
     }
 
     host.innerHTML = note + pendingPresenceApprovalsForIncharge.map(item => `
-        <div class="hours-item" style="padding: 10px 12px; margin: 6px 0;">
-            <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
-                <div style="min-width:0;">
-                    <div style="font-weight: 600; color: var(--dark-gray);">${escapeHtml(item.ActivityName || 'Activitate')}</div>
-                    <div style="font-size:0.8rem; color: var(--gray); margin-top:2px;">
-                        Voluntar: <strong>${escapeHtml(item.VolunteerEmail || '—')}</strong> · ${Number(item.Hours || 0).toFixed(1)}h
-                    </div>
+        <div class="vol-ora">
+            <div class="vol-ora-text">
+                <div class="vol-ora-nume">${escapeHtml(item.ActivityName || 'Activitate')}</div>
+                <div class="vol-ora-detalii">
+                    Voluntar: <strong>${escapeHtml(item.VolunteerEmail || '—')}</strong> · ${Number(item.Hours || 0).toFixed(1)}h
                 </div>
-                <div style="display:flex; gap:8px; flex-shrink:0;">
-                    <button class="volunteer-rank-add-btn" style="padding: 6px 10px;" onclick="setOrganiserApproval(${item.id}, 'Acepted')">Confirmă</button>
-                    <button class="volunteer-rank-add-btn" style="padding: 6px 10px; background: rgba(244,67,54,0.12); border: 2px solid rgba(244,67,54,0.25);" onclick="markVolunteerNoShow(${item.id})" title="Scade 2 ore aprobate, o singură dată">Nu a venit (−2h)</button>
-                </div>
+            </div>
+            <div class="vol-ora-butoane">
+                <button class="volunteer-rank-add-btn" onclick="setOrganiserApproval(${item.id}, 'Acepted')">Confirmă</button>
+                <button class="volunteer-rank-add-btn vol-ora-respinge" onclick="markVolunteerNoShow(${item.id})" title="Scade 2 ore aprobate, o singură dată">Nu a venit (−2h)</button>
             </div>
         </div>
     `).join('');

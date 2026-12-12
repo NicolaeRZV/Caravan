@@ -781,7 +781,7 @@ nav.tabs::-webkit-scrollbar { display: none; }
 .activity-dept-badge--diy { background: #ea580c; }
 .activity-dept-badge--activism-civic { background: #16a34a; }
 .activity-dept-badge--fun { background: #db2777; }
-.activity-dept-badge--minte-sanatoasa { background: #0891b2; }
+.activity-dept-badge--cooking { background: #0891b2; }
 .activity-dept-badge--book-club { background: #ca8a04; }
 
 .activity-card-dept-none { border-top-color: var(--brand); }
@@ -790,7 +790,7 @@ nav.tabs::-webkit-scrollbar { display: none; }
 .activity-card-dept-diy { border-top-color: #ea580c; }
 .activity-card-dept-activism-civic { border-top-color: #16a34a; }
 .activity-card-dept-fun { border-top-color: #db2777; }
-.activity-card-dept-minte-sanatoasa { border-top-color: #0891b2; }
+.activity-card-dept-cooking { border-top-color: #0891b2; }
 .activity-card-dept-book-club { border-top-color: #ca8a04; }
 
 .join-activity-card-selected {
@@ -2546,3 +2546,33 @@ a.cot-btn { text-decoration: none; display: inline-block; }
 .dept-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .dept-chip { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: rgba(46, 125, 50, 0.1); color: #1b5e20; }
 .dept-chip--sef { background: rgba(255, 193, 7, 0.22); color: #7a5a00; font-weight: 700; }
+
+.vol-ora {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 10px 12px;
+    margin: 6px 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+}
+.vol-ora--asteapta { border-color: rgba(255, 193, 7, 0.35); background: rgba(255, 193, 7, 0.08); }
+.vol-ora-text { flex: 1 1 180px; min-width: 0; }
+.vol-ora-nume { font-weight: 600; color: var(--dark-gray); overflow-wrap: anywhere; }
+.vol-ora-detalii { font-size: 0.8rem; color: var(--gray); margin-top: 2px; overflow-wrap: anywhere; }
+.vol-ora-butoane { display: flex; gap: 8px; flex-shrink: 0; }
+.vol-ora-butoane .volunteer-rank-add-btn { padding: 6px 10px; }
+.vol-ora-butoane .vol-ora-respinge { background: rgba(244, 67, 54, 0.12); border: 2px solid rgba(244, 67, 54, 0.25); }
+.vol-pending-head { flex-wrap: wrap; }
+.vol-card .payment-item-description,
+.vol-card .payment-item-date { overflow-wrap: anywhere; }
+
+@media (max-width: 600px) {
+    .vol-card { flex-direction: column; align-items: stretch; }
+    .vol-card > div:last-child { flex-direction: row !important; justify-content: space-between; align-items: baseline !important; order: -1; }
+    .vol-ora-butoane { width: 100%; }
+    .vol-ora-butoane .volunteer-rank-add-btn { flex: 1; }
+}
