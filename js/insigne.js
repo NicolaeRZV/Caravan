@@ -45,30 +45,35 @@ function renderInsigne() {
     }
 
     const deOre = insigneDeOre(total);
-    const castigateOre = deOre.filter(b => total >= b.ore);
-    const urmatoare = deOre.filter(b => total < b.ore).slice(0, 2);
-
-    const tile = (b, castigat, sub) => `
-        <div class="insigna${castigat ? ' insigna--ok' : ''}" title="${escapeHtml(b.nume)}">
-            <div class="insigna-icon" aria-hidden="true">${castigat ? b.icon : '🔒'}</div>
-            <div class="insigna-nume">${escapeHtml(b.nume)}</div>
-            <div class="insigna-sub">${escapeHtml(sub)}</div>
-        </div>`;
-
-    const tiles = [
-        ...castigateOre.map(b => tile(b, true, `${b.ore} ore`)),
-        ...speciale.filter(b => b.castigat).map(b => tile(b, true, 'câștigată')),
-        ...urmatoare.map(b => tile(b, false, `mai ai ${formatHours(b.ore - total)} ore`)),
-        ...speciale.filter(b => !b.castigat).map(b => tile(b, false, b.lipsa))
+    const castigate = [
+        ...deOre.filter(b => total >= b.ore).map(b => ({ icon: b.icon, nume: b.nume })),
+        ...speciale.filter(b => b.castigat)
     ];
-    const nr = castigateOre.length + speciale.filter(b => b.castigat).length;
+    const urm = deOre.find(b => total >= 0 && total < b.ore);
+    const prev = deOre.filter(b => total >= b.ore).pop();
+    const de = prev ? prev.ore : 0;
+    const pct = urm ? Math.max(0, Math.min(100, ((total - de) / (urm.ore - de)) * 100)) : 100;
+
+    const rand = castigate.length
+        ? `<div class="insigne-rand">${castigate.map(b => `
+            <div class="insigna-mica" title="${escapeHtml(b.nume)}">
+                <span class="insigna-mica-icon" aria-hidden="true">${b.icon}</span>
+                <span class="insigna-mica-nume">${escapeHtml(b.nume)}</span>
+            </div>`).join('')}</div>`
+        : '<p class="insigne-gol">Prima insignă vine la 10 ore.</p>';
+
+    const urmatoare = urm ? `
+        <div class="insigne-urm">
+            <div class="insigne-urm-text"><span>Următoarea: ${urm.icon} <strong>${escapeHtml(urm.nume)}</strong></span><span>mai ai ${formatHours(urm.ore - total)} ore</span></div>
+            <div class="insigne-urm-bara"><i style="width:${pct.toFixed(1)}%"></i></div>
+        </div>` : '';
 
     host.innerHTML = `
         <div class="insigne-cap">
             <h3>🏅 Insignele mele</h3>
-            <span class="insigne-nr">${nr} ${nr === 1 ? 'câștigată' : 'câștigate'}</span>
+            <span class="insigne-nr">${castigate.length}</span>
         </div>
-        <p class="insigne-nota">Orele nu se opresc la 120: poți rămâne în asociație cât vrei, iar insignele continuă.</p>
-        <div class="insigne-grila">${tiles.join('')}</div>`;
+        ${rand}
+        ${urmatoare}`;
 }
 window.renderInsigne = renderInsigne;
