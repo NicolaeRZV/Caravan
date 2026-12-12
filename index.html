@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Un strop de fericire - AUSF</title>
-    <link rel="stylesheet" href="styles.css?v=25">
+    <link rel="stylesheet" href="styles.css?v=26">
     <meta name="theme-color" content="#0b8a43">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -286,17 +286,32 @@
             <div class="content-box">
                 <div class="section-header">
                     <h2>Cotizație</h2>
-                    <p class="section-subtitle not-owner">300 de lei la 3 luni, prin transfer în contul asociației. Notează aici plata și încarcă dovada.</p>
+                    <p class="section-subtitle not-owner">300 de lei la 3 luni. Plătește cu cardul aici sau prin transfer, apoi încarcă dovada.</p>
                     <p class="section-subtitle owner-only">Verifică plățile trimise de elevi și vezi cine e la zi.</p>
                 </div>
 
                 <div class="cotizatie-status not-owner" id="cotizatie-status">
                 </div>
 
+                <div class="form-box not-owner cot-card-box" id="cot-card-box" hidden>
+                    <div class="box-header">
+                        <h3>💳 Plătește cu cardul</h3>
+                        <p class="box-subtitle">Card, Apple Pay sau Google Pay. Plata se confirmă imediat și primești chitanța pe email.</p>
+                    </div>
+                    <p class="cot-card-perioada" id="cot-card-perioada"></p>
+                    <p class="form-message" id="cot-card-mesaj" role="status"></p>
+                    <button type="button" class="submit-btn" id="cot-card-plateste">
+                        <span id="cot-card-plateste-text">Plătește 300 lei cu cardul</span>
+                        <span class="btn-arrow">→</span>
+                    </button>
+                    <button type="button" class="cot-card-parinte" id="cot-card-parinte">📤 Trimite linkul de plată unui părinte</button>
+                    <div class="cot-card-link" id="cot-card-link"></div>
+                </div>
+
                 <div class="form-box not-owner">
                     <div class="box-header">
-                        <h3>Am plătit cotizația</h3>
-                        <p class="box-subtitle">Un fondator verifică dovada și confirmă plata.</p>
+                        <h3>Am plătit prin transfer sau cash</h3>
+                        <p class="box-subtitle">Încarcă dovada. Un fondator o verifică și confirmă plata.</p>
                     </div>
                     <form id="cotizatie-form">
                         <div class="form-row">
@@ -634,7 +649,7 @@
     <script src="js/parcurs.js?v=25"></script>
     <script src="js/fondatori.js?v=24"></script>
     <script src="js/pornire.js?v=22"></script>
-    <script src="js/cotizatie.js?v=22"></script>
+    <script src="js/cotizatie.js?v=23"></script>
     <script src="js/hackathon.js?v=25"></script>
     <script src="js/notite.js?v=22"></script>
     <script src="js/statistici.js?v=25"></script>

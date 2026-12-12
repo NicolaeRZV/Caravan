@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b8a43">
+    <title>AUSF - Plata cotizației</title>
+    <link rel="stylesheet" href="styles.css?v=26">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+</head>
+<body class="auth-body">
+    <main class="auth-card">
+        <img src="logo.jpg" alt="Youth Hub AUSF - Asociația Un Strop de Fericire" class="auth-logo">
+        <div class="section-header" id="plata-reusita">
+            <h2>Mulțumim! ✅</h2>
+            <p class="section-subtitle">Plata cotizației a fost primită. Chitanța ajunge pe emailul elevului, iar plata apare în aplicație în câteva minute.</p>
+        </div>
+        <div class="section-header" id="plata-anulata" hidden>
+            <h2>Plata a fost anulată</h2>
+            <p class="section-subtitle">Nu s-a luat niciun ban. Puteți deschide din nou linkul primit, cât timp e valabil (24 de ore).</p>
+        </div>
+    </main>
+    <script>
+        if (new URLSearchParams(location.search).get('anulat') === '1') {
+            document.getElementById('plata-reusita').hidden = true;
+            document.getElementById('plata-anulata').hidden = false;
+        }
+    </script>
+</body>
+</html>

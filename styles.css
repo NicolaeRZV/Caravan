@@ -2419,3 +2419,30 @@ button.user-avatar:focus-visible { outline: none; box-shadow: var(--ring); }
 .insigne-urm-text strong { color: inherit; }
 .insigne-urm-bara { margin-top: 6px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
 .insigne-urm-bara i { display: block; height: 100%; border-radius: inherit; background: var(--brand-600, #16a34a); }
+
+.cot-badge--card { background: rgba(33, 150, 243, 0.12); color: #0d47a1; }
+a.cot-btn { text-decoration: none; display: inline-block; }
+.cot-card-box[hidden] { display: none !important; }
+.cot-card-perioada { margin: 0 0 8px; }
+.cot-card-box .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.cot-card-parinte {
+    display: block;
+    margin: 10px auto 0;
+    background: none;
+    border: none;
+    color: var(--primary-green);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 6px;
+}
+.cot-card-parinte:disabled { opacity: 0.5; cursor: not-allowed; }
+.cot-card-link:not(:empty) {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(46, 125, 50, 0.06);
+}
+.cot-card-link p { margin: 0 0 8px; }
+.cot-card-link-butoane { justify-content: flex-start; }
