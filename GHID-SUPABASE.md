@@ -189,6 +189,23 @@ Fișierul [supabase/securitate-2.sql](supabase/securitate-2.sql) nu modifică da
 2. Lipește tot fișierul și apasă **Run**.
 3. Trebuie să apară **Success**.
 
+## Pasul 19 – Curățenie în baza de date (deja făcut, 12 dec. 2026)
+
+Fișierul [supabase/curatenie-baza.sql](supabase/curatenie-baza.sql) **șterge definitiv** lucruri care nu se pot recupera:
+- tabelul gol „Role Permisions”;
+- funcția nefolosită `ausf_my_approved_hours`;
+- coloanele goale „Suma Plata”, „Data Plata” și „UUID” din **Voluntari**;
+- cele 12 participări de test la activități care nu mai există.
+
+Mai adaugă o regulă nouă: când se șterge o activitate, se șterg și participările ei „în așteptare”. Cele aprobate sau respinse rămân.
+
+Dacă numărul participărilor de test nu mai e 12, fișierul se oprește și nu schimbă nimic.
+
+1. Supabase → **SQL Editor** → **New query**.
+2. Lipește tot fișierul și apasă **Run**.
+3. Supabase te avertizează că sunt operații distructive: apasă **Run query**.
+4. Trebuie să apară **Success**.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
