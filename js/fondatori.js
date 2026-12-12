@@ -1,12 +1,15 @@
+let volunteerChiefColumnAvailable = false;
+
 async function loadAllVolunteersForOwner() {
     if (!isOwner) return;
     try {
-        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=id,NumeComplet,Email,Telefon,Disponibilitate,Departament,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2,Privilegii`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
+        const cols = 'id,NumeComplet,Email,Telefon,Disponibilitate,Departament,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2,Privilegii';
+        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=${cols},DepartamenteSef`, { method: 'GET' });
+        volunteerChiefColumnAvailable = res.ok;
+        // Până se rulează pasul 22 din ghid, coloana DepartamenteSef nu există.
+        if (!res.ok) {
+            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=${cols}`, { method: 'GET' });
+        }
 
         if (!res.ok) {
             const text = await res.text();
@@ -172,28 +175,40 @@ async function changeVolunteerRank(volunteerId, newRank) {
     }
 }
 
-async function changeVolunteerDepartament(volunteerId, newDepartament) {
-    if (!isOwner || !volunteerId) return;
-    showLoading('Schimbăm departamentul...');
+// Rolul unui facilitator într-un departament: '' (nu e), 'membru' sau 'sef'.
+async function changeVolunteerDeptRole(volunteerId, dep, role) {
+    if (!isOwner || !volunteerId || !DEPARTAMENT_OPTIONS.includes(dep)) return;
+    const v = allVolunteers.find(x => x.id === volunteerId);
+    if (!v) return;
+    const membri = new Set(parseDepartmentList(v.Departament));
+    const sefi = new Set(parseDepartmentList(v.DepartamenteSef));
+    membri.delete(dep);
+    sefi.delete(dep);
+    if (role === 'membru' || role === 'sef') membri.add(dep);
+    if (role === 'sef') sefi.add(dep);
+    if (role === 'sef' && !volunteerChiefColumnAvailable) {
+        alert('Ca să poți numi șefi, rulează întâi pasul 22 din GHID-SUPABASE.md.');
+        renderVolunteerStats();
+        return;
+    }
+    const order = list => DEPARTAMENT_OPTIONS.filter(d => list.has(d));
+    const payload = { Departament: departmentsToStorageString(order(membri)) };
+    if (volunteerChiefColumnAvailable) payload.DepartamenteSef = departmentsToStorageString(order(sefi));
+
+    showLoading('Salvăm departamentul...');
     try {
-        const dep = (newDepartament || '').trim() || null;
-        const payload = { Departament: dep };
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}`, {
             method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
         if (!res.ok) {
-            const text = await res.text();
-            console.error('Failed to update departament', res.status, text);
+            console.error('Failed to update departament', res.status, await res.text());
             alert('Departamentul nu a putut fi schimbat. Încearcă din nou.');
+            renderVolunteerStats();
             return;
         }
-        allVolunteers = allVolunteers.map(v =>
-            v.id === volunteerId ? { ...v, Departament: dep } : v
-        );
+        allVolunteers = allVolunteers.map(x => x.id === volunteerId ? { ...x, ...payload } : x);
         renderVolunteerStats();
         renderJourney();
     } catch (err) {
@@ -202,6 +217,29 @@ async function changeVolunteerDepartament(volunteerId, newDepartament) {
     } finally {
         hideLoading();
     }
+}
+
+// Căsuța cu departamentele unui facilitator, pe cardul din Voluntari.
+function volunteerDeptBoxHtml(v) {
+    const membri = parseDepartmentList(v.Departament);
+    const sefi = parseDepartmentList(v.DepartamenteSef);
+    const rows = DEPARTAMENT_OPTIONS.map(dep => {
+        const role = sefi.includes(dep) && membri.includes(dep) ? 'sef' : (membri.includes(dep) ? 'membru' : '');
+        const safe = escapeHtml(dep);
+        const opt = (val, text) => `<option value="${val}"${role === val ? ' selected' : ''}>${text}</option>`;
+        return `
+            <label class="vol-dept-row${role ? ' vol-dept-row--on' : ''}">
+                <span>${safe}</span>
+                <select data-dep="${safe}" onchange="changeVolunteerDeptRole(${v.id}, this.dataset.dep, this.value)" aria-label="Rol în ${safe}">
+                    ${opt('', '—')}${opt('membru', 'Facilitator')}${opt('sef', 'Șef')}
+                </select>
+            </label>`;
+    }).join('');
+    return `
+        <div class="vol-dept-box">
+            <div class="vol-dept-title">Departamente (șeful organizează activitățile departamentului în calendar)</div>
+            <div class="vol-dept-grid">${rows}</div>
+        </div>`;
 }
 
 function renderVolunteerStats() {
@@ -310,19 +348,7 @@ function renderVolunteerStats() {
                         ${buildRankOptionsHtml(v.Privilegii || '')}
                     </select>
                 </div>
-                ${(String(v.Privilegii || '').trim() && String(v.Privilegii || '').trim() !== 'Voluntar') ? `
-                    <div style="margin-top: 6px; display: flex; align-items: center; gap: 8px;">
-                        <span style="font-size: 0.85rem; color: var(--gray);">Departament:</span>
-                        <select class="volunteer-rank-select" onchange="changeVolunteerDepartament(${v.id}, this.value)">
-                            <option value="">—</option>
-                            ${DEPARTAMENT_OPTIONS.map(opt => {
-                                const sel = (normalizeDepartament(v.Departament) === opt) ? ' selected' : '';
-                                const safe = escapeHtml(opt);
-                                return `<option value="${safe}"${sel}>${safe}</option>`;
-                            }).join('')}
-                        </select>
-                    </div>
-                ` : ``}
+                ${String(v.Privilegii || '').trim().toLowerCase() === 'facilitator' ? volunteerDeptBoxHtml(v) : ''}
             </div>
             <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
                 <span class="payment-item-amount">${Number(v.OreVoluntariat || 0).toFixed(1)} h</span>
