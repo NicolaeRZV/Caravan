@@ -1,6 +1,6 @@
 -- =====================================================================
 --  Caravan / AUSF – Securitate 2 (după verificarea din 12 dec. 2026)
---  Se rulează O SINGURĂ DATĂ în Supabase → SQL Editor, după toate celelalte.
+--  Rulat o dată în Supabase → SQL Editor (12 dec. 2026), după toate celelalte.
 --  Nu modifică și nu șterge date.
 -- =====================================================================
 --

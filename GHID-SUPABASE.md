@@ -179,7 +179,7 @@ Pentru activitățile create **înainte** de acest pas, facilitatorul le vede ca
 
 Fișierul [supabase/activitati-ore.sql](supabase/activitati-ore.sql) a trecut coloana `Ore` din **Activitati** de la număr întreg la număr cu o zecimală, ca o activitate să poată avea de exemplu 2,5 ore. Orele existente au rămas la fel. Nu a șters nimic.
 
-## Pasul 18 – Securitate 2 (de rulat)
+## Pasul 18 – Securitate 2 (deja făcut, 12 dec. 2026)
 
 Fișierul [supabase/securitate-2.sql](supabase/securitate-2.sql) nu modifică date. Face două lucruri:
 - un elev poate afla emailul doar pentru facilitatori și fondatori, nu pentru alți elevi (fondatorii și facilitatorii pot căuta pe oricine);
