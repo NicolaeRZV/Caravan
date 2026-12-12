@@ -2008,6 +2008,52 @@ body.is-owner .not-owner { display: none !important; }
 }
 .vol-approve-all-btn { padding: 6px 10px; font-size: 0.8rem; }
 
+.vol-bulk-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 12px;
+    flex-wrap: wrap;
+    margin: 0 0 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgba(11, 138, 67, 0.05);
+}
+.vol-bulk-all {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: var(--dark-gray);
+    cursor: pointer;
+}
+.vol-bulk-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.vol-bulk-hint { flex: 1 0 100%; margin: 0; }
+.vol-bulk-check {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+.vol-bulk-check input,
+.vol-bulk-all input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #0b8a43;
+    cursor: pointer;
+}
+.vol-bulk-danger {
+    background: rgba(244, 67, 54, 0.12);
+    border-color: rgba(244, 67, 54, 0.35);
+    color: #b42318;
+}
+.vol-bulk-danger:hover {
+    background: rgba(244, 67, 54, 0.2);
+    border-color: rgba(244, 67, 54, 0.5);
+}
+
 .notita {
     padding: 14px 16px; margin: 0 0 10px;
     border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 12px;

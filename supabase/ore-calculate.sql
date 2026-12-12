@@ -35,7 +35,8 @@ returns table (
 language sql stable security definer set search_path = public as $$
   with p as (
     select coalesce("Hours", 0)::numeric as ore, "Status" as st,
-           public.ausf_e_voluntariat("ActivityId", "ActivityName") as vol
+           public.ausf_e_voluntariat("ActivityId", "ActivityName") as vol,
+           coalesce("Organiser Aproved", '') = 'Absent' as absent
     from public."Participari"
     where lower(trim("VolunteerEmail")) = lower(trim(p_email))
   ),
@@ -45,7 +46,8 @@ language sql stable security definer set search_path = public as $$
     where lower(trim(email)) = lower(trim(p_email))
   )
   select
-    coalesce(sum(ore) filter (where st = 'Approved' and not vol), 0) + (select ore from hk),
+    coalesce(sum(ore) filter (where st = 'Approved' and not vol), 0) + (select ore from hk)
+      - (2 * count(*) filter (where absent and not vol))::numeric,
     coalesce(sum(ore) filter (where st = 'Approved' and vol), 0),
     coalesce(sum(ore) filter (where st = 'Pending' and not vol), 0),
     coalesce(sum(ore) filter (where st = 'Pending' and vol), 0)

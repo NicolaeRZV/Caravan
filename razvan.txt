@@ -1,0 +1,72 @@
+Ce s-a adăugat și ce s-a schimbat recent în aplicația AUSF (proiectul Caravan)
+
+Salut, Răzvan. Mai jos este tot ce s-a făcut în lucrarea recentă. Nu sunt parole, chei sau numere de telefon.
+
+
+1. Conturi în Supabase (autentificare)
+
+Proiectul se numește AUSFdatabase (referință gtkxleuxhjcmxagfctgb).
+
+- Confirmarea pe email este pornită. Cine își face cont trebuie să apese linkul din email înainte să intre.
+- Butonul din șablonul de email rămâne pe {{ .ConfirmationURL }}. Linkul îl pune Supabase, nu o adresă scrisă de mână în șablon.
+- Adresa principală a site-ului (Site URL) a fost mai întâi https://ausf.ro/caravan/login.html. ausf.ro nu are DNS, așa că a fost schimbată în http://127.0.0.1:8765/login.html.
+- La adresele permise pentru redirect au rămas paginile de login și de reset de pe ausf.ro, plus aceleași pagini pe http://127.0.0.1:8765 și pe http://localhost:8765 (login.html și reset.html).
+
+Aceste setări stau în panoul Supabase, nu în fișierele de pe calculator. În ghidul din proiect (GHID-SUPABASE.md) încă apare ca exemplu vechea adresă de pe ausf.ro.
+
+
+2. Regulile de acces la bază (RLS)
+
+S-a aplicat fișierul supabase/rls.sql. Regulile spun cine are voie să citească și să modifice tabelele.
+
+Funcția ausf_voluntari_guard a fost schimbată după aceea. Editorul de tabele din Supabase, când nu există un utilizator logat (rol gol, postgres, supabase_admin sau service_role), poate modifica orice coloană din Voluntari, inclusiv Privilegii. Un elev logat tot nu poate să-și schimbe rangul, emailul sau orele aprobate. Poate schimba doar numele, telefonul, disponibilitatea, departamentul și orele neaprobate.
+
+
+3. Limite de încercări
+
+Limitele pentru înscrieri, intrări în cont și verificări au fost ridicate la 2147483647 la fiecare 5 minute, ca testele să nu se blocheze. Limita de trimitere a emailurilor a rămas 2 pe oră: SMTP-ul inclus în Supabase este blocat până se configurează un SMTP propriu.
+
+
+4. Un email, un singur cont
+
+În js/auth.js și js/supabase-api.js:
+
+- Dacă emailul există deja, nu se mai creează un al doilea cont. Mesajul spune că există deja un cont. Dacă încă așteaptă confirmarea, spune să verifice emailul, inclusiv folderul Spam.
+- Mesajul „contul așteaptă confirmarea” rămâne și după reîmprospătarea paginii. Se ține în localStorage, la cheia ausf_pending_confirm.
+- Resetarea parolei deschisă dintr-un fișier local (adresă file://) nu mai rămâne pe file://. Supabase respinge acea adresă. Linkul duce la http://127.0.0.1:8765/reset.html. Dacă pagina este deja deschisă pe 127.0.0.1 sau localhost, portul 8765, linkul rămâne pe pagina respectivă.
+
+
+5. Ce văd fondatorii pe prima pagină
+
+Fondatorii (Owner) nu mai văd „Parcursul tău spre certificat”, formularul personal de ore și zona „Orele mele”. În locul lor este cardul verde „Situația asociației”.
+
+Cardul arată numere: câți oameni sunt, câți owneri și câți voluntari, orele aprobate (separate pe activități și voluntariat), orele în așteptare, câți oameni au ore în așteptare, și departamentele (câți facilitatori are fiecare). Nu apar emailuri sau telefoane și nu apare lista tuturor oamenilor. La un departament, dacă există șef, apare și numele șefului.
+
+Cine nu este fondator vede în continuare „Parcursul tău spre certificat”.
+
+
+6. Tab-ul Voluntari, pentru fondatori
+
+La fiecare persoană este o bifă. În antet este bifa de selectare pentru toți cei afișați. Cu oamenii bifați se pot face patru acțiuni deodată:
+
+- Adaugă ore
+- Scoate ore (orele aprobate nu scad sub zero)
+- Aprobă ore (orele care așteaptă)
+- Dezaprobă ore (orele aprobate se întorc în așteptare)
+
+
+7. „Nu a venit”, la organizator
+
+În zona „Activități organizate de mine”, la „Confirmări de prezență”, butonul „Nu a venit (−2h)” scade 2 ore aprobate, o singură dată pentru acea înscriere. Dacă absența era deja marcată, orele nu se mai scad a doua oară.
+
+Regula din bază (funcția ausf_penalizare_absenta, legată de ausf_voluntari_guard) lasă organizatorul să aplice penalizarea. Elevul tot nu își poate modifica singur orele aprobate.
+
+
+8. Un nume nu mai poate strica pagina
+
+Funcția escapeHtml, din js/comun.js, transformă acum caracterele & < > " și '. Un nume de elev nu mai poate ieși din atributele data-name și data-email din js/activitati-ui.js și nu mai poate rula script în pagina unui fondator.
+
+
+Notă despre fișierele citite
+
+În proiect este un merge neterminat. Nu am modificat fișierele aflate în conflict. Am putut citi logica descrisă mai sus. În js/supabase-api.js conflictul este doar la final, la mesajul „se încarcă”, nu la autentificare. În index.html, login.html și reset.html conflictul este la versiunile fișierelor încărcate, nu la textele descrise aici.

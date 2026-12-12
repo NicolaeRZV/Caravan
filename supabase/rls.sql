@@ -116,6 +116,21 @@ begin
   if public.ausf_is_owner() then
     return new;
   end if;
+
+  -- Singura excepție: penalizarea „nu a venit”, pusă de ausf_penalizare_absenta.
+  -- Exact −2 la OreVoluntariat (poate deveni negativ). OreNeaprobate poate scădea
+  -- odată cu orele rămase în așteptare. Rangul, emailul și celelalte coloane, nu.
+  -- Flagul e local tranzacției și nu poate fi setat din cererea elevului.
+  if coalesce(current_setting('ausf.penalizare_absenta', true), '') <> ''
+     and coalesce(new."OreVoluntariat", 0) = coalesce(old."OreVoluntariat", 0) - 2
+     and public.ausf_only_columns_changed(
+          to_jsonb(old), to_jsonb(new),
+          array['OreVoluntariat','OreNeaprobate']
+        )
+  then
+    return new;
+  end if;
+
   if not public.ausf_only_columns_changed(
        to_jsonb(old), to_jsonb(new),
        array['NumeComplet','Telefon','Disponibilitate','Departament','OreNeaprobate','OreNeaprobateV2']
@@ -284,6 +299,29 @@ begin
   if public.ausf_is_owner() then
     return new;
   end if;
+
+  -- Absența (valoarea Absent) o poate scrie doar ausf_penalizare_absenta,
+  -- împreună cu Status = Declined, o singură dată, cât timp e în așteptare.
+  if coalesce(current_setting('ausf.penalizare_absenta', true), '') = old.id::text then
+    if old."Status" is distinct from 'Pending'
+       or coalesce(old."Organiser Aproved", '') = 'Absent'
+       or new."Status" is distinct from 'Declined'
+       or coalesce(new."Organiser Aproved", '') is distinct from 'Absent'
+       or not public.ausf_only_columns_changed(
+            to_jsonb(old), to_jsonb(new),
+            array['Organiser Aproved','OrganiserApproved','Status']
+          )
+    then
+      raise exception 'Penalizarea de absență nu este permisă.'
+        using errcode = '42501';
+    end if;
+    return new;
+  end if;
+
+  if coalesce(new."Organiser Aproved", '') = 'Absent' then
+    raise exception 'Absența se marchează cu penalizarea de 2 ore.'
+      using errcode = '42501';
+  end if;
   if not public.ausf_only_columns_changed(
        to_jsonb(old), to_jsonb(new), array['Organiser Aproved','OrganiserApproved']
      ) then
@@ -293,6 +331,105 @@ begin
   return new;
 end;
 $$;
+
+-- Organizatorul (același care poate respinge prezența) sau un fondator marchează
+-- „nu a venit”. Orele aprobate scad cu 2, o singură dată pe participare:
+-- ausf_ore_calculate numără fiecare rând Absent o dată, iar triggerul de ore
+-- rescrie OreVoluntariat. Dacă acel trigger nu e prezent, scăderea de exact −2
+-- trece prin excepția din ausf_voluntari_guard.
+create or replace function public.ausf_penalizare_absenta(p_id bigint)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  part record;
+  me text := public.ausf_my_email();
+  ore_inainte numeric;
+  ore_dupa numeric;
+  gasit boolean;
+begin
+  if p_id is null then
+    raise exception 'Lipsește participarea.' using errcode = '22023';
+  end if;
+
+  select * into part
+  from public."Participari"
+  where id = p_id
+  for update;
+
+  if not found then
+    raise exception 'Participarea nu există.' using errcode = '23503';
+  end if;
+
+  if not public.ausf_is_owner()
+     and lower(trim(coalesce(part."Organiser", ''))) is distinct from me then
+    raise exception 'Doar organizatorul activității poate marca absența.'
+      using errcode = '42501';
+  end if;
+
+  if coalesce(trim(part."VolunteerEmail"), '') = '' then
+    raise exception 'Participarea nu are un voluntar.' using errcode = '23514';
+  end if;
+
+  if coalesce(part."Organiser Aproved", '') = 'Absent' then
+    select coalesce("OreVoluntariat", 0) into ore_dupa
+    from public."Voluntari"
+    where lower(trim("Email")) = lower(trim(part."VolunteerEmail"));
+    return jsonb_build_object('ore', coalesce(ore_dupa, 0), 'aplicat', false);
+  end if;
+
+  if part."ActivityId" is null then
+    raise exception 'Penalizarea este pentru absența de la o activitate.'
+      using errcode = '42501';
+  end if;
+
+  if part."Status" is distinct from 'Pending'
+     or coalesce(part."Organiser Aproved", 'Pending') not in ('Pending', 'pending') then
+    raise exception 'Poți marca „nu a venit” doar pentru o înscriere în așteptare.'
+      using errcode = '42501';
+  end if;
+
+  perform set_config('ausf.penalizare_absenta', p_id::text, true);
+
+  select coalesce("OreVoluntariat", 0) into ore_inainte
+  from public."Voluntari"
+  where lower(trim("Email")) = lower(trim(part."VolunteerEmail"));
+  gasit := found;
+
+  update public."Participari"
+     set "Organiser Aproved" = 'Absent',
+         "Status" = 'Declined'
+   where id = p_id;
+
+  begin
+    perform public.ausf_ore_reimprospateaza(part."VolunteerEmail");
+  exception
+    when undefined_function then
+      null;
+  end;
+
+  select coalesce("OreVoluntariat", 0) into ore_dupa
+  from public."Voluntari"
+  where lower(trim("Email")) = lower(trim(part."VolunteerEmail"));
+
+  if gasit and ore_dupa is not distinct from ore_inainte then
+    update public."Voluntari"
+       set "OreVoluntariat" = coalesce("OreVoluntariat", 0) - 2,
+           "OreNeaprobate" = greatest(0, coalesce("OreNeaprobate", 0) - coalesce(part."Hours", 0))
+     where lower(trim("Email")) = lower(trim(part."VolunteerEmail"));
+    select coalesce("OreVoluntariat", 0) into ore_dupa
+    from public."Voluntari"
+    where lower(trim("Email")) = lower(trim(part."VolunteerEmail"));
+  end if;
+
+  return jsonb_build_object('ore', coalesce(ore_dupa, 0), 'aplicat', true);
+end;
+$$;
+
+revoke all on function public.ausf_penalizare_absenta(bigint) from public, anon;
+grant execute on function public.ausf_penalizare_absenta(bigint) to authenticated;
 
 drop trigger if exists ausf_participari_guard on public."Participari";
 create trigger ausf_participari_guard

@@ -71,6 +71,8 @@ function setupVolunteerRankFilterOptions() {
 }
 
 let volunteerFiltersInitialized = false;
+let selectedVolunteerIds = new Set();
+let lastFilteredVolunteers = [];
 function setupVolunteerFilterListeners() {
     if (volunteerFiltersInitialized) return;
     const searchInput = document.getElementById('volunteer-search');
@@ -248,6 +250,7 @@ function renderVolunteerStats() {
     if (!container) return;
 
     if (!allVolunteers || allVolunteers.length === 0) {
+        lastFilteredVolunteers = [];
         container.innerHTML = '<div class="empty-state"><p>Nu există voluntari încă.</p></div>';
         return;
     }
@@ -283,11 +286,29 @@ function renderVolunteerStats() {
     renderApproveAllBanner();
 
     if (filtered.length === 0) {
+        lastFilteredVolunteers = [];
         container.innerHTML = '<div class="empty-state"><p>Niciun voluntar nu corespunde căutării.</p></div>';
         return;
     }
 
-    container.innerHTML = filtered.map(v => {
+    lastFilteredVolunteers = filtered;
+    const bulkBar = isOwner ? `
+        <div class="vol-bulk-bar">
+            <label class="vol-bulk-all">
+                <input type="checkbox" id="vol-select-all" onchange="toggleAllVisibleVolunteers(this.checked)">
+                <span><strong id="vol-selected-count">0</strong> selectați</span>
+            </label>
+            <div class="vol-bulk-actions">
+                <button type="button" class="volunteer-rank-add-btn" onclick="bulkAddVolunteerHours()">Adaugă ore</button>
+                <button type="button" class="volunteer-rank-add-btn vol-bulk-danger" onclick="bulkRemoveVolunteerHours()">Scoate ore</button>
+                <button type="button" class="volunteer-rank-add-btn" onclick="bulkApproveVolunteerHours()">Aprobă ore</button>
+                <button type="button" class="volunteer-rank-add-btn vol-bulk-danger" onclick="bulkUnapproveVolunteerHours()">Dezaprobă ore</button>
+            </div>
+            <p class="box-subtitle vol-bulk-hint">Bifezi mai mulți voluntari, apoi aceeași acțiune li se aplică tuturor. Adăugarea și scoaterea cer un număr de ore. Aprobarea și dezaprobarea folosesc orele deja înregistrate.</p>
+        </div>
+    ` : '';
+
+    container.innerHTML = bulkBar + filtered.map(v => {
         const email = (v.Email || '').toLowerCase();
         const checklistDone = email && checklistCompletionCounts[email] ? checklistCompletionCounts[email] : 0;
         const pending = Number(v.OreNeaprobate || 0);
@@ -316,8 +337,16 @@ function renderVolunteerStats() {
                     `).join('')}
                 </div>
             `;
+        const volKey = String(v.id);
+        const checked = isOwner && selectedVolunteerIds.has(volKey) ? ' checked' : '';
+        const checkHtml = isOwner ? `
+            <label class="vol-bulk-check">
+                <input type="checkbox" class="vol-row-check" data-vol-id="${escapeHtml(volKey)}"${checked} onchange="toggleVolunteerSelected(this.dataset.volId, this.checked)" aria-label="Selectează ${escapeHtml(v.NumeComplet || v.Email || 'voluntar')}">
+            </label>
+        ` : '';
         return `
         <div class="payment-item vol-card${pendingItems.length ? ' payment-item--has-pending' : ''}">
+            ${checkHtml}
             <div class="payment-item-info">
                 <div class="payment-item-description">${escapeHtml(v.NumeComplet || v.Email || 'Necunoscut')}${pendingItems.length ? ` <span class="vol-pending-badge">${pendingItems.length} de confirmat</span>` : ''}</div>
                 <div class="payment-item-date">${escapeHtml(v.Email || '')}</div>
@@ -352,6 +381,7 @@ function renderVolunteerStats() {
         </div>
     `;
     }).join('');
+    updateVolunteerBulkSelectionUi();
 }
 
 function renderApproveAllBanner() {
@@ -624,4 +654,375 @@ async function declineParticipation(participationId) {
     } finally {
         hideLoading();
     }
+}
+
+const FOUNDER_HOURS_ACTIVITY = 'Ore adăugate de fondator';
+
+function roundHours(n) {
+    return Math.round(Number(n) * 10) / 10;
+}
+
+function hoursClose(a, b) {
+    return Math.abs(Number(a || 0) - Number(b || 0)) < 0.05;
+}
+
+function selectedVisibleVolunteers() {
+    return (lastFilteredVolunteers || []).filter(v => selectedVolunteerIds.has(String(v.id)));
+}
+
+function updateVolunteerBulkSelectionUi() {
+    const visible = (lastFilteredVolunteers || []).map(v => String(v.id));
+    const n = visible.filter(id => selectedVolunteerIds.has(id)).length;
+    const countEl = document.getElementById('vol-selected-count');
+    if (countEl) countEl.textContent = String(n);
+    const box = document.getElementById('vol-select-all');
+    if (!box) return;
+    box.checked = visible.length > 0 && n === visible.length;
+    box.indeterminate = n > 0 && n < visible.length;
+}
+
+function toggleVolunteerSelected(id, checked) {
+    if (!isOwner) return;
+    const key = String(id);
+    if (checked) selectedVolunteerIds.add(key);
+    else selectedVolunteerIds.delete(key);
+    updateVolunteerBulkSelectionUi();
+}
+
+function toggleAllVisibleVolunteers(checked) {
+    if (!isOwner) return;
+    (lastFilteredVolunteers || []).forEach(v => {
+        const id = String(v.id);
+        if (checked) selectedVolunteerIds.add(id);
+        else selectedVolunteerIds.delete(id);
+    });
+    document.querySelectorAll('#volunteer-stats-content .vol-row-check').forEach(el => {
+        el.checked = !!checked;
+    });
+    updateVolunteerBulkSelectionUi();
+}
+
+function askVolunteerBulkHours(question) {
+    const raw = prompt(question);
+    if (raw == null) return null;
+    const n = Number(String(raw).trim().replace(',', '.'));
+    if (!Number.isFinite(n) || n <= 0) {
+        alert('Scrie un număr de ore mai mare decât 0.');
+        return null;
+    }
+    return roundHours(n);
+}
+
+function mesajBulkOre(actiune, reusite, esuate, nimic, total) {
+    const cine = total === 1 ? 'voluntar' : 'voluntari';
+    if (esuate === 0 && nimic === 0) return `${actiune} la ${reusite} ${cine}.`;
+    if (esuate === 0 && reusite === 0) return `Niciunul din cei ${total} ${cine} nu avea ore de schimbat.`;
+    const parti = [`${actiune} la ${reusite} din ${total} ${cine}`];
+    if (nimic) parti.push(`${nimic} nu aveau ore de schimbat`);
+    if (esuate === 1) parti.push('1 nu a mers');
+    else if (esuate) parti.push(`${esuate} nu au mers`);
+    return `${parti.join('. ')}.`;
+}
+
+async function runVolunteerBulk(actiune, worker) {
+    if (!isOwner) return;
+    const people = selectedVisibleVolunteers();
+    if (!people.length) {
+        alert('Selectează cel puțin un voluntar.');
+        return;
+    }
+    showLoading('Actualizăm orele...');
+    let reusite = 0;
+    let esuate = 0;
+    let nimic = 0;
+    try {
+        for (const volunteer of people) {
+            try {
+                const result = await worker(volunteer);
+                if (result === false) esuate++;
+                else if (result === 'nimic') nimic++;
+                else reusite++;
+            } catch (err) {
+                console.error('Bulk hours action failed', volunteer && volunteer.Email, err);
+                esuate++;
+            }
+        }
+        try {
+            await loadAllVolunteersForOwner();
+            await loadCurrentVolunteerHoursFromSupabase();
+            renderAll();
+        } catch (err) {
+            console.error('Reload after bulk hours action failed', err);
+        }
+    } finally {
+        hideLoading();
+    }
+    alert(mesajBulkOre(actiune, reusite, esuate, nimic, people.length));
+}
+
+async function readVolunteerHoursRow(volunteerId) {
+    const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}&select=id,Email,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+    });
+    if (!res.ok) return null;
+    const rows = await res.json();
+    return rows && rows[0] ? rows[0] : null;
+}
+
+async function patchVolunteerHours(volunteerId, payload) {
+    const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+        console.error('Failed to patch volunteer hours', res.status, await res.text());
+        return false;
+    }
+    return true;
+}
+
+async function volunteerApprovedIs(volunteerId, expected) {
+    const row = await readVolunteerHoursRow(volunteerId);
+    return !!(row && hoursClose(row.OreVoluntariat, expected));
+}
+
+async function postParticipation(payload) {
+    const send = (body) => supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+        },
+        body: JSON.stringify(body)
+    });
+    let res = await send(payload);
+    if (!res.ok) {
+        const text = await res.text();
+        const primary = PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY;
+        if (payload[primary] != null && text.includes(primary)) {
+            const fallback = { ...payload };
+            fallback[PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK] = payload[primary];
+            delete fallback[primary];
+            res = await send(fallback);
+            if (!res.ok) {
+                console.error('Failed to insert participation', res.status, await res.text());
+                return null;
+            }
+        } else {
+            console.error('Failed to insert participation', res.status, text);
+            return null;
+        }
+    }
+    const rows = await res.json().catch(() => []);
+    return rows && rows[0] ? rows[0].id : null;
+}
+
+async function deleteParticipation(participationId) {
+    const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' }
+    });
+    if (!res.ok) {
+        console.error('Failed to delete participation', res.status, await res.text());
+        return false;
+    }
+    return true;
+}
+
+async function patchParticipation(participationId, payload) {
+    const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+        console.error('Failed to patch participation', res.status, await res.text());
+        return false;
+    }
+    return true;
+}
+
+async function fetchParticipationsForVolunteer(email, status) {
+    const raw = (email || '').trim();
+    const variants = [...new Set([raw, raw.toLowerCase()].filter(Boolean))];
+    for (const variant of variants) {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityId,ActivityName,Hours,Status&VolunteerEmail=eq.${encodeURIComponent(variant)}&Status=eq.${encodeURIComponent(status)}&order=id.desc`, {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' }
+        });
+        if (!res.ok) {
+            console.error('Failed to load participations', res.status, await res.text());
+            return null;
+        }
+        const rows = await res.json();
+        if (Array.isArray(rows) && rows.length) return { email: variant, rows };
+    }
+    return { email: (variants[0] || '').toLowerCase(), rows: [] };
+}
+
+async function addApprovedHoursToVolunteer(volunteer, hours) {
+    const before = await readVolunteerHoursRow(volunteer.id);
+    if (!before) return false;
+    const email = (before.Email || volunteer.Email || '').trim().toLowerCase();
+    if (!email) return false;
+    const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
+    const organiser = user && user.email ? user.email.trim().toLowerCase() : null;
+    const insertedId = await postParticipation({
+        VolunteerEmail: email,
+        ActivityId: null,
+        ActivityName: FOUNDER_HOURS_ACTIVITY,
+        Hours: hours,
+        Status: 'Approved',
+        [PARTICIPATION_ORGANISER_COLUMN]: organiser,
+        [PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY]: 'Acepted'
+    });
+    if (!insertedId) return false;
+    const expected = roundHours(Number(before.OreVoluntariat || 0) + hours);
+    if (await volunteerApprovedIs(before.id, expected)) return true;
+    const patched = await patchVolunteerHours(before.id, { OreVoluntariat: expected });
+    if (patched && await volunteerApprovedIs(before.id, expected)) return true;
+    await deleteParticipation(insertedId);
+    return false;
+}
+
+async function removeApprovedHoursFromVolunteer(volunteer, hours) {
+    const before = await readVolunteerHoursRow(volunteer.id);
+    if (!before) return false;
+    const found = await fetchParticipationsForVolunteer(before.Email || volunteer.Email, 'Approved');
+    if (!found) return false;
+    const rows = found.rows
+        .filter(row => !isVolunteeringEntry(row) && Number(row.Hours || 0) > 0)
+        .sort((a, b) => {
+            const af = String(a.ActivityName || '').trim() === FOUNDER_HOURS_ACTIVITY ? 0 : 1;
+            const bf = String(b.ActivityName || '').trim() === FOUNDER_HOURS_ACTIVITY ? 0 : 1;
+            if (af !== bf) return af - bf;
+            return Number(b.id) - Number(a.id);
+        });
+    let left = hours;
+    let removed = 0;
+    for (const row of rows) {
+        if (left <= 0.001) break;
+        const current = Number(row.Hours || 0);
+        const cut = Math.min(current, left);
+        const next = roundHours(current - cut);
+        const founderRow = String(row.ActivityName || '').trim() === FOUNDER_HOURS_ACTIVITY;
+        const ok = next <= 0 && founderRow
+            ? await deleteParticipation(row.id)
+            : await patchParticipation(row.id, { Hours: next });
+        if (!ok) return false;
+        removed = roundHours(removed + cut);
+        left = roundHours(left - cut);
+    }
+    if (removed <= 0) return false;
+    const expected = roundHours(Math.max(0, Number(before.OreVoluntariat || 0) - removed));
+    if (await volunteerApprovedIs(before.id, expected)) return true;
+    const patched = await patchVolunteerHours(before.id, { OreVoluntariat: expected });
+    if (patched && await volunteerApprovedIs(before.id, expected)) return true;
+    const after = await readVolunteerHoursRow(before.id);
+    return !!(after && Number(after.OreVoluntariat || 0) < Number(before.OreVoluntariat || 0) - 0.05);
+}
+
+async function approveStoredHoursForVolunteer(volunteer) {
+    const email = (volunteer.Email || '').trim().toLowerCase();
+    const items = getOwnerPendingItems(email);
+    if (!items.length) return 'nimic';
+    for (const item of items) {
+        if (!await approveParticipationCore(item.id)) return false;
+    }
+    return true;
+}
+
+async function unapproveStoredHoursForVolunteer(volunteer) {
+    const before = await readVolunteerHoursRow(volunteer.id);
+    if (!before) return false;
+    const found = await fetchParticipationsForVolunteer(before.Email || volunteer.Email, 'Approved');
+    if (!found) return false;
+    if (!found.rows.length) return 'nimic';
+
+    let act = 0;
+    let vol = 0;
+    found.rows.forEach(row => {
+        const h = Number(row.Hours || 0);
+        if (isVolunteeringEntry(row)) vol += h;
+        else act += h;
+    });
+    act = roundHours(act);
+    vol = roundHours(vol);
+
+    const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?VolunteerEmail=eq.${encodeURIComponent(found.email)}&Status=eq.Approved`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation'
+        },
+        body: JSON.stringify({ Status: 'Pending' })
+    });
+    if (!res.ok) {
+        console.error('Failed to unapprove participations', res.status, await res.text());
+        return false;
+    }
+    const changed = await res.json().catch(() => []);
+    if (!Array.isArray(changed) || changed.length === 0) return false;
+
+    const expected = {
+        OreVoluntariat: roundHours(Math.max(0, Number(before.OreVoluntariat || 0) - act)),
+        OreNeaprobate: roundHours(Number(before.OreNeaprobate || 0) + act),
+        OreAprobateV2: roundHours(Math.max(0, Number(before.OreAprobateV2 || 0) - vol)),
+        OreNeaprobateV2: roundHours(Number(before.OreNeaprobateV2 || 0) + vol)
+    };
+    const after = await readVolunteerHoursRow(before.id);
+    const moved = after && hoursClose(Number(before.OreVoluntariat || 0) - Number(after.OreVoluntariat || 0), act)
+        && hoursClose(Number(after.OreNeaprobate || 0) - Number(before.OreNeaprobate || 0), act)
+        && hoursClose(Number(before.OreAprobateV2 || 0) - Number(after.OreAprobateV2 || 0), vol)
+        && hoursClose(Number(after.OreNeaprobateV2 || 0) - Number(before.OreNeaprobateV2 || 0), vol);
+    if (moved) return true;
+    return patchVolunteerHours(before.id, expected);
+}
+
+async function bulkAddVolunteerHours() {
+    if (!isOwner) return;
+    if (!selectedVisibleVolunteers().length) {
+        alert('Selectează cel puțin un voluntar.');
+        return;
+    }
+    const hours = askVolunteerBulkHours('Câte ore adaugi fiecărui voluntar selectat?');
+    if (hours == null) return;
+    await runVolunteerBulk('Am adăugat orele', volunteer => addApprovedHoursToVolunteer(volunteer, hours));
+}
+
+async function bulkRemoveVolunteerHours() {
+    if (!isOwner) return;
+    if (!selectedVisibleVolunteers().length) {
+        alert('Selectează cel puțin un voluntar.');
+        return;
+    }
+    const hours = askVolunteerBulkHours('Câte ore scoți de la fiecare voluntar selectat?');
+    if (hours == null) return;
+    await runVolunteerBulk('Am scos orele', volunteer => removeApprovedHoursFromVolunteer(volunteer, hours));
+}
+
+async function bulkApproveVolunteerHours() {
+    if (!isOwner) return;
+    const n = selectedVisibleVolunteers().length;
+    if (!n) {
+        alert('Selectează cel puțin un voluntar.');
+        return;
+    }
+    const cine = n === 1 ? 'voluntarul selectat' : `cei ${n} voluntari selectați`;
+    if (!confirm(`Aprobi orele în așteptare pentru ${cine}?`)) return;
+    await runVolunteerBulk('Am aprobat orele', approveStoredHoursForVolunteer);
+}
+
+async function bulkUnapproveVolunteerHours() {
+    if (!isOwner) return;
+    const n = selectedVisibleVolunteers().length;
+    if (!n) {
+        alert('Selectează cel puțin un voluntar.');
+        return;
+    }
+    const cine = n === 1 ? 'voluntarul selectat' : `cei ${n} voluntari selectați`;
+    if (!confirm(`Dezaprobi orele aprobate pentru ${cine}? Orele se întorc în așteptare.`)) return;
+    await runVolunteerBulk('Am dezaprobat orele', unapproveStoredHoursForVolunteer);
 }
