@@ -286,6 +286,17 @@ Fișier: `supabase/checklist-nou.sql`. Întâi a rulat o probă care s-a anulat 
 - „Am ținut cel puțin 2 discursuri…” se bifează de 2 ori: prima bifă arată „1 din 2”.
 - O sarcină nouă se adaugă din tab-ul Checklist (doar fondatorii).
 
+## Pasul 24 – Curățenie în codul funcțiilor (deja făcut, 13 dec. 2026)
+
+Fișier: [supabase/debloat-functii.sql](supabase/debloat-functii.sql). Nu modifică date și nu schimbă regulile:
+- scoate comentariile din codul a 4 funcții;
+- scoate „planul B” de la „Nu a venit (−2h)”, care nu mai rula niciodată;
+- șterge funcția `ausf_lista_dep`, care era o copie a lui `ausf_list_items`.
+
+1. Supabase → **SQL Editor** → **New query**.
+2. Lipește tot fișierul și apasă **Run**. Dacă apare avertismentul de operații distructive, apasă **Run query**.
+3. Trebuie să apară **Success**.
+
 ## Pasul 25 – „Nu a venit (−2h)”: orele nu scad sub 0 (deja făcut, 13 dec. 2026)
 
 Fișierul [supabase/absenta-fara-negativ.sql](supabase/absenta-fara-negativ.sql) nu șterge date. Schimbă doar calculul orelor: absențele scad în continuare câte 2 ore din activități, dar totalul de activități nu mai coboară sub 0. Înainte, un elev cu 0 ore marcat absent ajungea la −2.
