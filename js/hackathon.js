@@ -79,15 +79,19 @@ function hkBadge(status) {
 async function hkIncarca() {
     hkIndisponibil = false;
     const email = hkEmail();
-    hkSesiuni = await hkGet(`${HK_TABLE_SESIUNI}?select=*&order=data_start.desc`);
+    const [sesiuni, mele, toate, certificate] = await Promise.all([
+        hkGet(`${HK_TABLE_SESIUNI}?select=*&order=data_start.desc`),
+        hkGet(`${HK_TABLE_INSCRIERI}?select=*&email=eq.${encodeURIComponent(email)}&order=creat_la.desc`),
+        isOwner ? hkGet(`${HK_TABLE_INSCRIERI}?select=*&order=creat_la.asc`) : null,
+        isOwner
+            ? hkGet(`${HK_TABLE_CERTIFICATE}?select=*&order=data_emiterii.desc`)
+            : hkGet(`${HK_TABLE_CERTIFICATE}?select=*&email=eq.${encodeURIComponent(email)}`)
+    ]);
+    hkSesiuni = sesiuni;
     if (hkIndisponibil) return;
-    hkInscrierileMele = await hkGet(`${HK_TABLE_INSCRIERI}?select=*&email=eq.${encodeURIComponent(email)}&order=creat_la.desc`);
-    if (isOwner) {
-        hkToateInscrierile = await hkGet(`${HK_TABLE_INSCRIERI}?select=*&order=creat_la.asc`);
-        hkCertificate = await hkGet(`${HK_TABLE_CERTIFICATE}?select=*&order=data_emiterii.desc`);
-    } else {
-        hkCertificate = await hkGet(`${HK_TABLE_CERTIFICATE}?select=*&email=eq.${encodeURIComponent(email)}`);
-    }
+    hkInscrierileMele = mele;
+    if (toate) hkToateInscrierile = toate;
+    hkCertificate = certificate;
 
     hackathonOreMele = hkInscrierileMele
         .filter(i => i.status === 'Finalizat')
@@ -472,7 +476,7 @@ async function initHackathon() {
     }
 
     if (isOwner && !(allVolunteers || []).length) {
-        await loadAllVolunteersForOwner();
+        await (incarcareVoluntariLaPornire || loadAllVolunteersForOwner());
     }
     await hkReincarca();
 }

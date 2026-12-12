@@ -598,92 +598,6 @@ async function loadCurrentVolunteerHoursFromSupabase() {
     }
 }
 
-async function addPendingHoursForCurrentVolunteer(hoursToAdd) {
-    const hours = Number(hoursToAdd || 0);
-    if (!hours) return;
-
-    const user = getCurrentUser();
-    const email = (user && user.email) ? user.email.trim() : '';
-    if (!email) return;
-
-    await ensureVolunteerRowExistsForCurrentUser();
-
-    try {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreNeaprobate`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-        if (!res.ok) return;
-        const rows = await res.json();
-        const row = rows && rows[0] ? rows[0] : null;
-        if (!row?.id) return;
-        const currentPending = Number(row.OreNeaprobate || 0);
-        const nextPending = currentPending + hours;
-
-        const patchRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${row.id}`, {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ OreNeaprobate: nextPending })
-        });
-        if (!patchRes.ok) return;
-        currentVolunteerHoursPending = nextPending;
-    } catch (err) {
-        console.error('Error adding pending hours', err);
-    }
-}
-
-async function addPendingHoursV2ForCurrentVolunteer(hoursToAdd) {
-    const hours = Number(hoursToAdd || 0);
-    if (!hours) return;
-
-    const user = getCurrentUser();
-    const email = (user && user.email) ? user.email.trim() : '';
-    if (!email) return;
-
-    await ensureVolunteerRowExistsForCurrentUser();
-
-    try {
-        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreNeaprobateV2`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-
-        if (!res.ok) {
-            const text = await res.text();
-            console.error('Failed to read OreNeaprobateV2', res.status, text);
-            return;
-        }
-
-        const rows = await res.json();
-        const row = rows && rows[0] ? rows[0] : null;
-        if (!row?.id) return;
-        const currentPending = Number(row.OreNeaprobateV2 || 0);
-        const nextPending = currentPending + hours;
-
-        const patchRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${row.id}`, {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ OreNeaprobateV2: nextPending })
-        });
-        if (!patchRes.ok) {
-            const text = await patchRes.text();
-            console.error('Failed to update OreNeaprobateV2', patchRes.status, text);
-            return;
-        }
-        currentVolunteerHoursPendingV2 = nextPending;
-    } catch (err) {
-        console.error('Error adding pending hours V2', err);
-    }
-}
-
 async function createPendingParticipationForCurrentUser(activity) {
     const user = getCurrentUser();
     const email = (user && user.email) ? user.email.trim().toLowerCase() : '';
@@ -734,10 +648,7 @@ async function createPendingParticipationForCurrentUser(activity) {
         }
     } catch (err) {
         console.error('Error creating participation record', err);
-        return;
     }
-
-    await addPendingHoursForCurrentVolunteer(hours);
 }
 
 const PARTICIPATION_DATE_COLUMN = 'DataActivitate';
@@ -795,8 +706,5 @@ async function createCustomPendingParticipation(activityName, hoursValue, dateIs
     } catch (err) {
         console.error('Error creating custom participation record', err);
         alert('Nu s-a putut trimite spre aprobare. Încearcă din nou.');
-        return;
     }
-
-    await addPendingHoursV2ForCurrentVolunteer(hours);
 }

@@ -4,17 +4,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     await setupAuthUI(user);
 
-    await loadData();
-    await loadPendingPresenceApprovalsForCurrentUser();
-    setupTabs();
-    setupForms();
-    renderAll();
-    setDefaultDate();
-    if (typeof initCotizatie === 'function') await initCotizatie();
-    if (typeof initHackathon === 'function') await initHackathon();
-    if (typeof initNotite === 'function') await initNotite();
-    if (typeof initSituatie === 'function') await initSituatie();
-    if (typeof initFeedback === 'function') await initFeedback();
+    // Cererile care nu depind una de alta pleacă în paralel.
+    const porneste = (nume) => (typeof window[nume] === 'function' ? window[nume]() : null);
+    const pasi = [
+        porneste('initCotizatie'),
+        porneste('initNotite'),
+        (async () => {
+            await Promise.all([loadData(), loadPendingPresenceApprovalsForCurrentUser()]);
+            setupTabs();
+            setupForms();
+            renderAll();
+            setDefaultDate();
+            // Acestea folosesc orele și activitățile încărcate mai sus.
+            await Promise.all([porneste('initSituatie'), porneste('initHackathon'), porneste('initFeedback')]);
+        })()
+    ];
+    const rezultate = await Promise.allSettled(pasi);
+    rezultate.filter(r => r.status === 'rejected').forEach(r => console.error(r.reason));
 });
 
 function setupTabs() {

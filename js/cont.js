@@ -20,21 +20,19 @@ async function handleLogout() {
 
 window.handleLogout = handleLogout;
 
-async function fetchVolunteerPrivilegii(email) {
+// Rândul celui logat din Voluntari: rangul și datele de profil, într-o singură cerere.
+async function citesteProfilul() {
+    const user = getCurrentUser();
+    const email = (user && user.email) ? user.email.trim() : '';
     if (!email) return null;
     try {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=Privilegii`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-        if (!res.ok) return null;
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=Disponibilitate,Departament,DepartamenteSef,Privilegii`, { method: 'GET' });
+        if (!res.ok) return undefined;
         const rows = await res.json();
-        return rows.length > 0 && rows[0].Privilegii != null ? rows[0].Privilegii : null;
+        return rows && rows[0] ? rows[0] : null;
     } catch (err) {
-        console.error('Error fetching Privilegii from Voluntari', err);
-        return null;
+        console.error('Error loading volunteer profile', err);
+        return undefined;
     }
 }
 
@@ -51,6 +49,9 @@ function getInitials(name) {
     return letters.toUpperCase();
 }
 
+// Lista tuturor voluntarilor (fondatori), cerută o singură dată la pornire.
+let incarcareVoluntariLaPornire = null;
+
 async function setupAuthUI(user) {
     const emailEl = document.getElementById('user-email');
     const rankEl = document.getElementById('user-rank');
@@ -62,7 +63,8 @@ async function setupAuthUI(user) {
     if (nameEl) nameEl.textContent = displayName;
     const avatarEl = document.getElementById('user-avatar');
     if (avatarEl) avatarEl.textContent = getInitials(displayName);
-    userPrivilegii = await fetchVolunteerPrivilegii(user?.email || '');
+    const profil = await citesteProfilul();
+    userPrivilegii = profil && profil.Privilegii != null ? profil.Privilegii : null;
     isOwner = userPrivilegii === 'Owner';
     isFacilitator = !isOwner && (userPrivilegii || '').trim().toLowerCase() === 'facilitator';
     document.body.classList.toggle('is-owner', isOwner);
@@ -78,10 +80,10 @@ async function setupAuthUI(user) {
         el.style.display = isOwner ? '' : 'none';
     });
     applyPersonalProgressVisibility();
-    if (isOwner) loadAllVolunteersForOwner();
+    if (isOwner) incarcareVoluntariLaPornire = loadAllVolunteersForOwner();
 
     setupProfilePanel();
-    await loadMyVolunteerProfile();
+    await loadMyVolunteerProfile(profil);
 }
 
 let profilePanelInitialized = false;
@@ -117,23 +119,15 @@ function setupProfilePanel() {
     });
 }
 
-async function loadMyVolunteerProfile() {
-    const user = getCurrentUser();
-    const email = (user && user.email) ? user.email.trim() : '';
-    if (!email) return;
+async function loadMyVolunteerProfile(randIncarcat) {
 
     const disp = document.getElementById('profile-disponibilitate');
     const deptWrap = document.getElementById('profile-departament-wrap');
     const dept = document.getElementById('profile-departament');
 
     try {
-        const url = sel => `${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=${sel}`;
-        let res = await supaFetch(url('Disponibilitate,Departament,DepartamenteSef,Privilegii'), { method: 'GET' });
-        // Până se rulează pasul 22 din ghid, coloana DepartamenteSef nu există.
-        if (!res.ok) res = await supaFetch(url('Disponibilitate,Departament,Privilegii'), { method: 'GET' });
-        if (!res.ok) return;
-        const rows = await res.json();
-        const row = rows && rows[0] ? rows[0] : null;
+        const row = randIncarcat === undefined ? await citesteProfilul() : randIncarcat;
+        if (row === undefined) return;
         const rank = ((row && row.Privilegii) ? row.Privilegii : userPrivilegii || '').trim();
 
         if (disp) {

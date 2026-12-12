@@ -550,8 +550,7 @@ function cotRenderTot() {
 }
 
 async function cotReincarca() {
-    await cotIncarcaMele();
-    await cotIncarcaToate();
+    await Promise.all([cotIncarcaMele(), cotIncarcaToate()]);
     cotUmplePerioade();
     cotRenderTot();
 }
@@ -582,7 +581,7 @@ async function initCotizatie() {
     document.getElementById('cotizatii-owner-filter')?.addEventListener('change', cotRenderFondatori);
 
     if (isOwner && !(allVolunteers || []).length) {
-        await loadAllVolunteersForOwner();
+        await (incarcareVoluntariLaPornire || loadAllVolunteersForOwner());
     }
     await cotReincarca();
     cotIntoarcereDeLaPlata();

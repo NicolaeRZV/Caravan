@@ -2,19 +2,15 @@ async function loadData() {
     const savedJoinedIds = localStorage.getItem('ausf_joinedActivityIds');
     if (savedJoinedIds) joinedActivityIds = JSON.parse(savedJoinedIds);
 
-    await loadActivitiesFromSupabase();
-
-    await loadChecklistFromSupabase();
-    
-    renderAll();
+    await Promise.all([
+        loadActivitiesFromSupabase(),
+        loadChecklistFromSupabase(),
+        loadCurrentVolunteerHoursFromSupabase()
+    ]);
 
     if (isOwner) {
         renderVolunteerStats();
     }
-
-    await loadCurrentVolunteerHoursFromSupabase();
-
-    await loadMyVolunteerProfile();
 }
 
 async function loadActivitiesFromSupabase() {
