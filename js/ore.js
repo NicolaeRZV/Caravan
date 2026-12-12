@@ -223,7 +223,7 @@ async function loadPendingPresenceApprovalsForCurrentUser() {
         const encodedStatusCol = encodeURIComponent(PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY);
         const who = encodeURIComponent(email || displayName);
 
-        let res = await supaFetch(
+        const res = await supaFetch(
             `${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityName,Hours,Status,${encodedStatusCol},${PARTICIPATION_ORGANISER_COLUMN}&${PARTICIPATION_ORGANISER_COLUMN}=eq.${who}&${encodedStatusCol}=eq.Pending&Status=eq.Pending`,
             {
                 method: 'GET',
@@ -232,31 +232,6 @@ async function loadPendingPresenceApprovalsForCurrentUser() {
                 },
             }
         );
-
-        if (!res.ok) {
-            res = await supaFetch(
-                `${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityName,Hours,Status,${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK},${PARTICIPATION_ORGANISER_COLUMN}&${PARTICIPATION_ORGANISER_COLUMN}=eq.${who}&${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}=eq.Pending&Status=eq.Pending`,
-                {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                }
-            );
-        }
-
-        if (!res.ok && displayName && displayName !== email) {
-            const whoByName = encodeURIComponent(displayName);
-            res = await supaFetch(
-                `${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityName,Hours,Status,${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK},${PARTICIPATION_ORGANISER_COLUMN}&${PARTICIPATION_ORGANISER_COLUMN}=eq.${whoByName}&${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}=eq.Pending&Status=eq.Pending`,
-                {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                }
-            );
-        }
 
         if (!res.ok) {
             pendingPresenceApprovalsForIncharge = [];
@@ -302,22 +277,13 @@ async function setOrganiserApproval(participationId, nextStatus) {
     if (!participationId) return;
     showLoading('Salvăm prezența...');
     try {
-        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
             method: 'PATCH',
             headers: {
                 'Content-Type': 'application/json',
             },
             body: JSON.stringify({ [PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY]: nextStatus })
         });
-        if (!res.ok) {
-            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ [PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK]: nextStatus })
-            });
-        }
         if (!res.ok) {
             const txt = await res.text();
             console.error('Failed to set organiser approval', res.status, txt);
@@ -572,20 +538,12 @@ async function loadCurrentVolunteerHoursFromSupabase() {
     const email = (user && user.email) ? user.email.trim() : '';
     if (!email) return;
     try {
-        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
             },
         });
-        if (!res.ok) {
-            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-            });
-        }
         if (!res.ok) return;
         const rows = await res.json();
         const row = rows && rows[0] ? rows[0] : null;
@@ -608,7 +566,7 @@ async function createPendingParticipationForCurrentUser(activity) {
 
     try {
         const organiserEmail = await resolveVolunteerEmail(activity.inchargeEmail || activity.incharge || activity.organiser);
-        let payload = {
+        const payload = {
             VolunteerEmail: email,
             ActivityId: activity.supabase_id,
             ActivityName: activity.name || '',
@@ -617,34 +575,13 @@ async function createPendingParticipationForCurrentUser(activity) {
             [PARTICIPATION_ORGANISER_COLUMN]: organiserEmail || null,
             [PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY]: 'Pending'
         };
-        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Prefer': 'return=representation'
-            },
+            headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
         });
         if (!res.ok) {
-            const text = await res.text();
-            payload = {
-                ...payload,
-                [PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK]: 'Pending'
-            };
-            delete payload[PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY];
-            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Prefer': 'return=representation'
-                },
-                body: JSON.stringify(payload)
-            });
-            if (!res.ok) {
-                const text2 = await res.text();
-                console.error('Failed to create participation record', res.status, text, text2);
-                return;
-            }
+            console.error('Failed to create participation record', res.status, await res.text());
         }
     } catch (err) {
         console.error('Error creating participation record', err);
