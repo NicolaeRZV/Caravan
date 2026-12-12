@@ -2224,6 +2224,27 @@ body.is-facilitator .not-facilitator { display: none !important; }
 }
 .fac-tel:hover { text-decoration: underline; }
 .fac-tel--lipsa { color: var(--muted); font-weight: 400; }
+.fac-act-unelte {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 16px;
+    border-top: 1px solid var(--line-2);
+}
+.fac-unealta {
+    flex: 1 1 160px;
+    padding: 9px 12px;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--brand-700);
+    font: inherit;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.fac-unealta:hover { background: var(--line-2); }
+.fac-act-unelte--modal { padding: 0 0 12px; border-top: 0; }
 .fac-gol { padding: 10px 16px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line-2); }
 .fac-trecute-titlu { margin: 20px 0 10px; font-size: 0.95rem; color: var(--muted); }
 

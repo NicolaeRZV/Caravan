@@ -338,12 +338,18 @@ function renderActivitatileMele() {
                 <span class="fac-act-nume">${escapeHtml(a.nume || 'Activitate')}</span>
                 <span class="fac-act-meta">📅 ${a.data ? escapeHtml(formatDate(a.data)) : 'fără dată'}${a.ora ? ` · 🕐 ${escapeHtml(a.ora)}` : ''}${a.locatie ? ` · 📍 ${escapeHtml(a.locatie)}` : ''} · <strong>${a.oameni.length}</strong> ${a.oameni.length === 1 ? 'participant' : 'participanți'}</span>
             </div>
+            ${a.oameni.length ? `
+                <div class="fac-act-unelte">
+                    <button type="button" class="fac-unealta" data-fac-copiaza="${escapeHtml(String(a.id))}">📋 Copiază telefoanele</button>
+                    <button type="button" class="fac-unealta" data-fac-tabel="${escapeHtml(String(a.id))}">📥 Descarcă tabelul (Excel)</button>
+                </div>` : ''}
             ${a.oameni.length
                 ? `<ul class="fac-pers">${a.oameni.map(o => `
                     <li><span class="fac-pers-nume">${escapeHtml(o.nume || o.email || '')}</span>${linkTelefon(o.telefon)}</li>`).join('')}</ul>`
                 : '<div class="fac-gol">Nu s-a înscris nimeni încă.</div>'}
         </div>`;
 
+    activitatileMeleGrupe = grupe;
     host.innerHTML = `
         <div class="section-header">
             <h2>Activitățile mele</h2>
@@ -353,7 +359,69 @@ function renderActivitatileMele() {
         ${trecute.length ? `<h3 class="fac-trecute-titlu">Ultimele activități trecute</h3>${trecute.map(a => card(a, true)).join('')}` : ''}`;
 }
 
+let activitatileMeleGrupe = new Map();
+
+function telefoaneleActivitatii(a) {
+    const vazute = new Set();
+    return a.oameni
+        .map(o => String(o.telefon || '').trim())
+        .filter(t => t && !vazute.has(t) && vazute.add(t));
+}
+
+async function copiazaTelefoanele(btn, a) {
+    const telefoane = telefoaneleActivitatii(a);
+    const initial = btn.dataset.text || btn.textContent;
+    btn.dataset.text = initial;
+    if (!telefoane.length) {
+        btn.textContent = 'Nimeni nu are telefon salvat';
+        setTimeout(() => { btn.textContent = initial; }, 2500);
+        return;
+    }
+    const text = telefoane.join('\n');
+    try {
+        await navigator.clipboard.writeText(text);
+        btn.textContent = `✓ Copiat (${telefoane.length})`;
+        setTimeout(() => { btn.textContent = initial; }, 2500);
+    } catch (err) {
+        prompt('Copiază telefoanele:', telefoane.join(', '));
+    }
+}
+
+function telefonPentruExcel(tel) {
+    const t = String(tel || '').trim();
+    const cifre = t.replace(/\D/g, '');
+    if (/^0\d{9}$/.test(cifre)) return `${cifre.slice(0, 4)} ${cifre.slice(4, 7)} ${cifre.slice(7)}`;
+    return t.replace(/^\+/, '00');
+}
+
+function descarcaTabelulActivitatii(a) {
+    if (typeof stDescarcaCsv !== 'function') return;
+    const nume = String(a.nume || 'activitate').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase().slice(0, 40) || 'activitate';
+    const oameni = [...a.oameni].sort((x, y) => String(x.nume || x.email || '').localeCompare(String(y.nume || y.email || ''), 'ro'));
+    stDescarcaCsv(`participanti-${nume}${a.data ? '-' + a.data : ''}`, [
+        { titlu: 'Nr.', val: r => oameni.indexOf(r) + 1 },
+        { titlu: 'Nume', val: r => r.nume || '' },
+        { titlu: 'Telefon', val: r => telefonPentruExcel(r.telefon) },
+        { titlu: 'Email', val: r => r.email || '' },
+        { titlu: 'Activitate', val: () => a.nume || '' },
+        { titlu: 'Data', val: () => a.data ? formatDate(a.data) : '' },
+        { titlu: 'Ora', val: () => a.ora || '' },
+        { titlu: 'Locație', val: () => a.locatie || '' }
+    ], oameni);
+}
+
 async function initSituatie() {
+    document.getElementById('fac-activitati')?.addEventListener('click', (e) => {
+        const copiaza = e.target.closest('[data-fac-copiaza]');
+        const tabel = e.target.closest('[data-fac-tabel]');
+        const id = (copiaza || tabel)?.dataset.facCopiaza || (copiaza || tabel)?.dataset.facTabel;
+        if (!id) return;
+        const a = [...activitatileMeleGrupe.values()].find(x => String(x.id) === id);
+        if (!a) return;
+        if (copiaza) copiazaTelefoanele(copiaza, a);
+        else descarcaTabelulActivitatii(a);
+    });
     const sit = document.getElementById('situatie');
     sit?.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-sit]');

@@ -518,6 +518,8 @@ function closeJoinModal() {
     selectedActivityForJoin = null;
 }
 
+let participantiModalActivitate = null;
+
 async function openParticipantsModal(activity) {
     const modal = document.getElementById('participants-modal');
     const listEl = document.getElementById('participants-list');
@@ -530,6 +532,7 @@ async function openParticipantsModal(activity) {
         .map(name => name.trim())
         .filter(Boolean);
 
+    participantiModalActivitate = null;
     if (names.length === 0) {
         listEl.innerHTML = '<div class="empty-state"><p>Nu s-a înscris nimeni încă.</p></div>';
     } else {
@@ -543,7 +546,32 @@ async function openParticipantsModal(activity) {
                 infoMap[key] = Object.assign({}, infoMap[key], { displayName: f.nume || raw, phone: f.telefon || null });
             });
         }
-        listEl.innerHTML = names.map(raw => {
+        participantiModalActivitate = {
+            id: activity.supabase_id || activity.id,
+            nume: activity.name || '',
+            data: activity.date || '',
+            ora: activity.timeInterval || '',
+            locatie: activity.location || '',
+            oameni: names.map(raw => {
+                const info = infoMap[(raw || '').trim().toLowerCase()] || {};
+                return { nume: info.displayName || raw, telefon: info.phone || '', email: raw.includes('@') ? raw : '' };
+            })
+        };
+        const unelte = isOwner && typeof copiazaTelefoanele === 'function' ? `
+            <div class="fac-act-unelte fac-act-unelte--modal">
+                <button type="button" class="fac-unealta" data-modal-copiaza>📋 Copiază telefoanele</button>
+                <button type="button" class="fac-unealta" data-modal-tabel>📥 Descarcă tabelul (Excel)</button>
+            </div>` : '';
+        if (!listEl.dataset.unelte) {
+            listEl.dataset.unelte = '1';
+            listEl.addEventListener('click', (e) => {
+                if (!participantiModalActivitate) return;
+                const copiaza = e.target.closest('[data-modal-copiaza]');
+                if (copiaza) copiazaTelefoanele(copiaza, participantiModalActivitate);
+                else if (e.target.closest('[data-modal-tabel]')) descarcaTabelulActivitatii(participantiModalActivitate);
+            });
+        }
+        listEl.innerHTML = unelte + names.map(raw => {
             const key = (raw || '').trim().toLowerCase();
             const info = infoMap[key] || null;
             const rank = info && info.rank ? info.rank : '—';
