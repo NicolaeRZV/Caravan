@@ -154,7 +154,7 @@ async function apiSignIn(email, password) {
 }
 
 async function apiSignUp(email, password, name, phone) {
-  const redirect = encodeURIComponent(pageUrl("login.html"));
+  const redirect = encodeURIComponent(authRedirectUrl("login.html"));
   const r = await authRequest(`signup?redirect_to=${redirect}`, { email, password, data: { name, phone } });
   if (!r.ok) return { error: authErrorMessage(r.data, "Nu am putut crea contul.") };
   if (r.data && r.data.access_token) return { session: saveSession(r.data) };
@@ -175,7 +175,7 @@ async function apiSignUp(email, password, name, phone) {
 }
 
 async function apiRequestPasswordReset(email) {
-  const redirect = encodeURIComponent(pageUrl("reset.html"));
+  const redirect = encodeURIComponent(authRedirectUrl("reset.html"));
   const r = await authRequest(`recover?redirect_to=${redirect}`, { email });
   if (!r.ok) return { error: authErrorMessage(r.data, "Nu am putut trimite emailul.") };
   return {};
@@ -203,6 +203,19 @@ async function apiSignOut() {
 
 function pageUrl(file) {
   return new URL(file, window.location.href).href.split("#")[0].split("?")[0];
+}
+
+// Supabase respinge redirect_to de tip file:// și cade pe Site URL. Pe acest calculator
+// paginile există doar pe serverul local din portul 8765.
+function authRedirectUrl(file) {
+  const loc = window.location;
+  const onLocalServer =
+    loc.protocol === "http:" &&
+    (loc.hostname === "127.0.0.1" || loc.hostname === "localhost") &&
+    loc.port === "8765";
+  if (onLocalServer) return pageUrl(file);
+  const name = file === "reset.html" ? "reset.html" : "login.html";
+  return "http://127.0.0.1:8765/" + name;
 }
 
 function showLoading(message) {

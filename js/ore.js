@@ -269,15 +269,20 @@ async function loadPendingPresenceApprovalsForCurrentUser() {
     }
 }
 
+let noShowNotice = '';
+
 function renderMyActivitys() {
     const host = document.getElementById('my-activitys-list');
     if (!host) return;
+    const note = noShowNotice
+        ? `<p class="form-hint form-hint--ok" role="status">${escapeHtml(noShowNotice)}</p>`
+        : '';
     if (!pendingPresenceApprovalsForIncharge.length) {
-        host.innerHTML = '<div class="empty-state"><p>Nu ai prezențe de confirmat.</p></div>';
+        host.innerHTML = note + '<div class="empty-state"><p>Nu ai prezențe de confirmat.</p></div>';
         return;
     }
 
-    host.innerHTML = pendingPresenceApprovalsForIncharge.map(item => `
+    host.innerHTML = note + pendingPresenceApprovalsForIncharge.map(item => `
         <div class="hours-item" style="padding: 10px 12px; margin: 6px 0;">
             <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
                 <div style="min-width:0;">
@@ -288,7 +293,7 @@ function renderMyActivitys() {
                 </div>
                 <div style="display:flex; gap:8px; flex-shrink:0;">
                     <button class="volunteer-rank-add-btn" style="padding: 6px 10px;" onclick="setOrganiserApproval(${item.id}, 'Acepted')">Confirmă</button>
-                    <button class="volunteer-rank-add-btn" style="padding: 6px 10px; background: rgba(244,67,54,0.12); border: 2px solid rgba(244,67,54,0.25);" onclick="setOrganiserApproval(${item.id}, 'Declined')">Respinge</button>
+                    <button class="volunteer-rank-add-btn" style="padding: 6px 10px; background: rgba(244,67,54,0.12); border: 2px solid rgba(244,67,54,0.25);" onclick="markVolunteerNoShow(${item.id})" title="Scade 2 ore aprobate, o singură dată">Nu a venit (−2h)</button>
                 </div>
             </div>
         </div>
@@ -324,6 +329,42 @@ async function setOrganiserApproval(participationId, nextStatus) {
         await loadPendingPresenceApprovalsForCurrentUser();
         if (isOwner) await loadPendingParticipationsForOwner();
         renderAll();
+    } finally {
+        hideLoading();
+    }
+}
+
+async function markVolunteerNoShow(participationId) {
+    if (!participationId) return;
+    showLoading('Salvăm prezența...');
+    try {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/rpc/ausf_penalizare_absenta`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ p_id: participationId })
+        });
+        if (!res.ok) {
+            const txt = await res.text();
+            console.error('Failed to mark no-show', res.status, txt);
+            alert('Nu s-a putut marca „nu a venit”. Încearcă din nou.');
+            return;
+        }
+        const payload = await res.json();
+        const ore = Number(payload && payload.ore);
+        const total = formatHours(Number.isFinite(ore) ? ore : 0);
+        noShowNotice = payload && payload.aplicat
+            ? `Nu a venit. S-au scăzut 2 ore. Total aprobat: ${total} h.`
+            : `Absența era deja marcată. Totalul rămâne ${total} h.`;
+        await loadPendingPresenceApprovalsForCurrentUser();
+        if (isOwner && typeof loadAllVolunteersForOwner === 'function') {
+            await loadAllVolunteersForOwner();
+        }
+        renderAll();
+    } catch (err) {
+        console.error('Error marking no-show', err);
+        alert('Nu s-a putut marca „nu a venit”. Încearcă din nou.');
     } finally {
         hideLoading();
     }
