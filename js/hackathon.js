@@ -5,7 +5,7 @@
 //     de hackathon și certificatul (când e emis).
 //   • Fondatorii creează sesiuni, deschid/închid înscrierile, trec orele
 //     de hackathon (se adaugă la activități) și emit certificatele.
-//  Se încarcă după script.js și folosește: supaFetch, readSession, isOwner,
+//  Se încarcă după fișierele aplicației principale (js/comun.js … js/pornire.js) și folosește: supaFetch, readSession, isOwner,
 //  allVolunteers, loadAllVolunteersForOwner, escapeHtml, formatHours,
 //  formatShortDate, getNextHackathonSession, renderJourney, showLoading, hideLoading.
 // =====================================================================
@@ -23,7 +23,7 @@ let hkToateInscrierile = []; // doar fondatori
 let hkCertificate = [];      // al meu (elev) sau toate (fondator)
 let hkIndisponibil = false;  // tabelele nu există încă în Supabase
 
-// Folosite și de bara de progres (script.js → renderJourney).
+// Folosite și de bara de progres (js/parcurs.js → renderJourney).
 let hackathonOreMele = 0;
 let certificatulMeu = null;
 

@@ -4,7 +4,7 @@
 //   • funcția ausf_statistici()  → cifrele de sus și graficele
 //   • tabelul ausf_istoric       → cine a aprobat / respins și când
 //  Exportul CSV citește direct tabelele (doar fondatorii le văd pe toate).
-//  Se încarcă după script.js și folosește: supaFetch, SUPABASE_URL, isOwner,
+//  Se încarcă după fișierele aplicației principale (js/comun.js … js/pornire.js) și folosește: supaFetch, SUPABASE_URL, isOwner,
 //  allVolunteers, escapeHtml, formatHours, goToTab.
 // =====================================================================
 
@@ -412,8 +412,8 @@ async function initStatistici() {
     });
 }
 
-// Pornește singur când script.js marchează contul ca fondator (body.is-owner),
-// fără să fie nevoie de modificări în script.js.
+// Pornește singur când js/cont.js marchează contul ca fondator (body.is-owner),
+// fără să fie nevoie de modificări în restul aplicației.
 (function () {
     const porneste = () => {
         if (document.body.classList.contains('is-owner')) initStatistici();

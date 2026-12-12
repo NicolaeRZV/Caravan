@@ -2,9 +2,9 @@
 //  Cotizația: 300 lei la 3 luni, salvată în Supabase (tabelul "Cotizatii"),
 //  cu dovadă încărcată în spațiul privat "dovezi-plati".
 //  Elevul notează plata → un fondator o confirmă sau o respinge.
-//  Se încarcă după script.js și folosește: supaFetch, readSession (supabase-api.js),
+//  Se încarcă după fișierele aplicației principale (js/comun.js … js/pornire.js) și folosește: supaFetch, readSession (supabase-api.js),
 //  isOwner, allVolunteers, loadAllVolunteersForOwner, escapeHtml, formatDate,
-//  showLoading, hideLoading (script.js).
+//  showLoading, hideLoading (js/comun.js).
 // =====================================================================
 
 const COTIZATIE_TABLE = 'Cotizatii';

@@ -1,7 +1,7 @@
 // Service worker: face aplicația instalabilă pe telefon și o deschide și fără internet.
 // Regula: întâi rețeaua (ca fondatorii și elevii să vadă mereu versiunea nouă),
 // iar dacă nu e internet, copia salvată. Datele din Supabase NU se salvează aici.
-const CACHE = 'ausf-v1';
+const CACHE = 'ausf-v2';
 const ESENTIALE = [
   './', './index.html', './login.html', './reset.html',
   './logo.png', './manifest.webmanifest',

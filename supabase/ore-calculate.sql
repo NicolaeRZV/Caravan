@@ -50,7 +50,7 @@ create policy ausf_voluntari_insert on public."Voluntari"
 
 -- ---------- 2. Calculul ----------
 -- Voluntariat = cerere fără activitate, cu numele „Voluntariat Intern/Extern…”
--- (aceeași regulă ca isVolunteeringEntry din script.js). Restul = activități.
+-- (aceeași regulă ca isVolunteeringEntry din js/ore.js). Restul = activități.
 create or replace function public.ausf_e_voluntariat(p_activity_id bigint, p_nume text)
 returns boolean language sql immutable set search_path = public as $$
   select p_activity_id is null

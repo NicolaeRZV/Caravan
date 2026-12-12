@@ -310,7 +310,7 @@ async function incarcaParticipantiiMei() {
     }
 }
 
-// Telefonul unui participant la o activitate a mea (folosit și în fereastra „Participanți” din script.js).
+// Telefonul unui participant la o activitate a mea (folosit și în fereastra „Participanți” din js/activitati-ui.js).
 function telefonParticipantulMeu(activityId, identificator) {
     const id = Number(activityId);
     const cine = String(identificator || '').trim().toLowerCase();

@@ -1,0 +1,676 @@
+// =====================================================================
+//  Activitățile, partea de ecran: ferestrele de creare / modificare / înscriere,
+//  alegerea voluntarilor și a departamentelor, lista de participanți, cardurile din tab-uri.
+//  Face parte din aplicația principală (index.html); fișierele din js/ se încarcă
+//  în ordinea din index.html și își folosesc funcțiile unele altora.
+// =====================================================================
+
+// Owner-only: searchable organiser + multi-participant picker for activity modal.
+let activityVolunteerPickersInitialized = false;
+function setupActivityVolunteerPickers() {
+    if (activityVolunteerPickersInitialized) return;
+    activityVolunteerPickersInitialized = true;
+
+    const organiserInput = document.getElementById('activity-organiser');
+    const organiserEmailInput = document.getElementById('activity-organiser-email');
+    const organiserDropdown = document.getElementById('activity-organiser-dropdown');
+    const inchargeInput = document.getElementById('activity-incharge');
+    const inchargeEmailInput = document.getElementById('activity-incharge-email');
+    const inchargeDropdown = document.getElementById('activity-incharge-dropdown');
+
+    const participantSearch = document.getElementById('activity-participants-search');
+    const participantsEmailsInput = document.getElementById('activity-participants-emails');
+    const participantsDropdown = document.getElementById('activity-participants-dropdown');
+    const selectedBox = document.getElementById('activity-participants-selected');
+
+    if (!organiserInput || !organiserEmailInput || !organiserDropdown) return;
+    if (!inchargeInput || !inchargeEmailInput || !inchargeDropdown) return;
+    if (!participantSearch || !participantsEmailsInput || !participantsDropdown || !selectedBox) return;
+
+    function normalizeEmail(email) {
+        return (email || '').trim().toLowerCase();
+    }
+
+    function getVolunteerItems() {
+        // allVolunteers is loaded for owner stats; if not loaded yet, it will be fetched on demand
+        return (allVolunteers || [])
+            .map(v => ({
+                id: v.id,
+                email: normalizeEmail(v.Email),
+                name: (v.NumeComplet || '').trim(),
+                rank: (v.Privilegii || '').trim(),
+            }))
+            .filter(v => v.email || v.name);
+    }
+
+    function renderVolunteerDropdown(dropdownEl, filter, onPick) {
+        const items = getVolunteerItems();
+        const term = (filter || '').toLowerCase().trim();
+        const filtered = term
+            ? items.filter(v =>
+                (v.name || '').toLowerCase().includes(term) ||
+                (v.email || '').toLowerCase().includes(term)
+            )
+            : items.slice(0, 40);
+
+        const limited = filtered.slice(0, 40);
+        if (limited.length === 0) {
+            dropdownEl.innerHTML = '<div class="checklist-dropdown-empty">Niciun voluntar găsit</div>';
+            return;
+        }
+
+        dropdownEl.innerHTML = limited.map(v => `
+            <div class="checklist-dropdown-item" data-email="${escapeHtml(v.email)}" data-name="${escapeHtml(v.name)}">
+                <div style="font-weight:600;">${escapeHtml(v.name || v.email)}</div>
+                <div style="font-size:0.8rem;color:var(--gray);">${escapeHtml(v.email)}${v.rank ? ` · ${escapeHtml(v.rank)}` : ''}</div>
+            </div>
+        `).join('');
+
+        dropdownEl.querySelectorAll('.checklist-dropdown-item').forEach(el => {
+            el.addEventListener('click', () => {
+                const email = normalizeEmail(el.getAttribute('data-email'));
+                const name = (el.getAttribute('data-name') || '').trim();
+                onPick({ email, name });
+                dropdownEl.classList.remove('open');
+            });
+        });
+    }
+
+    function syncSelectedParticipantsUI() {
+        const unique = Array.from(new Set(activitySelectedParticipantEmails.map(normalizeEmail))).filter(Boolean);
+        activitySelectedParticipantEmails = unique;
+        participantsEmailsInput.value = unique.join(',');
+        if (unique.length === 0) {
+            selectedBox.innerHTML = '<div class="checklist-dropdown-empty">Niciun participant adăugat</div>';
+            return;
+        }
+        selectedBox.innerHTML = unique.map(email => `
+            <div class="hours-item" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                <span class="hours-item-name" style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(email)}</span>
+                <button type="button" class="volunteer-rank-add-btn" style="padding:6px 10px; background: rgba(244,67,54,0.12); border: 2px solid rgba(244,67,54,0.25);" data-remove="${escapeHtml(email)}">Scoate</button>
+            </div>
+        `).join('');
+        selectedBox.querySelectorAll('button[data-remove]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const email = normalizeEmail(btn.getAttribute('data-remove'));
+                activitySelectedParticipantEmails = activitySelectedParticipantEmails.filter(x => normalizeEmail(x) !== email);
+                syncSelectedParticipantsUI();
+            });
+        });
+    }
+
+    organiserInput.addEventListener('focus', async () => {
+        if (!isOwner) return;
+        if (!allVolunteers || allVolunteers.length === 0) {
+            await loadAllVolunteersForOwner();
+        }
+        renderVolunteerDropdown(organiserDropdown, organiserInput.value, ({ email, name }) => {
+            activityOrganiserSelectedEmail = email;
+            organiserEmailInput.value = email;
+            organiserInput.value = name || email;
+            if (!inchargeEmailInput.value && !inchargeInput.value) {
+                activityInchargeSelectedEmail = email;
+                inchargeEmailInput.value = email;
+                inchargeInput.value = name || email;
+            }
+        });
+        organiserDropdown.classList.add('open');
+    });
+
+    organiserInput.addEventListener('input', async () => {
+        if (!isOwner) return;
+        if (!allVolunteers || allVolunteers.length === 0) {
+            await loadAllVolunteersForOwner();
+        }
+        // If user manually types, clear selected email until they pick again
+        activityOrganiserSelectedEmail = '';
+        organiserEmailInput.value = '';
+        renderVolunteerDropdown(organiserDropdown, organiserInput.value, ({ email, name }) => {
+            activityOrganiserSelectedEmail = email;
+            organiserEmailInput.value = email;
+            organiserInput.value = name || email;
+        });
+        organiserDropdown.classList.add('open');
+    });
+
+    organiserInput.addEventListener('blur', () => {
+        setTimeout(() => organiserDropdown.classList.remove('open'), 150);
+    });
+
+    inchargeInput.addEventListener('focus', async () => {
+        if (!isOwner) return;
+        if (!allVolunteers || allVolunteers.length === 0) {
+            await loadAllVolunteersForOwner();
+        }
+        renderVolunteerDropdown(inchargeDropdown, inchargeInput.value, ({ email, name }) => {
+            activityInchargeSelectedEmail = email;
+            inchargeEmailInput.value = email;
+            inchargeInput.value = name || email;
+        });
+        inchargeDropdown.classList.add('open');
+    });
+
+    inchargeInput.addEventListener('input', async () => {
+        if (!isOwner) return;
+        if (!allVolunteers || allVolunteers.length === 0) {
+            await loadAllVolunteersForOwner();
+        }
+        activityInchargeSelectedEmail = '';
+        inchargeEmailInput.value = '';
+        renderVolunteerDropdown(inchargeDropdown, inchargeInput.value, ({ email, name }) => {
+            activityInchargeSelectedEmail = email;
+            inchargeEmailInput.value = email;
+            inchargeInput.value = name || email;
+        });
+        inchargeDropdown.classList.add('open');
+    });
+
+    inchargeInput.addEventListener('blur', () => {
+        setTimeout(() => inchargeDropdown.classList.remove('open'), 150);
+    });
+
+    participantSearch.addEventListener('focus', async () => {
+        if (!isOwner) return;
+        if (!allVolunteers || allVolunteers.length === 0) {
+            await loadAllVolunteersForOwner();
+        }
+        renderVolunteerDropdown(participantsDropdown, participantSearch.value, ({ email }) => {
+            if (email) {
+                activitySelectedParticipantEmails.push(email);
+                syncSelectedParticipantsUI();
+            }
+            participantSearch.value = '';
+        });
+        participantsDropdown.classList.add('open');
+    });
+
+    participantSearch.addEventListener('input', async () => {
+        if (!isOwner) return;
+        if (!allVolunteers || allVolunteers.length === 0) {
+            await loadAllVolunteersForOwner();
+        }
+        renderVolunteerDropdown(participantsDropdown, participantSearch.value, ({ email }) => {
+            if (email) {
+                activitySelectedParticipantEmails.push(email);
+                syncSelectedParticipantsUI();
+            }
+            participantSearch.value = '';
+        });
+        participantsDropdown.classList.add('open');
+    });
+
+    participantSearch.addEventListener('blur', () => {
+        setTimeout(() => participantsDropdown.classList.remove('open'), 150);
+    });
+
+    syncSelectedParticipantsUI();
+}
+
+function updateActivityDeptDropdownLabel() {
+    const label = document.getElementById('activity-dept-dropdown-label');
+    if (!label) return;
+    const selected = Array.from(document.querySelectorAll('.activity-dept-checkbox:checked'))
+        .map(cb => cb.value)
+        .filter(d => DEPARTAMENT_OPTIONS.includes(d));
+    label.textContent = selected.length ? selected.join(', ') : 'Alege departament(e)…';
+}
+
+function closeActivityDepartmentDropdown() {
+    const panel = document.getElementById('activity-dept-dropdown-panel');
+    const trigger = document.getElementById('activity-dept-dropdown-trigger');
+    if (panel) panel.hidden = true;
+    if (trigger) {
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.classList.remove('is-open');
+    }
+}
+
+function setupActivityDepartmentDropdown() {
+    if (window._activityDeptDropdownSetup) return;
+    const wrap = document.getElementById('activity-dept-dropdown');
+    const trigger = document.getElementById('activity-dept-dropdown-trigger');
+    const panel = document.getElementById('activity-dept-dropdown-panel');
+    if (!wrap || !trigger || !panel) return;
+    window._activityDeptDropdownSetup = true;
+
+    function setOpen(open) {
+        panel.hidden = !open;
+        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        trigger.classList.toggle('is-open', !!open);
+    }
+
+    trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(panel.hidden);
+    });
+
+    panel.addEventListener('change', (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains('activity-dept-checkbox')) {
+            updateActivityDeptDropdownLabel();
+        }
+    });
+
+    document.addEventListener('click', (e) => {
+        if (!wrap.contains(e.target)) setOpen(false);
+    });
+}
+
+function initActivityDepartmentCheckboxes() {
+    const host = document.getElementById('activity-departments-checkboxes');
+    if (!host || host.dataset.initialized) return;
+    host.dataset.initialized = '1';
+    host.innerHTML = DEPARTAMENT_OPTIONS.map(opt => {
+        const safeVal = String(opt).replace(/"/g, '&quot;');
+        return `
+        <label class="activity-dept-checkbox-label">
+            <input type="checkbox" class="activity-dept-checkbox" value="${safeVal}">
+            <span>${escapeHtml(opt)}</span>
+        </label>`;
+    }).join('');
+    updateActivityDeptDropdownLabel();
+}
+
+// Open activity modal
+function openActivityModal(type) {
+    const modal = document.getElementById('activity-modal');
+    const title = document.getElementById('modal-title');
+    const form = document.getElementById('activity-form');
+
+    title.setAttribute('data-type', type);
+    title.textContent = 'Adaugă activitate';
+    form.reset();
+    editingActivityId = null;
+    const submitBtn = document.getElementById('activity-submit-btn');
+    if (submitBtn) submitBtn.textContent = 'Adaugă activitatea';
+    const participantsGroup = document.getElementById('activity-participants-group');
+    if (participantsGroup) participantsGroup.hidden = false;
+    setDefaultDate();
+
+    activityOrganiserSelectedEmail = '';
+    activityInchargeSelectedEmail = '';
+    activitySelectedParticipantEmails = [];
+    const organiserEmailInput = document.getElementById('activity-organiser-email');
+    if (organiserEmailInput) organiserEmailInput.value = '';
+    const organiserDropdown = document.getElementById('activity-organiser-dropdown');
+    if (organiserDropdown) organiserDropdown.innerHTML = '';
+    const inchargeEmailInput = document.getElementById('activity-incharge-email');
+    if (inchargeEmailInput) inchargeEmailInput.value = '';
+    const inchargeDropdown = document.getElementById('activity-incharge-dropdown');
+    if (inchargeDropdown) inchargeDropdown.innerHTML = '';
+    const participantsEmailsInput = document.getElementById('activity-participants-emails');
+    if (participantsEmailsInput) participantsEmailsInput.value = '';
+    const participantsDropdown = document.getElementById('activity-participants-dropdown');
+    if (participantsDropdown) participantsDropdown.innerHTML = '';
+    const selectedBox = document.getElementById('activity-participants-selected');
+    if (selectedBox) selectedBox.innerHTML = '';
+
+    // Reset checklist link controls
+    const activitySpecialCheckbox = document.getElementById('activity-is-checklist-special');
+    const activityChecklistSearch = document.getElementById('activity-checklist-search');
+    const activityChecklistValue = document.getElementById('activity-checklist-value');
+    if (activitySpecialCheckbox && activityChecklistSearch) {
+        activitySpecialCheckbox.checked = false;
+        activityChecklistSearch.disabled = true;
+        activityChecklistSearch.value = '';
+        if (activityChecklistValue) activityChecklistValue.value = '';
+    }
+
+    document.querySelectorAll('.activity-dept-checkbox').forEach(cb => {
+        cb.checked = false;
+    });
+    closeActivityDepartmentDropdown();
+    updateActivityDeptDropdownLabel();
+
+    // Facilitatorul își creează propria activitate: el e organizatorul.
+    if (isFacilitator) {
+        const me = getCurrentUser();
+        const myEmail = (me?.email || '').trim().toLowerCase();
+        const orgInput = document.getElementById('activity-organiser');
+        if (orgInput) orgInput.value = getUserDisplayName(me) || myEmail;
+        if (organiserEmailInput) organiserEmailInput.value = myEmail;
+        activityOrganiserSelectedEmail = myEmail;
+    }
+
+    modal.classList.add('active');
+}
+
+// Close modal
+function closeModal() {
+    document.getElementById('activity-modal').classList.remove('active');
+    editingActivityId = null;
+}
+
+// Cine poate modifica / șterge o activitate: fondatorii (orice) și facilitatorul ei.
+function canManageActivity(activity) {
+    return !!activity && (isOwner || isMyFacilitatedActivity(activity));
+}
+
+// „Modifică”: același formular ca la creare, completat cu datele activității.
+// Participanții nu se schimbă de aici (se înscriu singuri sau îi adaugă fondatorii).
+function openEditActivityModal(id) {
+    const activity = currentActivities.find(a => a.supabase_id === id || a.id === id);
+    if (!canManageActivity(activity)) return;
+
+    openActivityModal('current');
+    editingActivityId = activity.supabase_id;
+
+    document.getElementById('modal-title').textContent = 'Modifică activitatea';
+    const submitBtn = document.getElementById('activity-submit-btn');
+    if (submitBtn) submitBtn.textContent = 'Salvează modificările';
+    const participantsGroup = document.getElementById('activity-participants-group');
+    if (participantsGroup) participantsGroup.hidden = true;
+
+    const setVal = (elId, v) => { const el = document.getElementById(elId); if (el) el.value = v == null ? '' : v; };
+    setVal('activity-name', activity.name);
+    setVal('activity-description', activity.description);
+    setVal('activity-location', activity.location);
+    setVal('activity-date', String(activity.date || '').slice(0, 10));
+    setVal('activity-hours', activity.hours);
+    setVal('activity-time-interval', activity.timeInterval);
+
+    if (!isFacilitator) {
+        setVal('activity-organiser', activity.organiser);
+        setVal('activity-organiser-email', activity.facilitatorEmail);
+        activityOrganiserSelectedEmail = activity.facilitatorEmail || '';
+        if (activity.incharge && activity.incharge !== activity.organiser) setVal('activity-incharge', activity.incharge);
+    }
+
+    const depts = new Set(activity.departments || []);
+    document.querySelectorAll('.activity-dept-checkbox').forEach(cb => { cb.checked = depts.has(cb.value); });
+    updateActivityDeptDropdownLabel();
+
+    const special = document.getElementById('activity-is-checklist-special');
+    const search = document.getElementById('activity-checklist-search');
+    if (special && search && activity.specialChecklistName) {
+        special.checked = true;
+        search.disabled = false;
+        search.value = activity.specialChecklistName;
+        setVal('activity-checklist-value', activity.specialChecklistName);
+    }
+}
+window.openEditActivityModal = openEditActivityModal;
+
+// Open join activity modal
+function openJoinActivityModal() {
+    const modal = document.getElementById('join-activity-modal');
+    const listContainer = document.getElementById('join-activity-list');
+    const confirmBtn = document.getElementById('confirm-join-btn');
+    const availabilitySelect = document.getElementById('join-availability');
+    
+    selectedActivityForJoin = null;
+    confirmBtn.style.display = 'none';
+    if (availabilitySelect) availabilitySelect.value = '';
+    
+    if (currentActivities.length === 0) {
+        listContainer.innerHTML = '<div class="empty-state"><p>Nu există activități deschise momentan.</p></div>';
+        modal.classList.add('active');
+        return;
+    }
+    
+    listContainer.innerHTML = currentActivities.map(activity => `
+        <div class="${getActivityCardClassName(activity)} join-activity-pick-card" style="cursor: pointer; margin-bottom: 10px;" role="button" tabindex="0" data-activity-id="${activity.supabase_id}" onclick="selectActivityForJoin(${activity.supabase_id}, this)">
+            ${renderActivityDepartmentBadgesHtml(activity)}
+            <h3>${escapeHtml(activity.name)}</h3>
+            ${activity.isChecklistSpecial && activity.specialChecklistName ? `<div class="activity-special-badge">Checklist: ${escapeHtml(activity.specialChecklistName)}</div>` : ''}
+            ${activity.description ? `<p>${escapeHtml(activity.description)}</p>` : ''}
+            ${activity.location ? `<div class="activity-location">📍 ${escapeHtml(activity.location)}</div>` : ''}
+            ${activity.organiser ? `<div class="activity-organiser">👤 ${escapeHtml(activity.organiser)}</div>` : ''}
+            <div class="activity-date">📅 ${formatDate(activity.date)}</div>
+            ${activity.timeInterval ? `<div class="activity-time">🕐 ${escapeHtml(activity.timeInterval)}</div>` : ''}
+            <div class="activity-hours">⏱️ ${activity.hours || 0} ore</div>
+            <div class="activity-participants">
+                👥 ${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
+            </div>
+        </div>
+    `).join('');
+    
+    modal.classList.add('active');
+}
+
+// Select activity for joining
+function selectActivityForJoin(activityId, cardElement) {
+    selectedActivityForJoin = currentActivities.find(a => a.supabase_id === activityId);
+    const confirmBtn = document.getElementById('confirm-join-btn');
+    const listContainer = document.getElementById('join-activity-list');
+    
+    listContainer.querySelectorAll('.join-activity-pick-card').forEach(card => {
+        card.classList.remove('join-activity-card-selected');
+    });
+
+    if (cardElement) {
+        cardElement.classList.add('join-activity-card-selected');
+    }
+    
+    confirmBtn.style.display = 'block';
+}
+
+// Shared join flow (from "My Activities" join modal or quick join on Current Activities)
+async function performJoinActivity(activity, availability) {
+    if (!activity) return false;
+
+    const user = getCurrentUser();
+    const email = (user && user.email) ? user.email.trim().toLowerCase() : '';
+    const existingList = (activity.participantsText || '')
+        .split(',')
+        .map(x => x.trim())
+        .filter(Boolean)
+        .map(x => x.toLowerCase());
+    if (email && existingList.includes(email)) {
+        alert('Ești deja înscris la această activitate.');
+        return false;
+    }
+
+    const availTrimmed = availability != null ? String(availability).trim() : '';
+    if (availTrimmed) {
+        await upsertVolunteerFieldsForCurrentUser({ Disponibilitate: availTrimmed });
+    }
+    await addParticipantToActivitySupabase(activity);
+    await createPendingParticipationForCurrentUser(activity);
+    await markChecklistDoneForActivity(activity);
+    await loadActivitiesFromSupabase();
+    await loadCurrentVolunteerHoursFromSupabase();
+    await loadPendingPresenceApprovalsForCurrentUser();
+    renderAll();
+    return true;
+}
+
+// Confirm joining activity
+async function confirmJoinActivity() {
+    if (!selectedActivityForJoin) {
+        alert('Alege o activitate.');
+        return;
+    }
+
+    const availability = (document.getElementById('join-availability')?.value || '').trim();
+    if (!availability) {
+        alert('Alege disponibilitatea (Dimineața sau Seara).');
+        return;
+    }
+
+    showLoading('Te înscriem...');
+    try {
+        const ok = await performJoinActivity(selectedActivityForJoin, availability);
+        if (ok) closeJoinModal();
+    } finally {
+        hideLoading();
+    }
+}
+
+function openQuickJoinModal(activityId) {
+    const activity = currentActivities.find(a => a.supabase_id === activityId);
+    if (!activity) return;
+    quickJoinActivityRef = activity;
+    const nameEl = document.getElementById('join-quick-activity-name');
+    if (nameEl) nameEl.textContent = activity.name || '';
+    const modal = document.getElementById('join-activity-quick-modal');
+    if (modal) modal.classList.add('active');
+}
+
+function closeQuickJoinModal() {
+    const modal = document.getElementById('join-activity-quick-modal');
+    if (modal) modal.classList.remove('active');
+    quickJoinActivityRef = null;
+}
+
+async function confirmQuickJoinActivity() {
+    const activity = quickJoinActivityRef;
+    if (!activity) return;
+
+    showLoading('Te înscriem...');
+    try {
+        // No disponibilitate prompt here — optional update only when availability string is passed (My Activities join flow)
+        const ok = await performJoinActivity(activity, null);
+        if (ok) closeQuickJoinModal();
+    } finally {
+        hideLoading();
+    }
+}
+
+// Close join modal
+function closeJoinModal() {
+    document.getElementById('join-activity-modal').classList.remove('active');
+    selectedActivityForJoin = null;
+}
+
+// Participants modal helpers
+async function openParticipantsModal(activity) {
+    const modal = document.getElementById('participants-modal');
+    const listEl = document.getElementById('participants-list');
+    if (!modal || !listEl) return;
+
+    activeParticipantsActivity = activity || null;
+
+    const names = ((activity && activity.participantsText) || '')
+        .split(',')
+        .map(name => name.trim())
+        .filter(Boolean);
+
+    if (names.length === 0) {
+        listEl.innerHTML = '<div class="empty-state"><p>Nu s-a înscris nimeni încă.</p></div>';
+    } else {
+        listEl.innerHTML = '<div class="empty-state"><p>Se încarcă participanții...</p></div>';
+        const infoMap = await fetchVolunteerInfoForParticipants(names);
+        // Facilitatorul vede telefoanele participanților la activitățile lui (din Supabase, ausf_participantii_mei).
+        if (isFacilitator && typeof telefonParticipantulMeu === 'function' && isMyFacilitatedActivity(activity)) {
+            names.forEach(raw => {
+                const key = (raw || '').trim().toLowerCase();
+                const f = telefonParticipantulMeu(activity.supabase_id, raw);
+                if (!f) return;
+                infoMap[key] = Object.assign({}, infoMap[key], { displayName: f.nume || raw, phone: f.telefon || null });
+            });
+        }
+        listEl.innerHTML = names.map(raw => {
+            const key = (raw || '').trim().toLowerCase();
+            const info = infoMap[key] || null;
+            const rank = info && info.rank ? info.rank : '—';
+            const phone = info && info.phone ? info.phone : '—';
+            const showDept = rank && rank !== 'Voluntar' && info && info.department;
+            const deptLine = showDept
+                ? `<div style="font-size:0.8rem; color: var(--dark-gray); margin-top:2px;">Departament: <strong>${escapeHtml(info.department)}</strong></div>`
+                : '';
+            return `
+                <div class="hours-item" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                    <span class="hours-item-name" style="min-width:0;">
+                        <div style="font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(info?.displayName || raw)}</div>
+                        <div style="font-size:0.8rem; color: var(--gray); margin-top:2px;">Telefon: ${escapeHtml(phone)}</div>
+                        ${deptLine}
+                    </span>
+                    <span class="activity-special-badge" style="margin:0; background: rgba(76, 175, 80, 0.12);">${escapeHtml(rank)}</span>
+                </div>
+            `;
+        }).join('');
+    }
+
+    modal.classList.add('active');
+}
+
+function closeParticipantsModal() {
+    const modal = document.getElementById('participants-modal');
+    if (modal) {
+        modal.classList.remove('active');
+    }
+    activeParticipantsActivity = null;
+}
+
+async function showParticipants(activityId) {
+    const activity =
+        currentActivities.find(a => a.supabase_id === activityId || a.id === activityId) ||
+        myActivities.find(a => a.supabase_id === activityId || a.my_activity_id === activityId || a.id === activityId);
+
+    if (!activity) return;
+    await openParticipantsModal(activity);
+}
+
+// Set default date to today
+function setDefaultDate() {
+    const today = new Date().toISOString().split('T')[0];
+    const dateInputs = document.querySelectorAll('input[type="date"]');
+    dateInputs.forEach(input => {
+        if (!input.value) {
+            input.value = today;
+        }
+    });
+}
+
+// Render current activities
+function renderCurrentActivities() {
+    const container = document.getElementById('current-activities-list');
+    
+    if (currentActivities.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p>Nu există activități încă.</p></div>';
+        return;
+    }
+
+    container.innerHTML = currentActivities.map(activity => `
+        <div class="${getActivityCardClassName(activity)}">
+            ${canManageActivity(activity) ? `<button type="button" class="delete-btn" onclick="event.stopPropagation(); deleteActivity('current', ${activity.supabase_id || activity.id})" title="Șterge">×</button>` : ''}
+            ${isMyFacilitatedActivity(activity) ? '<span class="activity-mine-badge">Activitatea ta</span>' : ''}
+            <div class="activity-card-body-clickable" role="button" tabindex="0" onclick="openQuickJoinModal(${activity.supabase_id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openQuickJoinModal(${activity.supabase_id});}" title="Apasă ca să te înscrii">
+            ${renderActivityDepartmentBadgesHtml(activity)}
+            <h3>${escapeHtml(activity.name)}</h3>
+            ${activity.isChecklistSpecial && activity.specialChecklistName ? `<div class="activity-special-badge">Checklist: ${escapeHtml(activity.specialChecklistName)}</div>` : ''}
+            ${activity.description ? `<p>${escapeHtml(activity.description)}</p>` : ''}
+            ${activity.location ? `<div class="activity-location">📍 ${escapeHtml(activity.location)}</div>` : ''}
+            ${activity.organiser ? `<div class="activity-organiser">👤 ${escapeHtml(activity.organiser)}</div>` : ''}
+            <div class="activity-date">📅 ${formatDate(activity.date)}</div>
+            ${activity.timeInterval ? `<div class="activity-time">🕐 ${escapeHtml(activity.timeInterval)}</div>` : ''}
+            ${activity.hours ? `<div class="activity-hours">⏱️ ${activity.hours} ore</div>` : ''}
+            ${isJoinedActivity(activity)
+                ? '<span class="activity-join-cta activity-join-cta--joined">✓ Ești înscris</span>'
+                : '<span class="activity-join-cta">Înscrie-te →</span>'}
+            </div>
+            <div class="activity-participants clickable" onclick="event.stopPropagation(); showParticipants(${activity.supabase_id || activity.id})" title="Vezi participanții">
+                👥 ${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
+            </div>
+            ${canManageActivity(activity) ? `<button type="button" class="activity-edit-btn" onclick="event.stopPropagation(); openEditActivityModal(${activity.supabase_id || activity.id})">✎ Modifică</button>` : ''}
+        </div>
+    `).join('');
+}
+
+// Render my activities
+function renderMyActivities() {
+    const container = document.getElementById('my-activities-list');
+    
+    if (myActivities.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p>Nu te-ai înscris încă la nicio activitate.</p></div>';
+        return;
+    }
+
+    container.innerHTML = myActivities.map(activity => `
+        <div class="${getActivityCardClassName(activity)}">
+            <button class="delete-btn" onclick="deleteActivity('my', ${activity.my_activity_id || activity.id})" title="Renunță la activitate">×</button>
+            ${renderActivityDepartmentBadgesHtml(activity)}
+            <h3>${escapeHtml(activity.name)}</h3>
+            ${activity.isChecklistSpecial && activity.specialChecklistName ? `<div class="activity-special-badge">Checklist: ${escapeHtml(activity.specialChecklistName)}</div>` : ''}
+            ${activity.description ? `<p>${escapeHtml(activity.description)}</p>` : ''}
+            ${activity.location ? `<div class="activity-location">📍 ${escapeHtml(activity.location)}</div>` : ''}
+            ${activity.organiser ? `<div class="activity-organiser">👤 ${escapeHtml(activity.organiser)}</div>` : ''}
+            <div class="activity-date">📅 ${formatDate(activity.date)}</div>
+            ${activity.timeInterval ? `<div class="activity-time">🕐 ${escapeHtml(activity.timeInterval)}</div>` : ''}
+            <div class="activity-hours">${activity.hours || 0} ore</div>
+            <div class="activity-participants clickable" onclick="showParticipants(${activity.supabase_id || activity.my_activity_id || activity.id})" title="Vezi participanții">
+                👥 ${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
+            </div>
+        </div>
+    `).join('');
+}

@@ -2,7 +2,7 @@
 //  Notițele fondatorilor (tab-ul „Ale mele” la conturile Owner)
 //  Fiecare fondator își vede doar notițele lui (tabelul "notite", cu RLS).
 //  Dacă tabelul nu există încă în Supabase, notițele se țin pe acest dispozitiv.
-//  Se încarcă după script.js și folosește: supaFetch, readSession, isOwner,
+//  Se încarcă după fișierele aplicației principale (js/comun.js … js/pornire.js) și folosește: supaFetch, readSession, isOwner,
 //  escapeHtml, SUPABASE_URL.
 // =====================================================================
 

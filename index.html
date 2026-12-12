@@ -52,7 +52,7 @@
     </header>
 
     <main class="app-main">
-        <!-- Parcursul elevului, sau situația asociației când Privilegii este Owner (script.js → renderJourney). -->
+        <!-- Parcursul elevului, sau situația asociației când Privilegii este Owner (js/parcurs.js → renderJourney). -->
         <section class="journey" id="journey" aria-label="Progresul tău în AUSF"></section>
 
         <section class="situatie not-owner" id="situatie" aria-label="Situația mea"></section>
@@ -639,14 +639,24 @@
         <p class="loading-text">Se încarcă...</p>
     </div>
 
-    <script src="supabase-api.js?v=9"></script>
-    <script src="script.js?v=19"></script>
-    <script src="cotizatie.js?v=11"></script>
-    <script src="hackathon.js?v=5"></script>
-    <script src="notite.js?v=1"></script>
-    <script src="statistici.js?v=2"></script>
-    <script src="pwa.js?v=1"></script>
-    <script src="situatie.js?v=2"></script>
+    <script src="js/supabase-api.js?v=20"></script>
+    <!-- Aplicația principală, împărțită pe teme (ordinea contează) -->
+    <script src="js/comun.js?v=20"></script>
+    <script src="js/cont.js?v=20"></script>
+    <script src="js/activitati.js?v=20"></script>
+    <script src="js/activitati-ui.js?v=20"></script>
+    <script src="js/checklist.js?v=20"></script>
+    <script src="js/ore.js?v=20"></script>
+    <script src="js/parcurs.js?v=20"></script>
+    <script src="js/fondatori.js?v=20"></script>
+    <script src="js/pornire.js?v=20"></script>
+    <!-- Module adăugate ulterior -->
+    <script src="js/cotizatie.js?v=20"></script>
+    <script src="js/hackathon.js?v=20"></script>
+    <script src="js/notite.js?v=20"></script>
+    <script src="js/statistici.js?v=20"></script>
+    <script src="js/pwa.js?v=20"></script>
+    <script src="js/situatie.js?v=20"></script>
 </body>
 </html>
 
