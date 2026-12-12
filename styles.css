@@ -3005,3 +3005,41 @@ nav.tabs .tab-btn.filtru-grup svg {
 .fb-comentariu-cap span { color: #e0a800; }
 .fb-comentariu p { margin: 6px 0 0; color: var(--ink-2); }
 @media (max-width: 480px) { .fb-medii { grid-template-columns: 1fr; } }
+
+.anunturi { margin: 0 0 18px; display: flex; flex-direction: column; gap: 8px; }
+.anunturi[hidden] { display: none; }
+.anunt {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--sun, #f5b301);
+    border-radius: var(--radius-sm, 10px);
+    background: #fffbeb;
+}
+.anunt-icon { font-size: 1.15rem; line-height: 1.4; }
+.anunt-corp { flex: 1; min-width: 0; }
+.anunt-text { margin: 0; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.45; }
+.anunt-meta { margin-top: 4px; font-size: 0.78rem; color: var(--muted, #667); }
+.anunt-sterge {
+    border: 0; background: transparent; color: var(--muted, #667);
+    font-size: 1.2rem; line-height: 1; padding: 2px 6px; cursor: pointer; border-radius: 6px;
+}
+.anunt-sterge:hover { background: rgba(0,0,0,.06); color: #991b1b; }
+.anunt-subsol { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.anunt-subsol:empty { display: none; }
+.anunt-link {
+    border: 0; background: transparent; padding: 4px 2px;
+    color: var(--brand-700); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+}
+.anunt-link:hover { text-decoration: underline; }
+.anunt-nou { margin-left: auto; }
+.anunt-nota { margin: 0; font-size: 0.85rem; color: var(--muted, #667); }
+.anunt-form {
+    width: 100%; display: flex; flex-direction: column; gap: 8px;
+    padding: 12px; border: 1px dashed var(--line); border-radius: var(--radius-sm, 10px); background: var(--surface);
+}
+.anunt-form textarea { width: 100%; resize: vertical; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 8px; }
+.anunt-form-rand { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.85rem; }
+.anunt-form-rand span { color: var(--muted, #667); }
+.anunt-form-rand input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; }
+.anunt-form-butoane { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }

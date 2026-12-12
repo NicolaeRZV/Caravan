@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const pasi = [
         porneste('initCotizatie'),
         porneste('initNotite'),
+        porneste('initAnunturi'),
         (async () => {
             await Promise.all([loadData(), loadPendingPresenceApprovalsForCurrentUser()]);
             setupTabs();

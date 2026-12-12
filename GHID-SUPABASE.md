@@ -314,6 +314,14 @@ Fișierul [supabase/feedback.sql](supabase/feedback.sql) adaugă tabelul **feedb
 
 Până la rulare, butoanele de feedback nu apăreau în aplicație.
 
+## Pasul 26 – Anunțuri de la fondatoare (NERULAT încă)
+
+Fișierul [supabase/anunturi.sql](supabase/anunturi.sql) creează un tabel nou, `anunturi`, și nu atinge datele existente. Toți membrii logați citesc anunțurile; doar fondatoarele le publică și le șterg. Anunțurile apar sus pe prima pagină (Activități).
+
+1. Supabase → **SQL Editor** → **New query**.
+2. Lipește tot fișierul și apasă **Run**. La avertismentul de operații distructive (vine de la „drop policy if exists”) apasă **Run query**.
+3. Trebuie să apară **Success**.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
