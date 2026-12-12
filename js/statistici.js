@@ -228,8 +228,10 @@ function stRender() {
                 ${stListaOrizontala(s.progres, 'eticheta', 'nr')}
             </div>
             <div class="history-box st-section">
-                <div class="box-header"><h3>Elevi pe departamente</h3></div>
-                ${stListaOrizontala(s.departamente, 'nume', 'nr')}
+                <div class="box-header"><h3>Facilitatori pe departamente</h3></div>
+                ${ownerVolunteersReady
+                    ? stListaOrizontala(facilitatorsByDepartment(allVolunteers), 'dep', 'nr')
+                    : '<div class="vol-history-empty">Se încarcă…</div>'}
             </div>
         </div>
 
@@ -289,7 +291,8 @@ const ST_EXPORTURI = {
             { titlu: 'Nume', val: r => r.NumeComplet },
             { titlu: 'Email', val: r => r.Email },
             { titlu: 'Telefon', val: r => r.Telefon },
-            { titlu: 'Departament', val: r => r.Departament },
+            { titlu: 'Departamente', val: r => r.Departament },
+            { titlu: 'Șef pe', val: r => r.DepartamenteSef },
             { titlu: 'Rang', val: r => r.Privilegii },
             { titlu: 'Disponibilitate', val: r => r.Disponibilitate },
             { titlu: 'Ore activități (aprobate)', val: r => r.OreVoluntariat || 0 },
