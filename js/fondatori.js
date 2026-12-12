@@ -261,7 +261,7 @@ function renderVolunteerStats() {
                 <div style="margin-top: 8px;">
                     <div class="vol-pending-head">
                         <span>Ore de confirmat</span>
-                        ${pendingItems.length > 1 ? `<button class="volunteer-rank-add-btn vol-approve-all-btn" onclick="approveAllPendingHours('${escapeHtml(email)}')">✓ Aprobă tot (${formatHours(pendingItems.reduce((s, p) => s + Number(p.Hours || 0), 0))} ore)</button>` : ''}
+                        ${pendingItems.length > 1 ? `<button class="volunteer-rank-add-btn vol-approve-all-btn" data-email="${escapeHtml(email)}" onclick="approveAllPendingHours(this.dataset.email)">✓ Aprobă tot (${formatHours(pendingItems.reduce((s, p) => s + Number(p.Hours || 0), 0))} ore)</button>` : ''}
                     </div>
                     ${pendingItems.map(item => `
                         <div class="hours-item" style="padding: 10px 12px; margin: 6px 0; border: 1px solid rgba(255,193,7,0.35); border-radius: 10px; background: rgba(255,193,7,0.08);">

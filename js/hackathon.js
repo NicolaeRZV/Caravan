@@ -232,7 +232,7 @@ function hkRenderElev() {
     if (elig.missingVol > 0) cePlipseste.push(`${formatHours(elig.missingVol)} ore de voluntariat`);
     const sesiune = getNextHackathonSession();
     const deschise = hkSesiuni.filter(s => s.inscrieri_deschise);
-    const azi = new Date().toISOString().slice(0, 10);
+    const azi = ziuaDeAzi();
 
     const statusCard = `
         <div class="hk-hero ${poate || terminat ? 'hk-hero--ok' : ''}">

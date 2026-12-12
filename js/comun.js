@@ -108,8 +108,17 @@ function formatDate(dateString) {
     return date.toLocaleDateString('ro-RO', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
+// Data de azi după ora locală (România), nu după ora universală.
+function ziuaDeAzi() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
+    return String(text == null ? '' : text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
 }

@@ -50,7 +50,7 @@ async function loadActivitiesFromSupabase() {
                 id: row.id || Date.now(),
                 name: row.Nume || '',
                 description: row.Descriere || '',
-                date: row.Data || new Date().toISOString().split('T')[0],
+                date: row.Data || ziuaDeAzi(),
                 hours: parseFloat(row.Ore) || 0,
                 organiser: row.Organizatori || '',
                 facilitatorEmail: String(row[ACTIVITY_FACILITATOR_COLUMN] || '').trim().toLowerCase(),

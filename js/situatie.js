@@ -142,37 +142,49 @@ async function comutaBifaChecklist(id) {
     const email = emailulMeu();
     if (!email) return;
     checklistBifareInCurs = true;
-    try {
+    const eu = x => x.toLowerCase() === email;
+    const citeste = async () => {
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_CHECKLIST_TABLE}?id=eq.${id}&select=*`, {
             method: 'GET', headers: { 'Content-Type': 'application/json' }
         });
         if (!res.ok) throw new Error(await res.text());
-        const row = (await res.json())[0];
+        return (await res.json())[0] || null;
+    };
+    try {
+        let row = await citeste();
         if (!row) return;
 
-        const terminat = listaDinText(row[CHECKLIST_FINISHED_COLUMN]);
-        const inLucru = listaDinText(row[CHECKLIST_IN_PROGRESS_COLUMN]);
-        const eu = x => x.toLowerCase() === email;
+        // Ce vrea elevul, stabilit o singură dată: bifat, „1 din 2” sau debifat.
+        const terminat0 = listaDinText(row[CHECKLIST_FINISHED_COLUMN]);
+        const inLucru0 = listaDinText(row[CHECKLIST_IN_PROGRESS_COLUMN]);
         const necesita2 = row[CHECKLIST_REQUIRED_2_COLUMN] === true;
+        let tinta = 'gata';
+        if (terminat0.some(eu)) tinta = 'nimic';
+        else if (necesita2 && !inLucru0.some(eu)) tinta = 'inLucru';
 
-        let nouTerminat = terminat.filter(x => !eu(x));
-        let nouInLucru = inLucru.filter(x => !eu(x));
-        if (terminat.some(eu)) {
-        } else if (necesita2 && !inLucru.some(eu)) {
-            nouInLucru.push(email);
-        } else {
-            nouTerminat.push(email);
+        // Dacă alt elev a bifat aceeași sarcină în aceeași clipă, serverul refuză
+        // (lista s-a schimbat între timp); recitim lista și încercăm din nou.
+        for (let incercare = 1; ; incercare++) {
+            const nouTerminat = listaDinText(row[CHECKLIST_FINISHED_COLUMN]).filter(x => !eu(x));
+            const nouInLucru = listaDinText(row[CHECKLIST_IN_PROGRESS_COLUMN]).filter(x => !eu(x));
+            if (tinta === 'gata') nouTerminat.push(email);
+            if (tinta === 'inLucru') nouInLucru.push(email);
+
+            const payload = {};
+            payload[CHECKLIST_FINISHED_COLUMN] = nouTerminat.join(', ');
+            payload[CHECKLIST_IN_PROGRESS_COLUMN] = nouInLucru.join(', ');
+            const up = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_CHECKLIST_TABLE}?id=eq.${id}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (up.ok) break;
+            const text = await up.text();
+            if (incercare >= 3) throw new Error(text);
+            await new Promise(r => setTimeout(r, 300 * incercare));
+            row = await citeste();
+            if (!row) return;
         }
-
-        const payload = {};
-        payload[CHECKLIST_FINISHED_COLUMN] = nouTerminat.join(', ');
-        payload[CHECKLIST_IN_PROGRESS_COLUMN] = nouInLucru.join(', ');
-        const up = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_CHECKLIST_TABLE}?id=eq.${id}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        });
-        if (!up.ok) throw new Error(await up.text());
 
         await loadChecklistFromSupabase();
         renderChecklist();
@@ -308,7 +320,7 @@ function renderActivitatileMele() {
         host.innerHTML = '<div class="empty-state"><p>Lista activităților tale va apărea după ce fondatorii activează funcția în Supabase.</p></div>';
         return;
     }
-    const azi = new Date().toISOString().slice(0, 10);
+    const azi = ziuaDeAzi();
     const grupe = new Map();
     participantiiMei.forEach(r => {
         if (!grupe.has(r.activitate_id)) {

@@ -577,7 +577,7 @@ async function showParticipants(activityId) {
 }
 
 function setDefaultDate() {
-    const today = new Date().toISOString().split('T')[0];
+    const today = ziuaDeAzi();
     const dateInputs = document.querySelectorAll('input[type="date"]');
     dateInputs.forEach(input => {
         if (!input.value) {

@@ -258,7 +258,7 @@ function stDescarcaCsv(nume, coloane, randuri) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${nume}-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `${nume}-${ziuaDeAzi()}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
