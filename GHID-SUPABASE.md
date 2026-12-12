@@ -277,6 +277,15 @@ Fișier: `supabase/departamente-sefi.sql`. A fost rulat întâi o probă care s-
 - Departamentele și șefia le schimbă doar fondatorii, din tab-ul Voluntari, pe cardul fiecărui facilitator.
 - Elevii nu au departament.
 
+## Pasul 23 – Checklistul nou „Checklist AUSF” (deja făcut, 12 dec. 2026)
+
+Fișier: `supabase/checklist-nou.sql`. Întâi a rulat o probă care s-a anulat singură, apoi de-adevăratelea.
+
+- Checklistul are acum cele 18 sarcini din „Checklist AUSF – Școala pentru Viață”.
+- „Am CV-ul pus la punct…” era deja acolo și și-a păstrat bifele. Celelalte 10 sarcini vechi au fost șterse, cu bifele lor, cu acordul fondatorilor.
+- „Am ținut cel puțin 2 discursuri…” se bifează de 2 ori: prima bifă arată „1 din 2”.
+- O sarcină nouă se adaugă din tab-ul Checklist (doar fondatorii).
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |

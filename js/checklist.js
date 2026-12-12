@@ -1,6 +1,6 @@
 async function loadChecklistFromSupabase() {
     try {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_CHECKLIST_TABLE}?select=*`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_CHECKLIST_TABLE}?select=*&order=id.asc`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -255,63 +255,126 @@ async function markChecklistDoneForActivity(activity) {
     }
 }
 
+let checklistFiltru = 'toate';
+
+const CHECKLIST_BIFA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+function checklistMesaj(gata, total) {
+    if (!total) return '';
+    if (gata === 0) return 'Începe cu ce ai făcut deja: bifează prima sarcină.';
+    if (gata === total) return 'Ai bifat tot checklistul. Felicitări! 🎉';
+    const rest = total - gata;
+    if (gata / total >= 0.5) return `Mai mult de jumătate! Mai ai ${rest} ${rest === 1 ? 'sarcină' : 'sarcini'}.`;
+    return `Mai ai ${rest} ${rest === 1 ? 'sarcină' : 'sarcini'} de bifat.`;
+}
+
+function checklistHeroHtml(gata, total, eticheta, mesaj) {
+    const pct = total ? Math.round(gata / total * 100) : 0;
+    return `
+        <div class="ck-hero">
+            <div class="ck-hero-text">
+                <div class="ck-hero-title"><span class="ck-marker">Checklist AUSF</span></div>
+                <div class="ck-hero-sub">Școala pentru Viață</div>
+                ${mesaj ? `<p class="ck-hero-msg">${mesaj}</p>` : ''}
+            </div>
+            <div class="ck-ring" style="--p:${pct}" role="img" aria-label="${gata} din ${total} ${eticheta}">
+                <div class="ck-ring-in"><strong>${gata}</strong><span>din ${total}</span></div>
+            </div>
+        </div>
+        <div class="ck-bar" aria-hidden="true"><span style="width:${pct}%"></span></div>`;
+}
+
 function renderChecklist() {
     const container = document.getElementById('checklist-list');
     if (!container) return;
 
-    if (!checklistActivities || checklistActivities.length === 0) {
+    if (!container.dataset.filtruSetup) {
+        container.dataset.filtruSetup = '1';
+        container.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-ck-filtru]');
+            if (!b) return;
+            checklistFiltru = b.dataset.ckFiltru;
+            renderChecklist();
+        });
+    }
+
+    const items = checklistActivities || [];
+    if (items.length === 0) {
         container.innerHTML = '<div class="empty-state"><p>Checklistul este gol.</p></div>';
         return;
     }
 
-    container.innerHTML = checklistActivities.map(item => {
-        const classes = [
-            'checklist-item',
-            !isOwner && item.isCompletedByCurrentUser ? 'checklist-item-completed' : '',
-            !isOwner && item.isInProgressByCurrentUser && item.required2 ? 'checklist-item-in-progress' : ''
-        ].filter(Boolean).join(' ');
+    // Fondatorii: câți elevi au terminat fiecare sarcină.
+    if (isOwner) {
+        const elevi = ownerVolunteersReady
+            ? (allVolunteers || []).filter(v => !['owner', 'facilitator'].includes(String(v.Privilegii || '').trim().toLowerCase())).length
+            : 0;
+        container.innerHTML = `
+            <div class="ck-owner-sum">${items.length} sarcini${elevi ? ` · ${elevi} elevi` : ''}</div>
+            <ol class="ck-list">${items.map((item, i) => {
+                const n = item.finishedCount || 0;
+                const pct = elevi ? Math.min(100, Math.round(n / elevi * 100)) : 0;
+                const extra = item.required2 && item.inProgressCount ? ` · ${item.inProgressCount} la 1 din 2` : '';
+                return `
+                <li class="ck-row ck-row--owner">
+                    <span class="ck-nr">${i + 1}</span>
+                    <div class="ck-body">
+                        <div class="ck-name">${escapeHtml(item.name || '')}${item.required2 ? ' <span class="ck-badge">2×</span>' : ''}</div>
+                        <div class="ck-owner-line">
+                            <span class="ck-mini-bar"><span style="width:${pct}%"></span></span>
+                            <span class="ck-owner-nr">${n}${elevi ? ` din ${elevi}` : ''} au terminat${extra}</span>
+                        </div>
+                    </div>
+                </li>`;
+            }).join('')}</ol>`;
+        return;
+    }
 
-        let checkIcon = isOwner ? '📋' : '⬜';
-        if (isFacilitator) {
-            return `
-            <div class="checklist-item checklist-item-completed">
-                <div class="checklist-main">
-                    <span class="checklist-check">✅</span>
-                    <span class="checklist-name">${escapeHtml(item.name || '')}</span>
-                </div>
-            </div>`;
-        }
-        if (isOwner) {
-        } else if (item.isCompletedByCurrentUser) {
-            checkIcon = '✅';
-        } else if (item.isInProgressByCurrentUser && item.required2) {
-            checkIcon = '🔄';
-        }
+    // Facilitatorii au terminat deja programul: văd lista, toată bifată.
+    if (isFacilitator) {
+        container.innerHTML = `
+            ${checklistHeroHtml(items.length, items.length, 'sarcini', 'Ca facilitator ai trecut deja prin checklist. Așa arată el pentru elevi.')}
+            <ol class="ck-list">${items.map(item => `
+                <li class="ck-row ck-row--done">
+                    <span class="ck-box">${CHECKLIST_BIFA_SVG}</span>
+                    <div class="ck-body"><div class="ck-name">${escapeHtml(item.name || '')}</div></div>
+                </li>`).join('')}</ol>`;
+        return;
+    }
 
-        const metaText = isOwner
-            ? (item.required2
-                ? `${item.finishedCount || 0} au terminat · ${item.inProgressCount || 0} în lucru`
-                : `${item.finishedCount || 0} au terminat`)
-            : (item.required2
-                ? (item.isInProgressByCurrentUser && !item.isCompletedByCurrentUser
-                    ? `1 din 2 · mai bifează o dată după a doua participare`
-                    : `Necesită 2 participări`)
-                : ``);
+    const gata = items.filter(i => i.isCompletedByCurrentUser).length;
+    const deFacut = items.length - gata;
+    const vizibile = items.filter(i =>
+        checklistFiltru === 'bifate' ? i.isCompletedByCurrentUser
+        : checklistFiltru === 'defacut' ? !i.isCompletedByCurrentUser
+        : true);
+    const chip = (k, text, n) =>
+        `<button type="button" class="ck-chip${checklistFiltru === k ? ' is-on' : ''}" data-ck-filtru="${k}" aria-pressed="${checklistFiltru === k}">${text} <span>${n}</span></button>`;
 
-        const bifaLabel = item.isCompletedByCurrentUser ? 'Debifează' : 'Bifează';
-        const checkEl = isOwner
-            ? `<span class="checklist-check">${checkIcon}</span>`
-            : `<button type="button" class="checklist-check checklist-toggle" data-bifa="${item.supabase_id}" aria-pressed="${!!item.isCompletedByCurrentUser}" aria-label="${bifaLabel}: ${escapeHtml(item.name || '')}" title="${bifaLabel}">${checkIcon}</button>`;
-
-        return `
-            <div class="${classes}">
-                <div class="checklist-main">
-                    ${checkEl}
-                    <span class="checklist-name">${escapeHtml(item.name || '')}</span>
-                    ${item.required2 ? '<span class="checklist-badge">2×</span>' : ''}
-                </div>
-                ${metaText ? `<div class="checklist-meta">${metaText}</div>` : ``}
-            </div>
-        `;
-    }).join('');
+    container.innerHTML = `
+        ${checklistHeroHtml(gata, items.length, 'sarcini bifate', checklistMesaj(gata, items.length))}
+        <div class="ck-chips" role="group" aria-label="Arată">
+            ${chip('toate', 'Toate', items.length)}${chip('defacut', 'De făcut', deFacut)}${chip('bifate', 'Bifate', gata)}
+        </div>
+        ${vizibile.length === 0
+            ? `<div class="ck-gol">${checklistFiltru === 'bifate' ? 'Nu ai bifat nimic încă.' : 'Nimic de făcut. Ai bifat tot! 🎉'}</div>`
+            : `<ol class="ck-list">${vizibile.map(item => {
+                const done = item.isCompletedByCurrentUser;
+                const half = !done && item.required2 && item.isInProgressByCurrentUser;
+                const stare = done ? 'ck-row--done' : (half ? 'ck-row--half' : '');
+                const meta = item.required2
+                    ? (done ? 'Făcut de 2 ori' : (half ? '1 din 2 · mai bifează o dată după a doua oară' : 'Se bifează de 2 ori'))
+                    : '';
+                const label = done ? 'Debifează' : 'Bifează';
+                return `
+                <li>
+                    <button type="button" class="ck-row ${stare}" data-bifa="${item.supabase_id}" aria-pressed="${!!done}" aria-label="${label}: ${escapeHtml(item.name || '')}">
+                        <span class="ck-box">${done ? CHECKLIST_BIFA_SVG : (half ? '<span class="ck-half">1/2</span>' : '')}</span>
+                        <span class="ck-body">
+                            <span class="ck-name">${escapeHtml(item.name || '')}</span>
+                            ${meta ? `<span class="ck-meta">${meta}</span>` : ''}
+                        </span>
+                    </button>
+                </li>`;
+            }).join('')}</ol>`}`;
 }

@@ -39,6 +39,7 @@ async function loadAllVolunteersForOwner() {
         renderVolunteerStats();
         renderJourney();
         if (typeof stRender === 'function' && stIncarcat) stRender();
+        if (typeof renderChecklist === 'function') renderChecklist();
     } catch (err) {
         console.error('Error loading volunteers for stats', err);
         ownerVolunteersFailed = true;
