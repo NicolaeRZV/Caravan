@@ -3142,3 +3142,11 @@ button.fac-act-head:hover { background: var(--line-2); }
 #total-hours[data-ore-arata="ore"] .ore-parte:not([data-ore-parte="ore"]),
 #total-hours[data-ore-arata="voluntariat"] .ore-parte:not([data-ore-parte="voluntariat"]),
 #total-hours[data-ore-arata="detalii"] .ore-parte:not([data-ore-parte="detalii"]) { display: none !important; }
+
+/* ---------- Telefon: fără zoom accidental ---------- */
+html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+button, a, input, select, textarea, label, [role="tab"] { touch-action: manipulation; }
+/* iPhone mărește pagina când apeși într-un câmp cu text mai mic de 16px */
+@media (max-width: 768px) {
+    input, select, textarea { font-size: 16px !important; }
+}
