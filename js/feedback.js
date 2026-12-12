@@ -20,8 +20,33 @@ function feedbackLipsa(status, text) {
     return status === 404 || /PGRST20[25]|Could not find the (table|function)/i.test(text || '');
 }
 
+// Când se termină activitatea: din „Intervalul orar” (ex. „10:00 - 12:00”, „10-12”,
+// „10.30–12”). Dacă e scrisă doar ora de început, adunăm durata (orele activității).
+// Fără oră deloc: considerăm că s-a terminat la 20:00 în ziua ei.
+function feedbackSfarsitActivitate(activity) {
+    if (!activity || !activity.date) return null;
+    const [an, luna, zi] = String(activity.date).slice(0, 10).split('-').map(Number);
+    if (!an || !luna || !zi) return null;
+    const ore = [...String(activity.timeInterval || '').matchAll(/(\d{1,2})(?:\s*[:.h]\s*(\d{2}))?/g)]
+        .map(m => ({ h: Number(m[1]), m: Number(m[2] || 0) }))
+        .filter(t => t.h <= 23 && t.m <= 59);
+    const laOra = (h, m) => new Date(an, luna - 1, zi, h, m, 0, 0);
+    if (ore.length >= 2) {
+        const start = laOra(ore[0].h, ore[0].m);
+        let sfarsit = laOra(ore[ore.length - 1].h, ore[ore.length - 1].m);
+        if (sfarsit <= start) sfarsit = new Date(sfarsit.getTime() + 24 * 3600 * 1000); // trece de miezul nopții
+        return sfarsit;
+    }
+    if (ore.length === 1) {
+        const durata = Number(activity.hours) > 0 ? Number(activity.hours) : 2;
+        return new Date(laOra(ore[0].h, ore[0].m).getTime() + durata * 3600 * 1000);
+    }
+    return laOra(20, 0);
+}
+
 function feedbackActivitateTrecuta(activity) {
-    return !!activity && !!activity.date && String(activity.date).slice(0, 10) <= ziuaDeAzi();
+    const sfarsit = feedbackSfarsitActivitate(activity);
+    return !!sfarsit && sfarsit.getTime() <= Date.now();
 }
 
 function feedbackStele(n) {
@@ -124,14 +149,19 @@ function feedbackRandStele(nume, eticheta, valoare) {
 
 const FEEDBACK_TEXT_STELE = ['', 'Slab', 'Așa și așa', 'Bine', 'Foarte bine', 'Excelent'];
 
-function deschideFeedback(activitateId) {
+let feedbackDeschisAutomat = false;
+
+function deschideFeedback(activitateId, automat) {
     const activity = (myActivities || []).find(a => Number(a.supabase_id || a.id) === Number(activitateId))
         || (currentActivities || []).find(a => Number(a.supabase_id || a.id) === Number(activitateId));
     if (!activity) return;
     feedbackActivitateDeschisa = Number(activitateId);
     const al = feedbackulMeu[feedbackActivitateDeschisa] || {};
     const m = document.getElementById('feedback-modal');
-    m.querySelector('.feedback-titlu-activitate').textContent = `${activity.name} · ${formatDate(activity.date)}`;
+    feedbackDeschisAutomat = !!automat;
+    m.querySelector('h2').textContent = automat ? 'Activitatea s-a terminat. Cum a fost?' : 'Cum a fost?';
+    m.querySelector('.feedback-titlu-activitate').textContent = `${activity.name} · ${formatDate(activity.date)}${activity.timeInterval ? ' · ' + activity.timeInterval : ''}`;
+    m.querySelector('[data-fb-mai-tarziu]').hidden = !automat;
     m.querySelector('#feedback-intrebari').innerHTML =
         feedbackRandStele('nota_activitate', 'Cum ți s-a părut activitatea?', al.nota_activitate) +
         feedbackRandStele('nota_echipa', 'Cum a fost echipa care a organizat-o?', al.nota_echipa);
@@ -147,7 +177,14 @@ function actualizeazaTextStele(input) {
 }
 
 function inchideFeedback() {
-    document.getElementById('feedback-modal')?.classList.remove('active');
+    const m = document.getElementById('feedback-modal');
+    if (!m || !m.classList.contains('active')) return;
+    // închis fără să trimită: îl mai întrebăm peste câteva ore, nu imediat
+    if (feedbackDeschisAutomat && feedbackActivitateDeschisa != null && !feedbackulMeu[feedbackActivitateDeschisa]) {
+        feedbackAmana(feedbackActivitateDeschisa);
+    }
+    feedbackDeschisAutomat = false;
+    m.classList.remove('active');
 }
 
 async function trimiteFeedback(e) {
@@ -185,9 +222,13 @@ async function trimiteFeedback(e) {
             mesaj.className = 'form-hint form-hint--eroare';
             return;
         }
+        const eraAutomat = feedbackDeschisAutomat;
+        feedbackDeschisAutomat = false;
         inchideFeedback();
         await reimprospateazaFeedback();
         if (typeof showToast === 'function') showToast('Mulțumim pentru feedback! ⭐');
+        // dacă mai sunt activități terminate fără feedback, o deschidem pe următoarea
+        if (eraAutomat) setTimeout(verificaFeedbackAutomat, 600);
     } catch (err) {
         console.error('feedback trimis', err);
         mesaj.textContent = 'Nu s-a putut trimite. Încearcă din nou.';
@@ -235,6 +276,47 @@ function inchideRezultateFeedback() {
     document.getElementById('feedback-rezultate-modal')?.classList.remove('active');
 }
 
+// ---------- apare singur după ce se termină activitatea ----------
+const FEEDBACK_AMANAT_KEY = 'ausf_feedback_amanat';
+const FEEDBACK_AMANARE_ORE = 3;        // „Mai târziu” = te mai întrebăm peste 3 ore
+const FEEDBACK_ZILE_MAXIM = 7;         // după o săptămână nu mai apare singur (rămâne butonul)
+
+function feedbackAmanari() {
+    try { return JSON.parse(localStorage.getItem(FEEDBACK_AMANAT_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+function feedbackAmana(id) {
+    const a = feedbackAmanari();
+    a[id] = Date.now() + FEEDBACK_AMANARE_ORE * 3600 * 1000;
+    localStorage.setItem(FEEDBACK_AMANAT_KEY, JSON.stringify(a));
+}
+
+// Activitățile mele terminate de curând, fără feedback, pe care nu le-am amânat.
+function feedbackDeCerutAcum() {
+    if (feedbackIndisponibil || isOwner) return [];
+    const amanari = feedbackAmanari();
+    const acum = Date.now();
+    return (myActivities || [])
+        .filter(a => {
+            const id = Number(a.supabase_id || a.id);
+            const sfarsit = feedbackSfarsitActivitate(a);
+            if (!sfarsit || sfarsit.getTime() > acum) return false;
+            if (acum - sfarsit.getTime() > FEEDBACK_ZILE_MAXIM * 24 * 3600 * 1000) return false;
+            if (feedbackulMeu[id]) return false;
+            if (amanari[id] && amanari[id] > acum) return false;
+            // facilitatorul nu-și dă feedback la propria activitate
+            if (typeof isMyFacilitatedActivity === 'function' && isMyFacilitatedActivity(a)) return false;
+            return true;
+        })
+        .sort((x, y) => feedbackSfarsitActivitate(y) - feedbackSfarsitActivitate(x));
+}
+
+function verificaFeedbackAutomat() {
+    const deschis = document.querySelector('.modal.active');
+    if (deschis || document.hidden) return; // nu întrerupem altă fereastră
+    const lista = feedbackDeCerutAcum();
+    if (lista.length) deschideFeedback(Number(lista[0].supabase_id || lista[0].id), true);
+}
+
 // ---------- pornire ----------
 async function reimprospateazaFeedback() {
     await incarcaFeedback();
@@ -259,6 +341,7 @@ function construiesteFerestreFeedback() {
                 </div>
                 <p class="form-hint" id="feedback-mesaj" role="status"></p>
                 <button type="submit" class="submit-btn">Trimite feedbackul</button>
+                <button type="button" class="feedback-mai-tarziu" data-fb-mai-tarziu hidden>Mai târziu</button>
                 <p class="user-profile-note feedback-nota">Fondatorii văd cine a scris. Facilitatorii văd părerile fără nume.</p>
             </form>
         </div>
@@ -278,6 +361,7 @@ function construiesteFerestreFeedback() {
         if (e.target.matches('.feedback-stele input')) actualizeazaTextStele(e.target);
     });
     document.querySelector('[data-fb-inchide]').addEventListener('click', inchideFeedback);
+    document.querySelector('[data-fb-mai-tarziu]').addEventListener('click', inchideFeedback);
     document.querySelector('[data-fb-rez-inchide]').addEventListener('click', inchideRezultateFeedback);
     document.getElementById('feedback-modal').addEventListener('click', e => { if (e.target.id === 'feedback-modal') inchideFeedback(); });
     document.getElementById('feedback-rezultate-modal').addEventListener('click', e => { if (e.target.id === 'feedback-rezultate-modal') inchideRezultateFeedback(); });
@@ -294,6 +378,10 @@ function construiesteFerestreFeedback() {
 async function initFeedback() {
     construiesteFerestreFeedback();
     await reimprospateazaFeedback();
+    // imediat după intrare, apoi la fiecare minut cât aplicația e deschisă
+    setTimeout(verificaFeedbackAutomat, 1200);
+    setInterval(verificaFeedbackAutomat, 60 * 1000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(verificaFeedbackAutomat, 800); });
 }
 
 window.deschideFeedback = deschideFeedback;

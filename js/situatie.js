@@ -312,12 +312,39 @@ function linkTelefon(tel) {
     return `<a class="fac-tel" href="tel:${escapeHtml(cifre)}">📞 ${escapeHtml(t)}</a>`;
 }
 
+// Secțiunea aleasă în tab-ul Participanți: „viitoare”, „trecute” sau „checklist”.
+let facSectiune = 'viitoare';
+let facDeschise = null; // id-urile activităților deschise (null = încă nealese)
+
+function aplicaSectiuneaFac() {
+    const bara = document.getElementById('fac-sectiuni');
+    const acts = document.getElementById('fac-activitati');
+    const check = document.getElementById('fac-checklist');
+    if (!esteFacilitator()) {
+        // fondatorii văd aici doar checklistul elevilor
+        if (bara) bara.hidden = true;
+        if (acts) acts.hidden = true;
+        if (check) check.hidden = false;
+        return;
+    }
+    if (bara) {
+        bara.hidden = false;
+        bara.querySelectorAll('[data-fac-sectiune]').forEach(b => {
+            const activ = b.dataset.facSectiune === facSectiune;
+            b.classList.toggle('activ', activ);
+            b.setAttribute('aria-selected', activ ? 'true' : 'false');
+        });
+    }
+    if (acts) acts.hidden = facSectiune === 'checklist';
+    if (check) check.hidden = facSectiune !== 'checklist';
+}
+
 function renderActivitatileMele() {
     const host = document.getElementById('fac-activitati');
     if (!host) return;
-    host.hidden = false;
     if (participantiiMeiIndisponibil) {
         host.innerHTML = '<div class="empty-state"><p>Lista activităților tale va apărea după ce fondatorii activează funcția în Supabase.</p></div>';
+        aplicaSectiuneaFac();
         return;
     }
     const azi = ziuaDeAzi();
@@ -330,33 +357,52 @@ function renderActivitatileMele() {
     });
     const toate = [...grupe.values()];
     const viitoare = toate.filter(a => !a.data || a.data >= azi).sort((a, b) => String(a.data || '').localeCompare(String(b.data || '')));
-    const trecute = toate.filter(a => a.data && a.data < azi).sort((a, b) => String(b.data).localeCompare(String(a.data))).slice(0, 5);
+    const trecute = toate.filter(a => a.data && a.data < azi).sort((a, b) => String(b.data).localeCompare(String(a.data))).slice(0, 10);
 
-    const card = (a, trecuta) => `
-        <div class="fac-act${trecuta ? ' fac-act--trecuta' : ''}">
-            <div class="fac-act-head">
-                <span class="fac-act-nume">${escapeHtml(a.nume || 'Activitate')}</span>
-                <span class="fac-act-meta">📅 ${a.data ? escapeHtml(formatDate(a.data)) : 'fără dată'}${a.ora ? ` · 🕐 ${escapeHtml(a.ora)}` : ''}${a.locatie ? ` · 📍 ${escapeHtml(a.locatie)}` : ''} · <strong>${a.oameni.length}</strong> ${a.oameni.length === 1 ? 'participant' : 'participanți'}</span>
-            </div>
-            ${a.oameni.length ? `
-                <div class="fac-act-unelte">
-                    <button type="button" class="fac-unealta" data-fac-copiaza="${escapeHtml(String(a.id))}">📋 Copiază telefoanele</button>
-                    <button type="button" class="fac-unealta" data-fac-tabel="${escapeHtml(String(a.id))}">📥 Descarcă tabelul (Excel)</button>
-                </div>` : ''}
-            ${a.oameni.length
-                ? `<ul class="fac-pers">${a.oameni.map(o => `
-                    <li><span class="fac-pers-nume">${escapeHtml(o.nume || o.email || '')}</span>${linkTelefon(o.telefon)}</li>`).join('')}</ul>`
-                : '<div class="fac-gol">Nu s-a înscris nimeni încă.</div>'}
+    const nrV = document.getElementById('fac-nr-viitoare');
+    const nrT = document.getElementById('fac-nr-trecute');
+    if (nrV) nrV.textContent = viitoare.length ? viitoare.length : '';
+    if (nrT) nrT.textContent = trecute.length ? trecute.length : '';
+
+    // implicit e deschisă doar cea mai apropiată activitate
+    if (facDeschise === null && toate.length) facDeschise = new Set(viitoare.length ? [String(viitoare[0].id)] : []);
+    const eDeschisa = id => !!facDeschise && facDeschise.has(String(id));
+
+    const card = (a, trecuta) => {
+        const deschis = eDeschisa(a.id);
+        return `
+        <div class="fac-act${trecuta ? ' fac-act--trecuta' : ''}${deschis ? ' deschis' : ''}">
+            <button type="button" class="fac-act-head" data-fac-deschide="${escapeHtml(String(a.id))}" aria-expanded="${deschis}">
+                <span class="fac-act-text">
+                    <span class="fac-act-nume">${escapeHtml(a.nume || 'Activitate')}</span>
+                    <span class="fac-act-meta">📅 ${a.data ? escapeHtml(formatDate(a.data)) : 'fără dată'}${a.ora ? ` · 🕐 ${escapeHtml(a.ora)}` : ''}${a.locatie ? ` · 📍 ${escapeHtml(a.locatie)}` : ''}</span>
+                </span>
+                <span class="fac-act-nr" title="participanți">👥 ${a.oameni.length}</span>
+                <svg class="fac-act-sageata" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            ${deschis ? `
+                ${a.oameni.length ? `
+                    <div class="fac-act-unelte">
+                        <button type="button" class="fac-unealta" data-fac-copiaza="${escapeHtml(String(a.id))}">📋 Copiază telefoanele</button>
+                        <button type="button" class="fac-unealta" data-fac-tabel="${escapeHtml(String(a.id))}">📥 Descarcă tabelul (Excel)</button>
+                    </div>
+                    <ul class="fac-pers">${a.oameni.map(o => `
+                        <li><span class="fac-pers-nume">${escapeHtml(o.nume || o.email || '')}</span>${linkTelefon(o.telefon)}</li>`).join('')}</ul>`
+                : '<div class="fac-gol">Nu s-a înscris nimeni încă.</div>'}` : ''}
         </div>`;
+    };
 
     activitatileMeleGrupe = grupe;
+    const gol = facSectiune === 'trecute'
+        ? '<div class="empty-state"><p>Nu ai activități trecute încă.</p></div>'
+        : `<div class="empty-state"><p>Nu ai activități viitoare. ${canCreateActivities() ? 'Le creezi din tab-ul Activități → „Adaugă activitate”.' : 'Activitățile le pune în calendar șeful departamentului.'}</p></div>`;
+    const lista = facSectiune === 'trecute' ? trecute : viitoare;
     host.innerHTML = `
-        <div class="section-header">
-            <h2>Activitățile mele</h2>
-            <p class="section-subtitle">Cine s-a înscris la activitățile pe care le conduci. Apasă pe număr ca să suni. Telefoanele sunt doar pentru organizare.</p>
-        </div>
-        ${viitoare.length ? viitoare.map(a => card(a, false)).join('') : `<div class="empty-state"><p>Nu ai activități viitoare. ${canCreateActivities() ? 'Le creezi din tab-ul Activități → „Adaugă activitate”.' : 'Activitățile le pune în calendar șeful departamentului.'}</p></div>`}
-        ${trecute.length ? `<h3 class="fac-trecute-titlu">Ultimele activități trecute</h3>${trecute.map(a => card(a, true)).join('')}` : ''}`;
+        <p class="fac-sectiune-text">${facSectiune === 'trecute'
+            ? 'Ultimele activități pe care le-ai condus.'
+            : 'Apasă pe o activitate ca să vezi cine vine. Telefoanele sunt doar pentru organizare.'}</p>
+        ${lista.length ? lista.map(a => card(a, facSectiune === 'trecute')).join('') : gol}`;
+    aplicaSectiuneaFac();
 }
 
 let activitatileMeleGrupe = new Map();
@@ -412,7 +458,22 @@ function descarcaTabelulActivitatii(a) {
 }
 
 async function initSituatie() {
+    document.getElementById('fac-sectiuni')?.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-fac-sectiune]');
+        if (!b) return;
+        facSectiune = b.dataset.facSectiune;
+        if (facSectiune === 'checklist') aplicaSectiuneaFac();
+        else renderActivitatileMele();
+    });
     document.getElementById('fac-activitati')?.addEventListener('click', (e) => {
+        const cap = e.target.closest('[data-fac-deschide]');
+        if (cap) {
+            const id = cap.dataset.facDeschide;
+            if (!facDeschise) facDeschise = new Set();
+            facDeschise.has(id) ? facDeschise.delete(id) : facDeschise.add(id);
+            renderActivitatileMele();
+            return;
+        }
         const copiaza = e.target.closest('[data-fac-copiaza]');
         const tabel = e.target.closest('[data-fac-tabel]');
         const id = (copiaza || tabel)?.dataset.facCopiaza || (copiaza || tabel)?.dataset.facTabel;
@@ -456,6 +517,9 @@ async function initSituatie() {
         });
         await incarcaParticipanti();
         renderParticipanti();
+        aplicaSectiuneaFac();
+        const capText = document.getElementById('fac-cap-text');
+        if (capText && !esteFacilitator()) capText.textContent = 'Ce a bifat fiecare elev în checklist.';
     }
 
     if (!isOwner) {

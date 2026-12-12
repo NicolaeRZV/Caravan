@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=41">
+    <link rel="stylesheet" href="styles.css?v=42">
     <meta name="theme-color" content="#0b8a43">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -414,16 +414,24 @@
 
         <div class="tab-content facilitator-only" id="participanti" style="display:none">
             <div class="content-box">
-                <div id="fac-activitati" class="fac-activitati" hidden></div>
-                <div class="section-header">
+                <div class="section-header fac-cap">
                     <h2>Participanți</h2>
-                    <p class="section-subtitle">Ce a bifat fiecare elev în checklist. Apasă pe un nume ca să vezi sarcinile.</p>
+                    <p class="section-subtitle" id="fac-cap-text">Cine vine la activitățile tale și ce au bifat elevii în checklist.</p>
                 </div>
-                <div class="form-group">
-                    <input type="search" id="participanti-cauta" placeholder="Caută după nume sau email..." autocomplete="off">
+                <div class="fac-sectiuni" id="fac-sectiuni" role="tablist" aria-label="Secțiuni participanți" hidden>
+                    <button type="button" role="tab" class="fac-sectiune activ" data-fac-sectiune="viitoare" aria-selected="true">📅 Viitoare <span class="fac-numar" id="fac-nr-viitoare"></span></button>
+                    <button type="button" role="tab" class="fac-sectiune" data-fac-sectiune="trecute" aria-selected="false">🕘 Trecute <span class="fac-numar" id="fac-nr-trecute"></span></button>
+                    <button type="button" role="tab" class="fac-sectiune" data-fac-sectiune="checklist" aria-selected="false">✅ Checklist elevi</button>
                 </div>
-                <div class="part-legenda"><span>✅ terminat</span><span>🔄 1 din 2</span><span>⬜ nebifat</span></div>
-                <div id="participanti-lista"><div class="empty-state"><p>Se încarcă...</p></div></div>
+                <div id="fac-activitati" class="fac-activitati" hidden></div>
+                <div id="fac-checklist" class="fac-checklist">
+                    <p class="fac-sectiune-text">Apasă pe un elev ca să vezi ce a bifat.</p>
+                    <div class="form-group">
+                        <input type="search" id="participanti-cauta" placeholder="🔍 Caută după nume sau email..." autocomplete="off">
+                    </div>
+                    <div class="part-legenda"><span>✅ terminat</span><span>🔄 1 din 2</span><span>⬜ nebifat</span></div>
+                    <div id="participanti-lista"><div class="empty-state"><p>Se încarcă...</p></div></div>
+                </div>
             </div>
         </div>
 
@@ -724,12 +732,12 @@
     <script src="js/notite.js?v=22"></script>
     <script src="js/statistici.js?v=27"></script>
     <script src="js/pwa.js?v=22"></script>
-    <script src="js/situatie.js?v=26"></script>
+    <script src="js/situatie.js?v=28"></script>
     <script src="js/rezumat.js?v=1"></script>
     <script src="js/insigne.js?v=2"></script>
     <script src="js/anunturi.js?v=1"></script>
     <script src="js/navigare.js?v=2"></script>
     <script src="js/profil.js?v=1"></script>
-    <script src="js/feedback.js?v=2"></script>
+    <script src="js/feedback.js?v=3"></script>
 </body>
 </html>
