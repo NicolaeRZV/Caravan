@@ -2870,3 +2870,138 @@ nav.tabs .tab-btn.filtru-grup svg {
 
 .vol-status--absent { background: var(--c-danger-50); color: #991b1b; }
 .hours-item--absent .hours-item-value { color: #991b1b; font-weight: 600; }
+
+/* ---------- Feedback după activități – js/feedback.js ---------- */
+.feedback-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1.5px solid #f5c400;
+    background: #fff8d6;
+    color: #6b5200;
+    font: inherit;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+}
+.feedback-btn:hover { background: #ffef9e; }
+.feedback-btn--trimis {
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-weight: 600;
+}
+.feedback-btn--trimis:hover { background: var(--line-2); }
+.feedback-stele-mici { color: #e0a800; letter-spacing: 1px; }
+
+.feedback-rezumat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #f3dd7a;
+    background: #fffbea;
+    color: #5c4700;
+    font: inherit;
+    font-size: 0.86rem;
+    text-align: left;
+    cursor: pointer;
+}
+.feedback-rezumat span { color: var(--muted); }
+.feedback-rezumat:hover { background: #fff3c2; }
+.feedback-rezumat--gol {
+    cursor: default;
+    border-style: dashed;
+    background: transparent;
+    color: var(--muted);
+}
+
+.feedback-amintire {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: #fff8d6;
+    border: 1px solid #f3dd7a;
+    color: #5c4700;
+    font-weight: 600;
+}
+.feedback-amintire .feedback-btn { width: auto; margin: 0; }
+
+.feedback-intrebare {
+    border: none;
+    margin: 0 0 14px;
+    padding: 0;
+}
+.feedback-intrebare legend {
+    font-weight: 650;
+    color: var(--ink);
+    margin-bottom: 6px;
+}
+/* Steluțele: inputuri radio ascunse; ordinea inversă face „hover până aici” */
+.feedback-stele {
+    display: inline-flex;
+    flex-direction: row-reverse;
+    gap: 4px;
+}
+.feedback-stele input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+.feedback-stele label {
+    font-size: 2.1rem;
+    line-height: 1;
+    color: #d6dbe1;
+    cursor: pointer;
+    transition: color 0.1s ease, transform 0.1s ease;
+}
+.feedback-stele label:hover,
+.feedback-stele label:hover ~ label,
+.feedback-stele input:checked ~ label { color: #f5b400; }
+.feedback-stele label:active { transform: scale(0.9); }
+.feedback-stele input:focus-visible + label { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 4px; }
+.feedback-stele { direction: ltr; }
+.feedback-stele-text { font-size: 0.82rem; color: var(--muted); min-height: 1.1em; margin-top: 2px; }
+.feedback-nota { display: block; margin-top: 10px; }
+
+.fb-medii { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 8px; }
+.fb-medie {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--line-2);
+}
+.fb-medie strong { font-size: 1.8rem; color: var(--ink); line-height: 1.1; }
+.fb-medie > span { color: #e0a800; letter-spacing: 1px; }
+.fb-medie em { font-style: normal; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+.fb-bara { display: grid; grid-template-columns: 26px 1fr 18px; align-items: center; gap: 6px; font-size: 0.75rem; color: var(--muted); }
+.fb-bara i { display: block; height: 6px; border-radius: 3px; background: #e5e7eb; overflow: hidden; }
+.fb-bara b { display: block; height: 100%; background: #f5b400; }
+.fb-subtitlu { font-size: 1rem; margin: 14px 0 8px; }
+.fb-comentariu {
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 8px;
+}
+.fb-comentariu-cap { display: flex; gap: 10px; align-items: center; font-size: 0.82rem; }
+.fb-comentariu-cap span { color: #e0a800; }
+.fb-comentariu p { margin: 6px 0 0; color: var(--ink-2); }
+@media (max-width: 480px) { .fb-medii { grid-template-columns: 1fr; } }

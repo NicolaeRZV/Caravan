@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (typeof initHackathon === 'function') await initHackathon();
     if (typeof initNotite === 'function') await initNotite();
     if (typeof initSituatie === 'function') await initSituatie();
+    if (typeof initFeedback === 'function') await initFeedback();
 });
 
 function setupTabs() {

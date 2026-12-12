@@ -652,6 +652,7 @@ function renderCurrentActivities() {
             <div class="activity-participants clickable" onclick="event.stopPropagation(); showParticipants(${activity.supabase_id || activity.id})" title="Vezi participanții">
                 👥 ${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
             </div>
+            ${typeof feedbackRezumatHtml === 'function' ? feedbackRezumatHtml(activity) : ''}
             ${canManageActivity(activity) ? `<button type="button" class="activity-edit-btn" onclick="event.stopPropagation(); openEditActivityModal(${activity.supabase_id || activity.id})">✎ Modifică</button>` : ''}
         </div>
     `).join('');
@@ -680,6 +681,8 @@ function renderMyActivities() {
             <div class="activity-participants clickable" onclick="showParticipants(${activity.supabase_id || activity.my_activity_id || activity.id})" title="Vezi participanții">
                 👥 ${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
             </div>
+            ${typeof feedbackButonHtml === 'function' ? feedbackButonHtml(activity) : ''}
         </div>
     `).join('');
+    if (typeof feedbackAmintire === 'function') feedbackAmintire();
 }

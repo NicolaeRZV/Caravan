@@ -301,6 +301,19 @@ Fișier: [supabase/debloat-functii.sql](supabase/debloat-functii.sql). Nu modifi
 
 Fișierul [supabase/absenta-fara-negativ.sql](supabase/absenta-fara-negativ.sql) nu șterge date. Schimbă doar calculul orelor: absențele scad în continuare câte 2 ore din activități, dar totalul de activități nu mai coboară sub 0. Înainte, un elev cu 0 ore marcat absent ajungea la −2.
 
+## Pasul 26 – Feedback după activități (steluțe)
+
+Fișierul [supabase/feedback.sql](supabase/feedback.sql) adaugă tabelul **feedback**. Nu modifică și nu șterge date.
+- Elevul dă feedback (steluțe pentru activitate și pentru echipă, plus „Ce ai schimba?”) doar la activitățile la care a fost înscris și care au avut deja loc. Un singur feedback pe activitate, pe care îl poate modifica.
+- Fondatorii văd toate părerile, cu numele elevului.
+- Facilitatorii văd părerile de la activitățile lor, **fără nume**.
+
+1. Supabase → **SQL Editor** → **New query**.
+2. Lipește tot fișierul și apasă **Run**. La avertismentul „destructive operations” apasă **Run query**: e din cauza liniilor „drop policy/trigger if exists”, care privesc doar regulile noi.
+3. Trebuie să apară **Success**.
+
+Până la rulare, butoanele de feedback nu apar deloc în aplicație.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
@@ -314,6 +327,7 @@ Fișierul [supabase/absenta-fara-negativ.sql](supabase/absenta-fara-negativ.sql)
 | hackathon_inscrieri | se înscrie (de la 90 ore, cât e deschis) sau se retrage; vede doar înscrierile lui | la fel | vede tot, trece orele |
 | certificate | vede doar certificatul lui | la fel | emite certificate |
 | notite | nu vede nimic | nu vede nimic | fiecare fondator își vede doar notițele lui |
+| feedback | dă și modifică feedbackul lui, după activitățile la care a fost | facilitatorul vede părerile activităților lui, fără nume | vede tot, cu nume |
 | Lista de participanți (funcție) | nu vede nimic | facilitatorii văd nume, email și rang | tot |
 
 Fără cont nu se mai poate citi nimic, nici numerele de telefon.
