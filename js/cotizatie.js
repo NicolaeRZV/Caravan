@@ -4,6 +4,8 @@ const COTIZATIE_SUMA_STANDARD = 300;
 const COTIZATIE_LUNI = 3;
 const COTIZATIE_MAX_BYTES = 5 * 1024 * 1024;
 const COTIZATIE_TIPURI = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'];
+const COTIZATIE_CARD_ACTIVA = false;
+const COTIZATIE_FUNCTIE_PLATA = 'creeaza-plata';
 
 let cotizatiiMele = [];
 let cotizatiiToate = [];
@@ -147,6 +149,140 @@ async function cotVeziDovada(path) {
         console.error('Dovada nu poate fi deschisă', e);
         alert('Dovada nu a putut fi deschisă.');
     }
+}
+
+function cotCardActiva() {
+    try {
+        const test = new URLSearchParams(location.search).get('testcard');
+        if (test === '1') sessionStorage.setItem('ausf-test-card', '1');
+        if (test === '0') sessionStorage.removeItem('ausf-test-card');
+        return COTIZATIE_CARD_ACTIVA || sessionStorage.getItem('ausf-test-card') === '1';
+    } catch (e) {
+        return COTIZATIE_CARD_ACTIVA;
+    }
+}
+
+function cotUrmatoareaPerioada() {
+    const luna = cotPrimaZi(cotAzi());
+    const pana = cotPlatitPana(cotizatiiMele);
+    return pana && pana > cotAdaugaLuni(luna, -12) ? pana : luna;
+}
+
+function cotCardMesaj(text, eroare = false) {
+    const el = document.getElementById('cot-card-mesaj');
+    if (!el) return;
+    el.textContent = text || '';
+    el.classList.toggle('form-message--error', !!eroare);
+}
+
+function cotRenderCard() {
+    const box = document.getElementById('cot-card-box');
+    if (!box) return;
+    box.hidden = !!isOwner || cotizatieIndisponibila || !cotCardActiva();
+    if (box.hidden) return;
+
+    const start = cotUrmatoareaPerioada();
+    const prea = start > cotAdaugaLuni(cotPrimaZi(cotAzi()), 6);
+    const per = document.getElementById('cot-card-perioada');
+    if (per) {
+        per.innerHTML = prea
+            ? `Ai cotizația plătită până pe <strong>${escapeHtml(formatDate(cotZiuaDinainte(start)))}</strong>. Poți plăti din nou mai aproape de termen.`
+            : `Plătești pentru: <strong>${escapeHtml(cotEticheta(start))}</strong>`;
+    }
+    const text = document.getElementById('cot-card-plateste-text');
+    if (text) text.textContent = `Plătește ${COTIZATIE_SUMA_STANDARD} lei cu cardul`;
+    ['cot-card-plateste', 'cot-card-parinte'].forEach(id => {
+        const b = document.getElementById(id);
+        if (b) b.disabled = prea;
+    });
+}
+
+async function cotCerePlataCard(pentru) {
+    cotCardMesaj('');
+    const link = document.getElementById('cot-card-link');
+    if (link) link.innerHTML = '';
+    showLoading('Pregătim plata...');
+    try {
+        const res = await supaFetch(`${SUPABASE_URL}/functions/v1/${COTIZATIE_FUNCTIE_PLATA}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ inapoi: location.origin + location.pathname, pentru })
+        });
+        let data = {};
+        try { data = await res.json(); } catch (e) { data = {}; }
+        if (!res.ok || !data.url || !/^https:\/\/checkout\.stripe\.com\//.test(data.url)) {
+            console.error('Plata cu cardul nu a pornit', res.status, data);
+            cotCardMesaj(data.eroare || 'Plata nu a putut fi pornită. Încearcă din nou.', true);
+            return null;
+        }
+        return data;
+    } catch (e) {
+        console.error('Plata cu cardul nu a pornit', e);
+        cotCardMesaj('Nu am putut porni plata. Verifică internetul și încearcă din nou.', true);
+        return null;
+    } finally {
+        hideLoading();
+    }
+}
+
+async function cotPlatesteCard() {
+    const data = await cotCerePlataCard('elev');
+    if (!data) return;
+    showLoading('Te ducem la plată...');
+    window.location.href = data.url;
+}
+
+async function cotLinkParinte() {
+    const data = await cotCerePlataCard('parinte');
+    if (!data) return;
+    const nume = document.getElementById('user-name')?.textContent?.trim() || 'mine';
+    const text = `Cotizația AUSF pentru ${nume}: ${data.suma} lei (${data.perioada}). Plata se face cu cardul aici:`;
+    const el = document.getElementById('cot-card-link');
+    if (!el) return;
+    el.innerHTML = `
+        <p>Linkul e gata și e valabil 24 de ore. Trimite-l părintelui:</p>
+        <div class="cot-actions cot-card-link-butoane">
+            <a class="cot-btn cot-btn--ok" href="https://wa.me/?text=${encodeURIComponent(`${text} ${data.url}`)}" target="_blank" rel="noopener">WhatsApp</a>
+            <button type="button" class="cot-btn" data-card-link="copiaza">Copiază linkul</button>
+            ${navigator.share ? '<button type="button" class="cot-btn" data-card-link="share">Altă aplicație</button>' : ''}
+        </div>`;
+    el.onclick = async (e) => {
+        const b = e.target.closest('[data-card-link]');
+        if (!b) return;
+        if (b.dataset.cardLink === 'share') {
+            try { await navigator.share({ title: 'Cotizație AUSF', text, url: data.url }); } catch (err) { }
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(`${text} ${data.url}`);
+            cotCardMesaj('Am copiat linkul. Lipește-l în mesajul către părinte.');
+        } catch (err) {
+            prompt('Copiază linkul de plată:', data.url);
+        }
+    };
+}
+
+async function cotAsteaptaConfirmarea(sesiune) {
+    cotCardMesaj('Plata a reușit! O înregistrăm...');
+    for (let i = 0; i < 8; i++) {
+        await cotReincarca();
+        if (sesiune && cotizatiiMele.some(p => p.stripe_session_id === sesiune)) {
+            cotCardMesaj('✅ Plata a fost înregistrată și confirmată. Chitanța e mai jos, la „Plățile mele”, și pe email.');
+            return;
+        }
+        await new Promise(r => setTimeout(r, 2000));
+    }
+    cotCardMesaj('Plata a reușit. Apare în listă în câteva minute. Dacă nu apare până mâine, anunță un fondator.');
+}
+
+function cotIntoarcereDeLaPlata() {
+    const q = new URLSearchParams(location.search);
+    const plata = q.get('plata');
+    if (!plata) return;
+    history.replaceState(null, '', location.pathname + location.hash);
+    if (typeof goToTab === 'function') goToTab('payments');
+    if (plata === 'anulata') cotCardMesaj('Plata a fost anulată. Nu s-a luat niciun ban.');
+    if (plata === 'ok') cotAsteaptaConfirmarea(q.get('sesiune'));
 }
 
 function cotUmplePerioade() {
@@ -302,6 +438,9 @@ function cotRandPlata(p, { cuNume = false, butoaneElev = false, butoaneFondator 
     ].filter(Boolean);
 
     const butoane = [];
+    if (p.chitanta_url && /^https:\/\/pay\.stripe\.com\//.test(p.chitanta_url)) {
+        butoane.push(`<a class="cot-btn" href="${escapeHtml(p.chitanta_url)}" target="_blank" rel="noopener">Vezi chitanța</a>`);
+    }
     if (p.dovada_path) butoane.push(`<button type="button" class="cot-btn" data-cot="dovada" data-id="${p.id}">Vezi dovada</button>`);
     if (butoaneFondator) {
         butoane.push(`<button type="button" class="cot-btn cot-btn--ok" data-cot="confirma" data-id="${p.id}">Confirmă</button>`);
@@ -314,7 +453,7 @@ function cotRandPlata(p, { cuNume = false, butoaneElev = false, butoaneFondator 
     return `
         <div class="payment-item cot-item">
             <div class="payment-item-info">
-                <div class="payment-item-description">${Number(p.suma).toFixed(0)} lei ${cotBadge(p.status)}</div>
+                <div class="payment-item-description">${Number(p.suma).toFixed(0)} lei ${cotBadge(p.status)}${p.metoda === 'card' ? ' <span class="cot-badge cot-badge--card">💳 Card</span>' : ''}</div>
                 ${linii.map(l => `<div class="payment-item-date">${l}</div>`).join('')}
             </div>
             <div class="cot-actions">${butoane.join('')}</div>
@@ -403,6 +542,7 @@ function cotRenderFondatori() {
 
 function cotRenderTot() {
     cotRenderSituatie();
+    cotRenderCard();
     cotRenderMele();
     cotRenderFondatori();
     if (typeof renderSituatie === 'function') renderSituatie();
@@ -436,6 +576,8 @@ async function initCotizatie() {
         if (actiune === 'respinge') cotSchimbaStatus(id, 'Respinsa');
     });
 
+    document.getElementById('cot-card-plateste')?.addEventListener('click', cotPlatesteCard);
+    document.getElementById('cot-card-parinte')?.addEventListener('click', cotLinkParinte);
     document.getElementById('cotizatii-owner-search')?.addEventListener('input', cotRenderFondatori);
     document.getElementById('cotizatii-owner-filter')?.addEventListener('change', cotRenderFondatori);
 
@@ -443,4 +585,5 @@ async function initCotizatie() {
         await loadAllVolunteersForOwner();
     }
     await cotReincarca();
+    cotIntoarcereDeLaPlata();
 }

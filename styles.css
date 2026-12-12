@@ -2435,3 +2435,73 @@ button.user-avatar:focus-visible { outline: none; box-shadow: var(--ring); }
     }
     nav.tabs .tab-btn svg { display: none; }
 }
+
+.insigne-box {
+    margin-top: 20px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius, 14px);
+    background: var(--surface);
+}
+.insigne-box:empty { display: none; }
+.insigne-cap { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.insigne-cap h3 { margin: 0; font-size: 1rem; }
+.insigne-nr { font-size: 0.8rem; font-weight: 700; color: var(--brand-700); background: var(--brand-50); padding: 2px 9px; border-radius: 999px; }
+.insigne-rand {
+    display: flex; gap: 10px; overflow-x: auto; padding: 12px 2px 4px;
+    scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.insigne-rand::-webkit-scrollbar { display: none; }
+.insigna-mica { flex: 0 0 auto; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 4px; scroll-snap-align: start; }
+.insigna-mica-icon {
+    width: 44px; height: 44px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 1.35rem;
+    background: var(--brand-50); border: 1px solid var(--brand-100);
+}
+.insigna-mica-nume { font-size: 0.68rem; line-height: 1.15; text-align: center; color: var(--muted, #667); }
+.insigne-gol { margin: 10px 0 0; font-size: 0.85rem; color: var(--muted, #667); }
+.insigne-urm { margin-top: 10px; }
+.insigne-urm-text { display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; color: var(--muted, #667); }
+.insigne-urm-text strong { color: inherit; }
+.insigne-urm-bara { margin-top: 6px; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.insigne-urm-bara i { display: block; height: 100%; border-radius: inherit; background: var(--brand-600, #16a34a); }
+
+.cot-badge--card { background: rgba(33, 150, 243, 0.12); color: #0d47a1; }
+a.cot-btn { text-decoration: none; display: inline-block; }
+.cot-card-box[hidden] { display: none !important; }
+.cot-card-perioada { margin: 0 0 8px; }
+.cot-card-box .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.cot-card-parinte {
+    display: block;
+    margin: 10px auto 0;
+    background: none;
+    border: none;
+    color: var(--primary-green);
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 6px;
+}
+.cot-card-parinte:disabled { opacity: 0.5; cursor: not-allowed; }
+.cot-card-link:not(:empty) {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 10px;
+    background: rgba(46, 125, 50, 0.06);
+}
+.cot-card-link p { margin: 0 0 8px; }
+.cot-card-link-butoane { justify-content: flex-start; }
+
+/* Departamente: în profil și pe cardul din Voluntari */
+.user-profile-value { font-weight: 600; color: var(--dark-gray); padding: 6px 0; }
+.user-profile-note { font-size: 0.78rem; color: var(--muted); }
+.vol-dept-box { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(46, 125, 50, 0.05); border: 1px solid rgba(46, 125, 50, 0.15); }
+.vol-dept-title { font-size: 0.85rem; color: var(--gray); margin-bottom: 6px; }
+.vol-dept-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; }
+.vol-dept-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.85rem; }
+.vol-dept-row select { padding: 4px 6px; border-radius: 8px; font-size: 0.82rem; }
+.vol-dept-row--on { font-weight: 600; color: var(--dark-gray); }
+.dept-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.dept-chip { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: rgba(46, 125, 50, 0.1); color: #1b5e20; }
+.dept-chip--sef { background: rgba(255, 193, 7, 0.22); color: #7a5a00; font-weight: 700; }

@@ -212,7 +212,7 @@ function stRender() {
             ${stCard(stNr(s.ore_luna_asta), 'ore luna asta', { hint: `${stNr(s.ore_totale)} ore aprobate în total` })}
             ${stCard(stNr(deVerificat), 'cereri de ore de verificat', { ton: deVerificat ? 'warn' : '', tab: 'volunteer-stats', hint: deVerificat ? 'Deschide Voluntari →' : 'Totul e la zi' })}
             ${stCard(stNr(cotDeVerificat), 'plăți de verificat', { ton: cotDeVerificat ? 'warn' : '', tab: 'payments', hint: `${stNr(s.cotizatie_restanta)} elevi cu cotizația restantă` })}
-            ${stCard(stNr(s.pot_intra_hackathon), 'pot intra la hackathon', { hint: '90+ ore, din care 20 de voluntariat', tab: 'hackathon' })}
+            ${stCard(stNr(s.pot_intra_hackathon), 'pot intra la hackathon', { hint: '90+ ore (oricât peste), din care 20 de voluntariat, fără hackathon făcut', tab: 'hackathon' })}
             ${stCard(stNr(s.gata_de_certificat), 'gata de certificat', { ton: Number(s.gata_de_certificat) ? 'ok' : '', hint: `${stNr(s.certificate_emise)} certificate emise`, tab: 'hackathon' })}
         </div>
 
@@ -228,8 +228,10 @@ function stRender() {
                 ${stListaOrizontala(s.progres, 'eticheta', 'nr')}
             </div>
             <div class="history-box st-section">
-                <div class="box-header"><h3>Elevi pe departamente</h3></div>
-                ${stListaOrizontala(s.departamente, 'nume', 'nr')}
+                <div class="box-header"><h3>Facilitatori pe departamente</h3></div>
+                ${ownerVolunteersReady
+                    ? stListaOrizontala(facilitatorsByDepartment(allVolunteers), 'dep', 'nr')
+                    : '<div class="vol-history-empty">Se încarcă…</div>'}
             </div>
         </div>
 
@@ -289,7 +291,8 @@ const ST_EXPORTURI = {
             { titlu: 'Nume', val: r => r.NumeComplet },
             { titlu: 'Email', val: r => r.Email },
             { titlu: 'Telefon', val: r => r.Telefon },
-            { titlu: 'Departament', val: r => r.Departament },
+            { titlu: 'Departamente', val: r => r.Departament },
+            { titlu: 'Șef pe', val: r => r.DepartamenteSef },
             { titlu: 'Rang', val: r => r.Privilegii },
             { titlu: 'Disponibilitate', val: r => r.Disponibilitate },
             { titlu: 'Ore activități (aprobate)', val: r => r.OreVoluntariat || 0 },

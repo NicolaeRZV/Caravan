@@ -206,6 +206,66 @@ Dacă numărul participărilor de test nu mai e 12, fișierul se oprește și nu
 3. Supabase te avertizează că sunt operații distructive: apasă **Run query**.
 4. Trebuie să apară **Success**.
 
+## Pasul 20 – Hackathon fără limită de sus în statistici (deja făcut, 12 dec. 2026)
+
+Fișierul [supabase/statistici-hackathon.sql](supabase/statistici-hackathon.sql) nu schimbă date. Înlocuiește doar funcția de statistici: la „pot intra la hackathon” erau numărați doar elevii sub 120 de ore. Acum sunt numărați toți cei cu 90+ ore, din care 20 de voluntariat, care n-au terminat încă un hackathon, oricâte ore au peste.
+
+Înscrierea la hackathon din Supabase nu avea limită de sus, deci nu trebuie schimbată.
+
+1. Supabase → **SQL Editor** → **New query**.
+2. Lipește tot fișierul și apasă **Run**.
+3. Trebuie să apară **Success**.
+
+## Pasul 21 – Plata cotizației cu cardul (Stripe)
+
+**Stare (12 dec. 2026):** B și C sunt făcute. SQL-ul a rulat („Success”), iar cele două funcții sunt puse, cu verificarea JWT oprită. Până se pun cheile de la pasul D, funcția de plată răspunde „Plata cu cardul nu este încă pornită”. Rămân de făcut A, D, E și F.
+
+Elevul apasă **„Plătește cu cardul”** în Cotizație și plătește pe pagina Stripe (card, Apple Pay, Google Pay). Plata apare singură ca **„Confirmată”**, cu eticheta **💳 Card** și butonul **„Vezi chitanța”**. Poate trimite și linkul de plată unui părinte. Plata prin transfer cu dovadă rămâne.
+
+Ce intră în joc:
+- [supabase/plati-card.sql](supabase/plati-card.sql) – nu șterge date. Adaugă la **Cotizatii** trei coloane goale (`metoda`, `stripe_session_id`, `chitanta_url`) și două funcții pe care doar serverul le poate folosi. Elevii nu pot trece singuri o plată ca „Card” sau „Confirmată”.
+- [supabase/functions/creeaza-plata](supabase/functions/creeaza-plata/index.ts) – pornește plata. Suma (300 lei) și perioada le calculează serverul, nu telefonul.
+- [supabase/functions/stripe-webhook](supabase/functions/stripe-webhook/index.ts) – primește confirmarea de la Stripe, verifică semnătura și salvează plata.
+- În aplicație, butonul e ascuns până când `COTIZATIE_CARD_ACTIVA` din `js/cotizatie.js` devine `true`. Pentru probă, deschide aplicația cu `?testcard=1` la sfârșitul adresei.
+
+**Cheile Stripe nu se pun niciodată în cod sau în chat.** Le lipește doar o fondatoare, în Supabase → Edge Functions → Secrets.
+
+### A. Contul Stripe (o fondatoare)
+1. Intră pe **stripe.com** → **Start now** și fă contul pe emailul asociației.
+2. Rămâi la început în **modul de test** (comutatorul **Test mode / Sandbox** din dreapta sus). În modul de test nu se mișcă bani reali.
+3. **Settings → Business → Public details**: numele „Asociația Un Strop de Fericire” și logo-ul. Apar pe pagina de plată și pe chitanță.
+
+### B. SQL-ul (o singură dată) – făcut
+Supabase → **SQL Editor** → **New query** → lipește tot [supabase/plati-card.sql](supabase/plati-card.sql) → **Run** → trebuie să apară **Success**.
+
+### C. Cele două funcții – făcut
+Pentru fiecare dintre `creeaza-plata` și `stripe-webhook`:
+1. Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. Numele exact al funcției, apoi lipește conținutul fișierului `index.ts` → **Deploy**.
+3. În pagina funcției → **Details**: oprește **Verify JWT** / **Enforce JWT verification**. Funcțiile verifică singure cine le cheamă.
+
+### D. Cheile secrete
+1. Stripe → **Developers → API keys** → copiază **Secret key** (`sk_test_...`).
+2. Stripe → **Developers → Webhooks** → **Add endpoint**:
+   - adresa: `https://gtkxleuxhjcmxagfctgb.supabase.co/functions/v1/stripe-webhook`
+   - evenimentele: `checkout.session.completed` și `checkout.session.async_payment_succeeded`
+   - după salvare copiază **Signing secret** (`whsec_...`).
+3. Supabase → **Edge Functions → Secrets** → adaugă:
+   - `STRIPE_SECRET_KEY` = cheia `sk_test_...`
+   - `STRIPE_WEBHOOK_SECRET` = `whsec_...`
+   - `APP_ORIGINS` = adresa aplicației, fără nimic după domeniu (de ex. `https://nume.github.io`)
+
+### E. Proba cu bani de test
+Deschide aplicația cu `?testcard=1`, intră cu un cont de elev și plătește cu cardul de test **4242 4242 4242 4242**, orice dată din viitor, orice CVC. Plata trebuie să apară „Confirmată”, cu „💳 Card” și „Vezi chitanța”.
+
+### F. Trecerea la bani reali
+1. Stripe → **Activate account**: datele asociației (CUI, IBAN, reprezentantul legal). Banii ajung automat în IBAN-ul asociației.
+2. **Settings → Customer emails** → pornește **Successful payments**, ca elevii să primească chitanța pe email.
+3. Ieși din modul de test și refă pasul D cu cheia `sk_live_...` și un webhook nou (are alt `whsec_...`).
+4. Abia apoi `COTIZATIE_CARD_ACTIVA` devine `true`, iar butonul apare tuturor elevilor.
+
+De întrebat contabilul: dacă chitanța Stripe e suficientă pentru cotizații sau trebuie emisă și o chitanță a asociației. Dacă returnați bani din Stripe, ștergeți plata și din aplicație (o fondatoare o poate șterge).
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
@@ -214,7 +274,7 @@ Dacă numărul participărilor de test nu mai e 12, fișierul se oprește și nu
 | Activitati | vede tot; se poate înscrie sau retrage doar pe el | la fel | tot |
 | ChecklistACTIVITYS | vede tot; își bifează doar sarcinile lui | la fel | tot |
 | Participari | vede cererile lui; trimite ore spre aprobare | confirmă sau respinge prezența la activitățile lui | tot |
-| Cotizatii | vede și trimite doar plățile lui; poate șterge o plată cât e „În verificare” | la fel | vede tot, confirmă sau respinge |
+| Cotizatii | vede și trimite doar plățile lui; poate șterge o plată cât e „În verificare”; plățile cu cardul le salvează doar serverul | la fel | vede tot, confirmă sau respinge |
 | hackathoane | vede sesiunile | la fel | creează, deschide/închide înscrierile |
 | hackathon_inscrieri | se înscrie (de la 90 ore, cât e deschis) sau se retrage; vede doar înscrierile lui | la fel | vede tot, trece orele |
 | certificate | vede doar certificatul lui | la fel | emite certificate |

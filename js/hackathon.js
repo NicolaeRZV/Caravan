@@ -439,6 +439,7 @@ function hkRenderTot() {
     hkRenderElev();
     hkRenderFondatori();
     if (typeof renderJourney === 'function') renderJourney();
+    if (typeof renderInsigne === 'function') renderInsigne();
     if (typeof renderSituatie === 'function') renderSituatie();
 }
 

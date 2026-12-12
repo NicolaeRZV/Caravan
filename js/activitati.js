@@ -394,6 +394,13 @@ async function addActivity(type) {
         .map(cb => cb.value)
         .filter(d => DEPARTAMENT_OPTIONS.includes(d));
     const departmentsText = departmentsToStorageString(selectedDepts);
+    if (!isOwner) {
+        const allowed = departmentsICanOrganize();
+        if (!selectedDepts.some(d => allowed.includes(d))) {
+            alert(`Poți pune activități doar în departamentele unde ești șef: ${allowed.join(', ')}.`);
+            return;
+        }
+    }
 
     const finalOrganiser = organiser || incharge;
     if (!finalOrganiser) {

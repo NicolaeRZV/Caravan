@@ -1,0 +1,5 @@
+[functions.creeaza-plata]
+verify_jwt = false
+
+[functions.stripe-webhook]
+verify_jwt = false
