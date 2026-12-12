@@ -2846,3 +2846,6 @@ nav.tabs .tab-btn.filtru-grup svg {
     .cont-dropdown { position: fixed; top: calc(var(--header-h) + 6px); right: 10px; }
 }
 .logout-btn[hidden] { display: none !important; }
+
+.vol-status--absent { background: var(--c-danger-50); color: #991b1b; }
+.hours-item--absent .hours-item-value { color: #991b1b; font-weight: 600; }

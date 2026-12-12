@@ -286,6 +286,10 @@ Fișier: `supabase/checklist-nou.sql`. Întâi a rulat o probă care s-a anulat 
 - „Am ținut cel puțin 2 discursuri…” se bifează de 2 ori: prima bifă arată „1 din 2”.
 - O sarcină nouă se adaugă din tab-ul Checklist (doar fondatorii).
 
+## Pasul 25 – „Nu a venit (−2h)”: orele nu scad sub 0 (deja făcut, 13 dec. 2026)
+
+Fișierul [supabase/absenta-fara-negativ.sql](supabase/absenta-fara-negativ.sql) nu șterge date. Schimbă doar calculul orelor: absențele scad în continuare câte 2 ore din activități, dar totalul de activități nu mai coboară sub 0. Înainte, un elev cu 0 ore marcat absent ajungea la −2.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |

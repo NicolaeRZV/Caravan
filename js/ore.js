@@ -376,11 +376,13 @@ async function loadMyHourRequests() {
     if (!email || myHourRequestsLoading) return;
     myHourRequestsLoading = true;
     try {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*&VolunteerEmail=eq.${encodeURIComponent(email)}&Status=in.(Approved,Pending)&order=id.desc&limit=500`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*&VolunteerEmail=eq.${encodeURIComponent(email)}&Status=in.(Approved,Pending,Declined)&order=id.desc&limit=500`, {
             method: 'GET',
             headers: { 'Content-Type': 'application/json' },
         });
-        myHourRequests = res.ok ? await res.json() : [];
+        myHourRequests = res.ok
+            ? (await res.json()).filter(r => r.Status !== 'Declined' || esteAbsenta(r))
+            : [];
     } catch (e) {
         console.error('Detalii ore: încărcare eșuată', e);
         myHourRequests = [];
@@ -388,6 +390,10 @@ async function loadMyHourRequests() {
         myHourRequestsLoading = false;
     }
     renderTotalHours();
+}
+
+function esteAbsenta(row) {
+    return String(row['Organiser Aproved'] || row.OrganiserApproved || '') === 'Absent';
 }
 
 function hourRequestDate(row) {
@@ -400,6 +406,7 @@ function hourRequestDate(row) {
 function renderHourRequestGroup(title, rows) {
     const approved = rows.filter(r => r.Status === 'Approved').reduce((s, r) => s + Number(r.Hours || 0), 0);
     const pending = rows.filter(r => r.Status === 'Pending').reduce((s, r) => s + Number(r.Hours || 0), 0);
+    const absente = rows.filter(esteAbsenta).length;
     const items = rows.length
         ? rows.map(r => {
             const isVol = isVolunteeringEntry(r);
@@ -410,6 +417,13 @@ function renderHourRequestGroup(title, rows) {
             const kind = isVol ? (/^Voluntariat Intern/.test(r.ActivityName || '') ? 'Intern' : 'Extern') : '';
             const date = hourRequestDate(r);
             const meta = [kind, date].filter(Boolean).join(' · ');
+            if (esteAbsenta(r)) {
+                return `
+                <div class="hours-item hours-item--absent">
+                    <span class="hours-item-name">${escapeHtml(name)}<small class="hours-item-meta">${escapeHtml([date, 'organizatorul a marcat că nu ai venit'].filter(Boolean).join(' · '))}</small></span>
+                    <span class="hours-item-value">−2 ore <span class="vol-status vol-status--absent">Nu ai venit</span></span>
+                </div>`;
+            }
             const status = r.Status === 'Approved'
                 ? '<span class="vol-status vol-status--approved">Aprobat</span>'
                 : '<span class="vol-status vol-status--pending">În așteptare</span>';
@@ -424,7 +438,7 @@ function renderHourRequestGroup(title, rows) {
         <div class="hours-group">
             <div class="hours-group-head">
                 <strong>${escapeHtml(title)}</strong>
-                <span>${formatHours(approved)} aprobate${pending ? ` · ${formatHours(pending)} în așteptare` : ''}</span>
+                <span>${formatHours(approved)} aprobate${pending ? ` · ${formatHours(pending)} în așteptare` : ''}${absente ? ` · −${absente * 2} pentru absențe` : ''}</span>
             </div>
             ${items}
         </div>`;

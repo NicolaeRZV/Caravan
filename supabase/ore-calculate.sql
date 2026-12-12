@@ -46,8 +46,9 @@ language sql stable security definer set search_path = public as $$
     where lower(trim(email)) = lower(trim(p_email))
   )
   select
-    coalesce(sum(ore) filter (where st = 'Approved' and not vol), 0) + (select ore from hk)
-      - (2 * count(*) filter (where absent and not vol))::numeric,
+    greatest(0::numeric,
+      coalesce(sum(ore) filter (where st = 'Approved' and not vol), 0) + (select ore from hk)
+        - (2 * count(*) filter (where absent and not vol))::numeric),
     coalesce(sum(ore) filter (where st = 'Approved' and vol), 0),
     coalesce(sum(ore) filter (where st = 'Pending' and not vol), 0),
     coalesce(sum(ore) filter (where st = 'Pending' and vol), 0)
