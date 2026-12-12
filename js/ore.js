@@ -520,7 +520,8 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
     setRing('ring-pending', 26, Math.min(safePending, pendingMax), pendingMax);
 
     const center = document.getElementById('circle-center-total');
-    if (center) center.textContent = `${safeNormal.toFixed(1)}h`;
+    // Centrul arată totalul aprobat: activități + voluntariat (ca și cardul de sus).
+    if (center) center.textContent = `${(safeNormal + safeV2).toFixed(1)}h`;
     const centerPending = document.getElementById('circle-center-pending');
     if (centerPending) centerPending.textContent = `${safePending.toFixed(1)}h`;
     const ln = document.getElementById('legend-normal');
