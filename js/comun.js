@@ -5,6 +5,9 @@ let joinedActivityIds = [];
 let userPrivilegii = null;
 let isOwner = false;
 let isFacilitator = false;
+// Departamentele omului logat și cele la care e șef (le pune fondatorul).
+let myDepartments = [];
+let myChiefDepartments = [];
 let allVolunteers = [];
 let ownerVolunteersReady = false;
 let ownerVolunteersFailed = false;
@@ -25,18 +28,22 @@ let activitySelectedParticipantEmails = [];
 let quickJoinActivityRef = null;
 
 const DEPARTAMENT_OPTIONS = [
-    'STEAM',
     'DIY',
-    'Activism civic',
     'Fun',
-    'Minte sanatoasa',
-    'Book Club'
+    'STEAM',
+    'Activism civic',
+    'Book Club',
+    'Cooking'
 ];
 
 const ACTIVITY_DEPARTMENT_COLUMN = 'Departament';
 
 const DEPARTAMENT_REDENUMIRI = {
-    'Activitati ciclism': 'Activism civic'
+    'Activitati ciclism': 'Activism civic',
+    'Minte sanatoasa': 'Cooking',
+    'Minte sănătoasă': 'Cooking',
+    'Bookclub': 'Book Club',
+    'FUN': 'Fun'
 };
 function normalizeDepartament(d) {
     const v = String(d == null ? '' : d).trim();
@@ -50,6 +57,32 @@ function parseActivityDepartments(raw) {
         .map(s => normalizeDepartament(s))
         .filter(Boolean)
         .filter(d => DEPARTAMENT_OPTIONS.includes(d));
+}
+
+// Lista de departamente a unui om (Voluntari."Departament" / "DepartamenteSef").
+function parseDepartmentList(raw) {
+    return [...new Set(parseActivityDepartments(raw))];
+}
+
+// Facilitator șef pe cel puțin un departament.
+function isDeptChief() {
+    return isFacilitator && myChiefDepartments.length > 0;
+}
+
+// Cine poate adăuga activități în calendar: fondatorii și șefii de departament.
+function canCreateActivities() {
+    return isOwner || isDeptChief();
+}
+
+// Departamentele în care poate pune activități cel logat.
+function departmentsICanOrganize() {
+    return isOwner ? DEPARTAMENT_OPTIONS.slice() : myChiefDepartments.slice();
+}
+
+// Șeful poate modifica sau șterge activitățile din departamentul lui.
+function isChiefOfActivity(activity) {
+    if (!isDeptChief() || !activity) return false;
+    return (activity.departments || []).some(d => myChiefDepartments.includes(d));
 }
 
 function departmentsToStorageString(arr) {

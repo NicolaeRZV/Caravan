@@ -303,9 +303,17 @@ function openActivityModal(type) {
         if (activityChecklistValue) activityChecklistValue.value = '';
     }
 
+    // Șeful pune activități doar în departamentele unde e șef.
+    const allowedDepts = departmentsICanOrganize();
     document.querySelectorAll('.activity-dept-checkbox').forEach(cb => {
         cb.checked = false;
+        const label = cb.closest('.activity-dept-checkbox-label');
+        if (label) label.style.display = allowedDepts.includes(cb.value) ? '' : 'none';
     });
+    if (!isOwner && allowedDepts.length === 1) {
+        const only = document.querySelector(`.activity-dept-checkbox[value="${allowedDepts[0]}"]`);
+        if (only) only.checked = true;
+    }
     closeActivityDepartmentDropdown();
     updateActivityDeptDropdownLabel();
 
@@ -326,8 +334,9 @@ function closeModal() {
     editingActivityId = null;
 }
 
+// Modifică și șterge: fondatorii și șeful departamentului activității.
 function canManageActivity(activity) {
-    return !!activity && (isOwner || isMyFacilitatedActivity(activity));
+    return !!activity && (isOwner || isChiefOfActivity(activity));
 }
 
 function openEditActivityModal(id) {

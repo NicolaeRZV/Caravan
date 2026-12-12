@@ -89,16 +89,9 @@ let profilePanelInitialized = false;
 function setupProfilePanel() {
     if (profilePanelInitialized) return;
     const disp = document.getElementById('profile-disponibilitate');
-    const dept = document.getElementById('profile-departament');
     const hint = document.getElementById('profile-save-hint');
-    if (!disp || !dept) return;
+    if (!disp) return;
     profilePanelInitialized = true;
-
-    dept.innerHTML =
-        '<option value="">— Alege —</option>' +
-        DEPARTAMENT_OPTIONS.map(
-            opt => `<option value="${escapeHtml(opt)}">${escapeHtml(opt)}</option>`
-        ).join('');
 
     const showHint = (msg, isErr) => {
         if (!hint) return;
@@ -122,24 +115,6 @@ function setupProfilePanel() {
             hideLoading();
         }
     });
-
-    dept.addEventListener('change', async () => {
-        if ((userPrivilegii || '').trim() === 'Voluntar') return;
-        showHint('Se salvează…');
-        showLoading('Salvare…');
-        try {
-            const val = (dept.value || '').trim();
-            await upsertVolunteerFieldsForCurrentUser({
-                Departament: val || null
-            });
-            await loadMyVolunteerProfile();
-            showHint('Departament salvat.');
-        } catch (e) {
-            showHint('Nu s-a putut salva. Încearcă din nou.', true);
-        } finally {
-            hideLoading();
-        }
-    });
 }
 
 async function loadMyVolunteerProfile() {
@@ -152,15 +127,10 @@ async function loadMyVolunteerProfile() {
     const dept = document.getElementById('profile-departament');
 
     try {
-        const res = await supaFetch(
-            `${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=Disponibilitate,Departament,Privilegii`,
-            {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-            }
-        );
+        const url = sel => `${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=${sel}`;
+        let res = await supaFetch(url('Disponibilitate,Departament,DepartamenteSef,Privilegii'), { method: 'GET' });
+        // Până se rulează pasul 22 din ghid, coloana DepartamenteSef nu există.
+        if (!res.ok) res = await supaFetch(url('Disponibilitate,Departament,Privilegii'), { method: 'GET' });
         if (!res.ok) return;
         const rows = await res.json();
         const row = rows && rows[0] ? rows[0] : null;
@@ -170,12 +140,18 @@ async function loadMyVolunteerProfile() {
             const d = (row && row.Disponibilitate) ? String(row.Disponibilitate).trim() : '';
             disp.value = d === 'Dimineata' || d === 'Seara' ? d : '';
         }
+        myDepartments = parseDepartmentList(row && row.Departament);
+        myChiefDepartments = isFacilitator
+            ? parseDepartmentList(row && row.DepartamenteSef).filter(d => myDepartments.includes(d))
+            : [];
+        document.body.classList.toggle('is-dept-chief', isDeptChief());
         if (dept && deptWrap) {
             const showDept = rank && rank !== 'Voluntar';
             deptWrap.style.display = showDept ? '' : 'none';
             if (showDept) {
-                const depVal = normalizeDepartament(row && row.Departament);
-                dept.value = DEPARTAMENT_OPTIONS.includes(depVal) ? depVal : '';
+                dept.textContent = myDepartments.length
+                    ? myDepartments.map(d => myChiefDepartments.includes(d) ? `${d} (șef)` : d).join(', ')
+                    : 'Niciunul încă';
             }
         }
     } catch (err) {

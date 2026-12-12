@@ -2446,3 +2446,16 @@ a.cot-btn { text-decoration: none; display: inline-block; }
 }
 .cot-card-link p { margin: 0 0 8px; }
 .cot-card-link-butoane { justify-content: flex-start; }
+
+/* Departamente: în profil și pe cardul din Voluntari */
+.user-profile-value { font-weight: 600; color: var(--dark-gray); padding: 6px 0; }
+.user-profile-note { font-size: 0.78rem; color: var(--muted); }
+.vol-dept-box { margin-top: 8px; padding: 10px 12px; border-radius: 10px; background: rgba(46, 125, 50, 0.05); border: 1px solid rgba(46, 125, 50, 0.15); }
+.vol-dept-title { font-size: 0.85rem; color: var(--gray); margin-bottom: 6px; }
+.vol-dept-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 12px; }
+.vol-dept-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.85rem; }
+.vol-dept-row select { padding: 4px 6px; border-radius: 8px; font-size: 0.82rem; }
+.vol-dept-row--on { font-weight: 600; color: var(--dark-gray); }
+.dept-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.dept-chip { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: rgba(46, 125, 50, 0.1); color: #1b5e20; }
+.dept-chip--sef { background: rgba(255, 193, 7, 0.22); color: #7a5a00; font-weight: 700; }

@@ -90,11 +90,12 @@ function setupForms() {
 
     const addCurrentBtn = document.getElementById('add-current-activity');
     const addCurrentBox = addCurrentBtn?.closest('.action-box');
-    if (!isOwner && !isFacilitator) {
+    // Activități noi în calendar pun doar fondatorii și șefii de departament.
+    if (!canCreateActivities()) {
         addCurrentBox?.style.setProperty('display', 'none');
     }
     addCurrentBtn?.addEventListener('click', () => {
-        if (isOwner || isFacilitator) openActivityModal('current');
+        if (canCreateActivities()) openActivityModal('current');
     });
     document.getElementById('add-my-activity')?.addEventListener('click', () => {
         openJoinActivityModal();
@@ -206,7 +207,7 @@ window.deleteActivity = deleteActivity;
 window.selectActivityForJoin = selectActivityForJoin;
 window.showParticipants = showParticipants;
 window.changeVolunteerRank = changeVolunteerRank;
-window.changeVolunteerDepartament = changeVolunteerDepartament;
+window.changeVolunteerDeptRole = changeVolunteerDeptRole;
 window.approveAllPendingHours = approveAllPendingHours;
 window.approveVolunteerPendingHours = approveVolunteerPendingHours;
 window.approveParticipation = approveParticipation;
