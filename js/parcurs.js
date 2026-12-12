@@ -178,8 +178,10 @@ function renderFacilitatorOverview(host) {
         <div class="journey-next">
             <span>${next
                 ? `<strong>Următoarea ta activitate:</strong> ${escapeHtml(next.name)} · ${formatDate(next.date)}${next.timeInterval ? `, ${escapeHtml(next.timeInterval)}` : ''}.`
-                : '<strong>Nu ai activități programate.</strong> Creează una, iar elevii se pot înscrie imediat.'}</span>
-            <button type="button" class="journey-next-btn" id="journey-fac-add">Adaugă activitate →</button>
+                : (canCreateActivities()
+                    ? '<strong>Nu ai activități programate.</strong> Creează una, iar elevii se pot înscrie imediat.'
+                    : '<strong>Nu ai activități programate.</strong> Activitățile le pune în calendar șeful departamentului.')}</span>
+            ${canCreateActivities() ? '<button type="button" class="journey-next-btn" id="journey-fac-add">Adaugă activitate →</button>' : ''}
             <button type="button" class="journey-next-btn" id="journey-fac-part">Participanții mei →</button>
         </div>`;
     document.getElementById('journey-fac-add')?.addEventListener('click', () => {
