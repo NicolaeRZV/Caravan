@@ -88,22 +88,6 @@ function renderActivityDepartmentBadgesHtml(activity) {
     }).join('')}</div>`;
 }
 
-function showLoading(message) {
-    const overlay = document.getElementById('loading-overlay');
-    if (!overlay) return;
-    overlay.classList.add('active');
-    const textEl = overlay.querySelector('.loading-text');
-    if (textEl && message) {
-        textEl.textContent = message;
-    }
-}
-
-function hideLoading() {
-    const overlay = document.getElementById('loading-overlay');
-    if (!overlay) return;
-    overlay.classList.remove('active');
-}
-
 const SUPABASE_ACTIVITY_TABLE = "Activitati";
 const SUPABASE_VOLUNTEER_TABLE = "Voluntari";
 const SUPABASE_CHECKLIST_TABLE = "ChecklistACTIVITYS";

@@ -1071,52 +1071,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     accent-color: var(--brand);
 }
 
-.stats-box {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 14px;
-}
-
-.hours-card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
-    padding: 18px 20px;
-    box-shadow: var(--shadow-sm);
-    display: grid;
-    grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto;
-    column-gap: 14px;
-    align-items: center;
-}
-
-.card-icon {
-    grid-row: span 2;
-    width: 46px;
-    height: 46px;
-    border-radius: 12px;
-    background: var(--brand-50);
-    display: grid;
-    place-items: center;
-    font-size: 1.35rem;
-}
-
-.hours-card--pending .card-icon { background: #fff4e0; }
-
-.hours-number {
-    font-size: 1.7rem;
-    font-weight: 800;
-    color: var(--ink);
-    line-height: 1.1;
-    font-variant-numeric: tabular-nums;
-}
-
-.hours-label {
-    font-size: 0.82rem;
-    color: var(--muted);
-    font-weight: 600;
-}
-
 .hours-circles {
     display: flex;
     align-items: center;

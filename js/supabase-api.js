@@ -204,3 +204,19 @@ async function apiSignOut() {
 function pageUrl(file) {
   return new URL(file, window.location.href).href.split("#")[0].split("?")[0];
 }
+
+function showLoading(message) {
+    const overlay = document.getElementById('loading-overlay');
+    if (!overlay) return;
+    overlay.classList.add('active');
+    const textEl = overlay.querySelector('.loading-text');
+    if (textEl && message) {
+        textEl.textContent = message;
+    }
+}
+
+function hideLoading() {
+    const overlay = document.getElementById('loading-overlay');
+    if (!overlay) return;
+    overlay.classList.remove('active');
+}

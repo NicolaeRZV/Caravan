@@ -1,7 +1,7 @@
-const CACHE = 'ausf-v2';
+const CACHE = 'ausf-v3';
 const ESENTIALE = [
   './', './index.html', './login.html', './reset.html',
-  './logo.png', './manifest.webmanifest',
+  './logo.jpg', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png'
 ];
 
