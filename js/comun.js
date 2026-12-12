@@ -85,6 +85,22 @@ function isChiefOfActivity(activity) {
     return (activity.departments || []).some(d => myChiefDepartments.includes(d));
 }
 
+// Facilitatorii pe fiecare departament: câți sunt și cine e șef.
+function facilitatorsByDepartment(rows) {
+    const map = new Map(DEPARTAMENT_OPTIONS.map(d => [d, { dep: d, nr: 0, sefi: [] }]));
+    (rows || []).forEach(v => {
+        if (String(v.Privilegii || '').trim().toLowerCase() !== 'facilitator') return;
+        const sefi = parseDepartmentList(v.DepartamenteSef);
+        parseDepartmentList(v.Departament).forEach(d => {
+            const e = map.get(d);
+            if (!e) return;
+            e.nr += 1;
+            if (sefi.includes(d)) e.sefi.push(String(v.NumeComplet || v.Email || '').trim());
+        });
+    });
+    return Array.from(map.values());
+}
+
 function departmentsToStorageString(arr) {
     const uniq = [...new Set((arr || []).filter(d => DEPARTAMENT_OPTIONS.includes(d)))];
     return uniq.length ? uniq.join(', ') : null;

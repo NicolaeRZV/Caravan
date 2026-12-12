@@ -103,8 +103,6 @@ function renderOwnerOverview(host) {
     let pendingAct = 0;
     let pendingVol = 0;
     let peopleWithPending = 0;
-    const hasDepartment = rows.some(v => Object.prototype.hasOwnProperty.call(v, 'Departament'));
-    const deptCounts = new Map();
 
     rows.forEach(v => {
         const pendingRow = Number(v.OreNeaprobate || 0) + Number(v.OreNeaprobateV2 || 0);
@@ -113,30 +111,16 @@ function renderOwnerOverview(host) {
         pendingAct += Number(v.OreNeaprobate || 0);
         pendingVol += Number(v.OreNeaprobateV2 || 0);
         if (pendingRow > 0) peopleWithPending += 1;
-        if (!hasDepartment) return;
-        const dep = String(v.Departament || '').trim() || 'Fără departament';
-        deptCounts.set(dep, (deptCounts.get(dep) || 0) + 1);
     });
 
-    const departments = Array.from(deptCounts.entries()).sort((a, b) => {
-        const aNone = a[0] === 'Fără departament';
-        const bNone = b[0] === 'Fără departament';
-        if (aNone !== bNone) return aNone ? 1 : -1;
-        const ia = DEPARTAMENT_OPTIONS.indexOf(a[0]);
-        const ib = DEPARTAMENT_OPTIONS.indexOf(b[0]);
-        if (ia === -1 && ib === -1) return a[0].localeCompare(b[0], 'ro');
-        if (ia === -1) return 1;
-        if (ib === -1) return -1;
-        return ia - ib;
-    });
-
-    const deptCards = departments.map(([dep, count]) => {
-        const label = count === 1 ? '1 persoană' : `${count} persoane`;
+    const deptCards = facilitatorsByDepartment(rows).map(({ dep, nr, sefi }) => {
+        const label = nr === 0 ? 'niciun facilitator' : (nr === 1 ? '1 facilitator' : `${nr} facilitatori`);
+        const sef = sefi.length ? ` · șef: ${escapeHtml(sefi.join(', '))}` : (nr ? ' · fără șef' : '');
         return `
             <li class="journey-step">
                 <div class="journey-step-body">
                     <div class="journey-step-title">${escapeHtml(dep)}</div>
-                    <div class="journey-step-meta">${label}</div>
+                    <div class="journey-step-meta">${label}${sef}</div>
                 </div>
             </li>`;
     }).join('');
@@ -162,10 +146,8 @@ function renderOwnerOverview(host) {
             ${ownerStatTile(formatHours(pendingAct + pendingVol), 'Ore în așteptare', `${formatHours(pendingAct)} activități, ${formatHours(pendingVol)} voluntariat`)}
             ${ownerStatTile(String(peopleWithPending), 'Cu ore în așteptare', peoplePendingLabel)}
         </ol>
-        ${hasDepartment ? `
-            <h3 class="journey-kicker">Pe departamente</h3>
-            <ul class="journey-people">${deptCards}</ul>
-        ` : ''}
+        <h3 class="journey-kicker">Facilitatori pe departamente</h3>
+        <ul class="journey-people">${deptCards}</ul>
     `;
 }
 
