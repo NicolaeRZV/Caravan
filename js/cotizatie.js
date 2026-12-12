@@ -388,13 +388,17 @@ function cotRenderFondatori() {
         const filtru = document.getElementById('cotizatii-owner-filter')?.value || '';
 
         const membri = new Map();
+        // Fondatorii (Owner) nu plătesc cotizație, așa că nu apar în listă.
+        const fondatori = new Set((allVolunteers || [])
+            .filter(v => String(v.Privilegii || '').trim().toLowerCase() === 'owner')
+            .map(v => String(v.Email || '').trim().toLowerCase()));
         (allVolunteers || []).forEach(v => {
             const email = String(v.Email || '').trim().toLowerCase();
-            if (email) membri.set(email, v.NumeComplet || email);
+            if (email && !fondatori.has(email)) membri.set(email, v.NumeComplet || email);
         });
         cotizatiiToate.forEach(p => {
             const email = String(p.email || '').toLowerCase();
-            if (email && !membri.has(email)) membri.set(email, email);
+            if (email && !membri.has(email) && !fondatori.has(email)) membri.set(email, email);
         });
 
         const ordine = { restant: 0, niciuna: 1, lazi: 2 };

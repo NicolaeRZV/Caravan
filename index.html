@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Un strop de fericire - AUSF</title>
-    <link rel="stylesheet" href="styles.css?v=19">
+    <link rel="stylesheet" href="styles.css?v=20">
     <meta name="theme-color" content="#0b8a43">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -53,9 +53,16 @@
 
     <main class="app-main">
         <!-- Parcursul elevului, sau situația asociației când Privilegii este Owner (js/parcurs.js → renderJourney). -->
-        <section class="journey" id="journey" aria-label="Progresul tău în AUSF"></section>
+        <!-- Rezumatul de sus: apare doar pe prima pagină (Activități) și se poate minimiza (js/rezumat.js). -->
+        <div class="rezumat" id="rezumat">
+            <button type="button" class="rezumat-toggle" id="rezumat-toggle" aria-controls="journey" aria-expanded="true">
+                <span class="rezumat-titlu"><span class="rez-owner">📊 Situația asociației</span><span class="rez-elev">🧭 Parcursul meu</span></span>
+                <span class="rezumat-actiune" id="rezumat-actiune">Minimizează ▴</span>
+            </button>
+            <section class="journey" id="journey" aria-label="Progresul tău în AUSF"></section>
 
-        <section class="situatie not-owner" id="situatie" aria-label="Situația mea"></section>
+            <section class="situatie not-owner" id="situatie" aria-label="Situația mea"></section>
+        </div>
 
         <nav class="tabs" role="tablist" aria-label="Secțiuni">
             <button class="tab-btn active" data-tab="current-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Activități</span></button>
@@ -651,12 +658,13 @@
     <script src="js/fondatori.js?v=20"></script>
     <script src="js/pornire.js?v=20"></script>
     <!-- Module adăugate ulterior -->
-    <script src="js/cotizatie.js?v=20"></script>
+    <script src="js/cotizatie.js?v=21"></script>
     <script src="js/hackathon.js?v=20"></script>
     <script src="js/notite.js?v=20"></script>
     <script src="js/statistici.js?v=20"></script>
     <script src="js/pwa.js?v=20"></script>
     <script src="js/situatie.js?v=20"></script>
+    <script src="js/rezumat.js?v=1"></script>
 </body>
 </html>
 

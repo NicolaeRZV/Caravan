@@ -2327,3 +2327,33 @@ body.is-facilitator .not-facilitator { display: none !important; }
     .hours-item { align-items: flex-start; }
     .hours-item-value { flex-direction: column; align-items: flex-end; gap: 4px; }
 }
+
+/* ---------- Rezumatul de sus: doar pe prima pagină, se poate minimiza (js/rezumat.js) ---------- */
+.rezumat[hidden] { display: none !important; }
+.rezumat-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin: 0 0 8px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink, inherit);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-align: left;
+}
+.rezumat-toggle:hover { background: var(--brand-50); }
+.rezumat-toggle:focus-visible { outline: none; box-shadow: var(--ring); }
+.rezumat-titlu { font-weight: 600; }
+.rezumat-actiune { color: var(--brand-700); font-weight: 600; font-size: 0.85rem; white-space: nowrap; }
+.rez-owner { display: none; }
+body.is-owner .rez-owner { display: inline; }
+body.is-owner .rez-elev { display: none; }
+.rezumat--minimizat .journey,
+.rezumat--minimizat .situatie { display: none !important; }
+.rezumat--minimizat .rezumat-toggle { margin-bottom: 16px; }
