@@ -301,7 +301,7 @@ Fișier: [supabase/debloat-functii.sql](supabase/debloat-functii.sql). Nu modifi
 
 Fișierul [supabase/absenta-fara-negativ.sql](supabase/absenta-fara-negativ.sql) nu șterge date. Schimbă doar calculul orelor: absențele scad în continuare câte 2 ore din activități, dar totalul de activități nu mai coboară sub 0. Înainte, un elev cu 0 ore marcat absent ajungea la −2.
 
-## Pasul 26 – Feedback după activități (steluțe)
+## Pasul 26 – Feedback după activități (steluțe) (deja făcut, 13 dec. 2026)
 
 Fișierul [supabase/feedback.sql](supabase/feedback.sql) adaugă tabelul **feedback**. Nu modifică și nu șterge date.
 - Elevul dă feedback (steluțe pentru activitate și pentru echipă, plus „Ce ai schimba?”) doar la activitățile la care a fost înscris și care au avut deja loc. Un singur feedback pe activitate, pe care îl poate modifica.
@@ -312,7 +312,7 @@ Fișierul [supabase/feedback.sql](supabase/feedback.sql) adaugă tabelul **feedb
 2. Lipește tot fișierul și apasă **Run**. La avertismentul „destructive operations” apasă **Run query**: e din cauza liniilor „drop policy/trigger if exists”, care privesc doar regulile noi.
 3. Trebuie să apară **Success**.
 
-Până la rulare, butoanele de feedback nu apar deloc în aplicație.
+Până la rulare, butoanele de feedback nu apăreau în aplicație.
 
 ## Ce face fiecare regulă (pe scurt)
 
