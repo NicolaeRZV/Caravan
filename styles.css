@@ -3134,3 +3134,11 @@ button.fac-act-head:hover { background: var(--line-2); }
     .fac-sectiune { font-size: 0.82rem; padding: 9px 4px; gap: 4px; }
     .fac-act-meta { font-size: 0.78rem; }
 }
+
+/* ---------- Parcurs → Orele mele: secțiuni ---------- */
+.ore-cap { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ore-cap h2 { margin: 0; }
+.ore-cap .profil-link { margin: 0; width: auto; }
+#total-hours[data-ore-arata="ore"] .ore-parte:not([data-ore-parte="ore"]),
+#total-hours[data-ore-arata="voluntariat"] .ore-parte:not([data-ore-parte="voluntariat"]),
+#total-hours[data-ore-arata="detalii"] .ore-parte:not([data-ore-parte="detalii"]) { display: none !important; }

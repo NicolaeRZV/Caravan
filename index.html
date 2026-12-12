@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=42">
+    <link rel="stylesheet" href="styles.css?v=43">
     <meta name="theme-color" content="#0b8a43">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -224,19 +224,24 @@
             </div>
         </div>
 
-        <div class="tab-content not-owner" id="total-hours">
+        <div class="tab-content not-owner" id="total-hours" data-ore-arata="ore">
             <div class="content-box">
-                <div class="section-header personal-progress">
+                <div class="section-header personal-progress ore-cap">
                     <h2>Orele mele</h2>
-                    <p class="section-subtitle">Certificatul se obține la 120 de ore: 100 de activități și 20 de voluntariat. La hackathon (20–30 de ore) intri de la 90 de ore, din care minim 20 de voluntariat, oricâte ore ai peste. Și după 120 de ore poți rămâne în asociație, iar orele se adaugă în continuare.</p>
+                    <button type="button" class="profil-link" data-profil-deschide>⚙️ Profilul meu</button>
                 </div>
 
-                <button type="button" class="profil-link" data-profil-deschide>⚙️ Profilul meu: disponibilitate<span class="profil-link-dept"> și departament</span></button>
-                <div id="quick-volunteer-hours" class="not-owner personal-progress"></div>
+                <div class="fac-sectiuni ore-sectiuni personal-progress" id="ore-sectiuni" role="tablist" aria-label="Secțiuni ore">
+                    <button type="button" role="tab" class="fac-sectiune activ" data-ore-sectiune="ore" aria-selected="true">⏱️ Ore</button>
+                    <button type="button" role="tab" class="fac-sectiune" data-ore-sectiune="voluntariat" aria-selected="false">🤝 Voluntariat</button>
+                    <button type="button" role="tab" class="fac-sectiune" data-ore-sectiune="detalii" aria-selected="false">📋 Detalii</button>
+                </div>
 
-                <div id="hours-circles" class="personal-progress"></div>
-                <div id="insigne" class="insigne-box personal-progress"></div>
-                <div class="breakdown-box personal-progress">
+                <div id="quick-volunteer-hours" class="not-owner personal-progress ore-parte" data-ore-parte="voluntariat"></div>
+
+                <div id="hours-circles" class="personal-progress ore-parte" data-ore-parte="ore"></div>
+                <div id="insigne" class="insigne-box personal-progress ore-parte" data-ore-parte="ore"></div>
+                <div class="breakdown-box personal-progress ore-parte" data-ore-parte="detalii">
                     <div class="box-header">
                         <h3>Detalii ore</h3>
                     </div>
@@ -735,7 +740,7 @@
     <script src="js/rezumat.js?v=1"></script>
     <script src="js/insigne.js?v=2"></script>
     <script src="js/anunturi.js?v=1"></script>
-    <script src="js/navigare.js?v=2"></script>
+    <script src="js/navigare.js?v=3"></script>
     <script src="js/profil.js?v=1"></script>
     <script src="js/feedback.js?v=3"></script>
 </body>

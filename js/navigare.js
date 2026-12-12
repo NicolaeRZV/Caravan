@@ -127,3 +127,16 @@
 
     window.actualizeazaNavigarea = actualizeaza;
 })();
+
+// Parcurs → Orele mele: trei secțiuni (Ore / Voluntariat / Detalii), una vizibilă odată.
+document.getElementById('ore-sectiuni')?.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ore-sectiune]');
+    if (!b) return;
+    const sectiune = b.dataset.oreSectiune;
+    document.getElementById('total-hours').dataset.oreArata = sectiune;
+    b.parentElement.querySelectorAll('[data-ore-sectiune]').forEach(x => {
+        const activ = x === b;
+        x.classList.toggle('activ', activ);
+        x.setAttribute('aria-selected', activ ? 'true' : 'false');
+    });
+});
