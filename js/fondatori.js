@@ -38,6 +38,7 @@ async function loadAllVolunteersForOwner() {
         setupVolunteerFilterListeners();
         renderVolunteerStats();
         renderJourney();
+        if (typeof stRender === 'function' && stIncarcat) stRender();
     } catch (err) {
         console.error('Error loading volunteers for stats', err);
         ownerVolunteersFailed = true;
