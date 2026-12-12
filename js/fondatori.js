@@ -1,15 +1,8 @@
-let volunteerChiefColumnAvailable = false;
-
 async function loadAllVolunteersForOwner() {
     if (!isOwner) return;
     try {
-        const cols = 'id,NumeComplet,Email,Telefon,Disponibilitate,Departament,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2,Privilegii';
-        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=${cols},DepartamenteSef`, { method: 'GET' });
-        volunteerChiefColumnAvailable = res.ok;
-        // Până se rulează pasul 22 din ghid, coloana DepartamenteSef nu există.
-        if (!res.ok) {
-            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=${cols}`, { method: 'GET' });
-        }
+        const cols = 'id,NumeComplet,Email,Telefon,Disponibilitate,Departament,DepartamenteSef,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2,Privilegii';
+        let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=${cols}`, { method: 'GET' });
 
         if (!res.ok) {
             const text = await res.text();
@@ -147,7 +140,7 @@ async function changeVolunteerRank(volunteerId, newRank) {
         };
         if (!persoanaAreDepartament(normalizedRank)) {
             payload.Departament = null;
-            if (volunteerChiefColumnAvailable) payload.DepartamenteSef = null;
+            payload.DepartamenteSef = null;
         }
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}`, {
             method: 'PATCH',
@@ -194,14 +187,11 @@ async function changeVolunteerDeptRole(volunteerId, dep, role) {
     sefi.delete(dep);
     if (role === 'membru' || role === 'sef') membri.add(dep);
     if (role === 'sef') sefi.add(dep);
-    if (role === 'sef' && !volunteerChiefColumnAvailable) {
-        alert('Ca să poți numi șefi, rulează întâi pasul 22 din GHID-SUPABASE.md.');
-        renderVolunteerStats();
-        return;
-    }
     const order = list => DEPARTAMENT_OPTIONS.filter(d => list.has(d));
-    const payload = { Departament: departmentsToStorageString(order(membri)) };
-    if (volunteerChiefColumnAvailable) payload.DepartamenteSef = departmentsToStorageString(order(sefi));
+    const payload = {
+        Departament: departmentsToStorageString(order(membri)),
+        DepartamenteSef: departmentsToStorageString(order(sefi))
+    };
 
     showLoading('Salvăm departamentul...');
     try {
@@ -409,53 +399,6 @@ function renderApproveAllBanner() {
         </div>`;
 }
 
-async function approveVolunteerPendingHours(volunteerId) {
-    if (!isOwner || !volunteerId) return;
-    showLoading('Aprobăm orele...');
-    try {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}&select=id,OreVoluntariat,OreNeaprobate`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-        if (!res.ok) return;
-        const rows = await res.json();
-        const row = rows && rows[0] ? rows[0] : null;
-        if (!row) return;
-
-        const approved = Number(row.OreVoluntariat || 0);
-        const pending = Number(row.OreNeaprobate || 0);
-        if (pending <= 0) return;
-
-        const patchRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}`, {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                OreVoluntariat: approved + pending,
-                OreNeaprobate: 0
-            })
-        });
-        if (!patchRes.ok) {
-            const text = await patchRes.text();
-            console.error('Failed to approve hours', patchRes.status, text);
-            alert('Orele nu au putut fi aprobate. Încearcă din nou.');
-            return;
-        }
-
-        await loadAllVolunteersForOwner();
-        await loadCurrentVolunteerHoursFromSupabase();
-        renderAll();
-    } catch (err) {
-        console.error('Error approving pending hours', err);
-        alert('Orele nu au putut fi aprobate. Încearcă din nou.');
-    } finally {
-        hideLoading();
-    }
-}
-
 async function loadPendingParticipationsForOwner() {
     if (!isOwner) return;
     try {
@@ -466,16 +409,8 @@ async function loadPendingParticipationsForOwner() {
             },
         });
         if (!res.ok) {
-            res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityId,ActivityName,Hours,Status,${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}&Status=eq.Pending&or=${encodeURIComponent(`(${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}.eq.Acepted,ActivityId.is.null)`)}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-            });
-            if (!res.ok) {
-                pendingParticipationsForOwner = [];
-                return;
-            }
+            pendingParticipationsForOwner = [];
+            return;
         }
         pendingParticipationsForOwner = await res.json();
     } catch (err) {
@@ -802,23 +737,10 @@ async function postParticipation(payload) {
         },
         body: JSON.stringify(body)
     });
-    let res = await send(payload);
+    const res = await send(payload);
     if (!res.ok) {
-        const text = await res.text();
-        const primary = PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY;
-        if (payload[primary] != null && text.includes(primary)) {
-            const fallback = { ...payload };
-            fallback[PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK] = payload[primary];
-            delete fallback[primary];
-            res = await send(fallback);
-            if (!res.ok) {
-                console.error('Failed to insert participation', res.status, await res.text());
-                return null;
-            }
-        } else {
-            console.error('Failed to insert participation', res.status, text);
-            return null;
-        }
+        console.error('Failed to insert participation', res.status, await res.text());
+        return null;
     }
     const rows = await res.json().catch(() => []);
     return rows && rows[0] ? rows[0].id : null;

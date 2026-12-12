@@ -216,7 +216,6 @@ window.showParticipants = showParticipants;
 window.changeVolunteerRank = changeVolunteerRank;
 window.changeVolunteerDeptRole = changeVolunteerDeptRole;
 window.approveAllPendingHours = approveAllPendingHours;
-window.approveVolunteerPendingHours = approveVolunteerPendingHours;
 window.approveParticipation = approveParticipation;
 window.declineParticipation = declineParticipation;
 window.toggleVolunteerSelected = toggleVolunteerSelected;

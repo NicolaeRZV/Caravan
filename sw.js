@@ -1,4 +1,4 @@
-const CACHE = 'ausf-v3';
+const CACHE = 'ausf-v4';
 const ESENTIALE = [
   './', './index.html', './login.html', './reset.html',
   './logo.jpg', './manifest.webmanifest',
@@ -22,6 +22,20 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
+
+  // Fișierele cu ?v= nu se schimbă niciodată sub același nume: le dăm din cache.
+  if (url.searchParams.has('v')) {
+    event.respondWith(
+      caches.match(req).then((salvat) => salvat || fetch(req).then((res) => {
+        if (res.ok && res.type === 'basic') {
+          const copie = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copie));
+        }
+        return res;
+      }))
+    );
+    return;
+  }
 
   event.respondWith(
     fetch(req)

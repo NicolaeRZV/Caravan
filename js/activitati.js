@@ -643,7 +643,7 @@ async function forceAddParticipantToActivitySupabase(activity, rawIdentifier) {
 
                 if (!hasDuplicate) {
                     const organiserEmail = await resolveVolunteerEmail(activity.inchargeEmail || activity.incharge || activity.organiser);
-                    let participationPayload = {
+                    const participationPayload = {
                         VolunteerEmail: volunteerEmail,
                         ActivityId: activity.supabase_id,
                         ActivityName: activity.name || '',
@@ -653,7 +653,7 @@ async function forceAddParticipantToActivitySupabase(activity, rawIdentifier) {
                         [PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY]: 'Pending'
                     };
 
-                    let pRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
+                    const pRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -661,22 +661,6 @@ async function forceAddParticipantToActivitySupabase(activity, rawIdentifier) {
                         },
                         body: JSON.stringify(participationPayload)
                     });
-
-                    if (!pRes.ok) {
-                        participationPayload = {
-                            ...participationPayload,
-                            [PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK]: 'Pending'
-                        };
-                        delete participationPayload[PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY];
-                        pRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*`, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Prefer': 'return=representation'
-                            },
-                            body: JSON.stringify(participationPayload)
-                        });
-                    }
 
                     if (!pRes.ok) {
                         const pText = await pRes.text();
