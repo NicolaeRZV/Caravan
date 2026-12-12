@@ -1,6 +1,16 @@
 const STRIPE_KEY = Deno.env.get('STRIPE_SECRET_KEY') ?? '';
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const SERVER_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+function cheieServer() {
+  try {
+    const chei = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') ?? '{}');
+    const cheie = chei.default ?? Object.values(chei)[0];
+    if (typeof cheie === 'string' && cheie) return cheie;
+    return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+  } catch {
+    return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+  }
+}
+const SERVER_KEY = cheieServer();
 const SUMA_LEI = Number(Deno.env.get('COTIZATIE_SUMA') ?? '300');
 const LUNI = 3;
 const ORIGINI = (Deno.env.get('APP_ORIGINS') ?? '')

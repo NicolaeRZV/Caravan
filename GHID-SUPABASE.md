@@ -218,6 +218,8 @@ Fișierul [supabase/statistici-hackathon.sql](supabase/statistici-hackathon.sql)
 
 ## Pasul 21 – Plata cotizației cu cardul (Stripe)
 
+**Stare (12 dec. 2026):** B și C sunt făcute. SQL-ul a rulat („Success”), iar cele două funcții sunt puse, cu verificarea JWT oprită. Până se pun cheile de la pasul D, funcția de plată răspunde „Plata cu cardul nu este încă pornită”. Rămân de făcut A, D, E și F.
+
 Elevul apasă **„Plătește cu cardul”** în Cotizație și plătește pe pagina Stripe (card, Apple Pay, Google Pay). Plata apare singură ca **„Confirmată”**, cu eticheta **💳 Card** și butonul **„Vezi chitanța”**. Poate trimite și linkul de plată unui părinte. Plata prin transfer cu dovadă rămâne.
 
 Ce intră în joc:
@@ -233,10 +235,10 @@ Ce intră în joc:
 2. Rămâi la început în **modul de test** (comutatorul **Test mode / Sandbox** din dreapta sus). În modul de test nu se mișcă bani reali.
 3. **Settings → Business → Public details**: numele „Asociația Un Strop de Fericire” și logo-ul. Apar pe pagina de plată și pe chitanță.
 
-### B. SQL-ul (o singură dată)
+### B. SQL-ul (o singură dată) – făcut
 Supabase → **SQL Editor** → **New query** → lipește tot [supabase/plati-card.sql](supabase/plati-card.sql) → **Run** → trebuie să apară **Success**.
 
-### C. Cele două funcții
+### C. Cele două funcții – făcut
 Pentru fiecare dintre `creeaza-plata` și `stripe-webhook`:
 1. Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**.
 2. Numele exact al funcției, apoi lipește conținutul fișierului `index.ts` → **Deploy**.
