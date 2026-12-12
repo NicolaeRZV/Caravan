@@ -2345,6 +2345,8 @@ nav.tabs {
     padding: 0 0 2px;
     margin-bottom: 16px;
     gap: 6px;
+    flex-wrap: wrap;
+    overflow: visible;
 }
 nav.tabs .tab-btn {
     flex: 0 0 auto;
@@ -2358,6 +2360,37 @@ nav.tabs .tab-btn.active {
     background: var(--brand-50);
     border-color: var(--brand-100);
     color: var(--brand-700);
+}
+/* Filtrele din Activități și Parcurs: puțin mai mari, contrast mai clar */
+nav.tabs .tab-btn.filtru-grup {
+    padding: 10px 18px;
+    font-size: 0.96rem;
+    min-height: 42px;
+    font-weight: 650;
+    color: var(--ink);
+    background: #fff;
+    border: 1.5px solid #7d9a8a;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+nav.tabs .tab-btn.filtru-grup svg {
+    width: 20px;
+    height: 20px;
+}
+nav.tabs .tab-btn.filtru-grup:hover {
+    color: var(--brand-700);
+    background: var(--brand-50);
+    border-color: var(--brand);
+}
+nav.tabs .tab-btn.filtru-grup.active,
+nav.tabs .tab-btn.filtru-grup.active:hover {
+    color: #fff;
+    background: var(--brand-600);
+    border-color: var(--brand-700);
+    box-shadow: 0 1px 3px rgba(7, 90, 47, 0.35);
+}
+nav.tabs .tab-btn.filtru-grup:focus-visible {
+    outline: none;
+    box-shadow: var(--ring);
 }
 nav.tabs .tab-btn.alt-grup { display: none !important; }
 nav.tabs.tabs--singur { display: none; }
@@ -2381,6 +2414,8 @@ button.user-avatar:focus-visible { outline: none; box-shadow: var(--ring); }
     cursor: pointer;
 }
 .profil-link:hover { background: var(--brand-50); }
+.profil-link-dept { display: none; }
+body.is-facilitator .profil-link-dept { display: inline; }
 .profil-cine { margin: -4px 0 14px; }
 .user-profile-panel--modal { margin: 0; padding: 0; border: none; box-shadow: none; background: transparent; }
 
@@ -2424,7 +2459,8 @@ button.user-avatar:focus-visible { outline: none; box-shadow: var(--ring); }
         border-bottom: 1px solid var(--line);
         box-shadow: none;
         background: var(--bg);
-        overflow-x: auto;
+        flex-wrap: wrap;
+        overflow: visible;
     }
     nav.tabs .tab-btn {
         flex: 0 0 auto;
@@ -2432,6 +2468,11 @@ button.user-avatar:focus-visible { outline: none; box-shadow: var(--ring); }
         gap: 6px;
         font-size: 0.82rem;
         padding: 7px 13px;
+    }
+    nav.tabs .tab-btn.filtru-grup {
+        font-size: 0.92rem;
+        padding: 9px 14px;
+        min-height: 40px;
     }
     nav.tabs .tab-btn svg { display: none; }
 }

@@ -64,6 +64,12 @@ function parseDepartmentList(raw) {
     return [...new Set(parseActivityDepartments(raw))];
 }
 
+// Doar rangul Facilitator are departament. Rolul în departament (membru / șef)
+// se pune tot doar la facilitatori. Ownerii sunt separați și nu primesc unul.
+function persoanaAreDepartament(rank) {
+    return String(rank || '').trim().toLowerCase() === 'facilitator';
+}
+
 // Facilitator șef pe cel puțin un departament.
 function isDeptChief() {
     return isFacilitator && myChiefDepartments.length > 0;
@@ -89,7 +95,7 @@ function isChiefOfActivity(activity) {
 function facilitatorsByDepartment(rows) {
     const map = new Map(DEPARTAMENT_OPTIONS.map(d => [d, { dep: d, nr: 0, sefi: [] }]));
     (rows || []).forEach(v => {
-        if (String(v.Privilegii || '').trim().toLowerCase() !== 'facilitator') return;
+        if (!persoanaAreDepartament(v.Privilegii)) return;
         const sefi = parseDepartmentList(v.DepartamenteSef);
         parseDepartmentList(v.Departament).forEach(d => {
             const e = map.get(d);
