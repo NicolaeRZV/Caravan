@@ -1,11 +1,3 @@
-// =====================================================================
-//  Orele elevului: voluntariatul trimis, cererile de ore, confirmarea prezenței de către
-//  responsabilul activității, totalurile și cercurile de progres.
-//  Face parte din aplicația principală (index.html); fișierele din js/ se încarcă
-//  în ordinea din index.html și își folosesc funcțiile unele altora.
-// =====================================================================
-
-// Locurile unde se poate face voluntariat (se pot adăuga altele aici).
 const VOLUNTEER_PLACES = [
     'Concordia Casa Alexandra',
     'Concordia Casa Austria',
@@ -14,7 +6,6 @@ const VOLUNTEER_PLACES = [
 ];
 const VOLUNTEER_PLACE_OTHER = '__altele__';
 
-// Cererile de voluntariat au ActivityName de forma „Voluntariat Extern · Loc”.
 function isVolunteeringEntry(row) {
     const noActivity = !row.ActivityId || String(row.ActivityId).trim() === '';
     return noActivity && /^Voluntariat (Intern|Extern)\b/.test(String(row.ActivityName || '').trim());
@@ -24,7 +15,6 @@ function renderQuickVolunteerHours() {
     const host = document.getElementById('quick-volunteer-hours');
     if (!host) return;
 
-    // Fondatorul nu își trimite propriile ore de voluntariat
     if (isOwner) {
         host.innerHTML = '';
         host.style.display = 'none';
@@ -165,7 +155,6 @@ function renderQuickVolunteerHours() {
     });
 }
 
-// Lista cu voluntariatul trimis de utilizator: dată, loc, ore, stare.
 const PARTICIPATION_STATUS_LABELS = {
     Pending: { text: 'În așteptare', cls: 'pending' },
     Approved: { text: 'Aprobat', cls: 'approved' },
@@ -198,7 +187,6 @@ async function loadMyVolunteeringHistory() {
     }
 
     target.innerHTML = rows.map(row => {
-        // „Voluntariat Extern · Loc · 12 dec. 2026” → tip, loc, (dată veche din nume)
         const parts = String(row.ActivityName || '').split(' · ');
         const type = (parts[0] || '').replace('Voluntariat ', '');
         const place = parts[1] || 'Loc nespecificat';
@@ -341,9 +329,7 @@ async function setOrganiserApproval(participationId, nextStatus) {
     }
 }
 
-// Cererile de ore ale elevului (activități + voluntariat), pentru „Detalii ore”.
-// Orele din contoare se calculează în Supabase din aceleași cereri, deci lista și totalurile bat.
-let myHourRequests = null;       // null = încă neîncărcate
+let myHourRequests = null;
 let myHourRequestsLoading = false;
 
 async function loadMyHourRequests() {
@@ -405,7 +391,6 @@ function renderHourRequestGroup(title, rows) {
         </div>`;
 }
 
-// Render total hours (doar pentru voluntari; Owner nu își urmărește orele proprii)
 function renderTotalHours() {
     if (isOwner) return;
 
@@ -414,7 +399,6 @@ function renderTotalHours() {
     const approvedV2 = Number(currentVolunteerHoursApprovedV2 || 0);
     const pendingV2 = Number(currentVolunteerHoursPendingV2 || 0);
 
-    // Totalurile includ și voluntariatul (activități + voluntariat).
     const totalEl = document.getElementById('total-hours-display');
     if (totalEl) totalEl.textContent = formatHours(approved + approvedV2);
     const pendingEl = document.getElementById('pending-hours-display');
@@ -448,7 +432,7 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
     const host = document.getElementById('hours-circles');
     if (!host) return;
 
-    const normalMax = JOURNEY_GOAL_ACTIVITIES; // 100
+    const normalMax = JOURNEY_GOAL_ACTIVITIES;
     const v2Max = 20;
     const pendingMax = 100;
 
@@ -462,12 +446,9 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
             <div class="hours-circles">
                 <div class="hours-circles-visual" style="position: relative;">
                     <svg class="hours-circles-svg" viewBox="0 0 120 120" aria-label="Rezumat ore">
-                        <!-- Tracks -->
                         <circle class="hours-circles-ring-track" cx="60" cy="60" r="46" stroke-width="10"></circle>
                         <circle class="hours-circles-ring-track" cx="60" cy="60" r="36" stroke-width="10"></circle>
                         <circle class="hours-circles-ring-track" cx="60" cy="60" r="26" stroke-width="10"></circle>
-
-                        <!-- Rings -->
                         <circle id="ring-normal" class="hours-circles-ring" cx="60" cy="60" r="46" stroke-width="10" stroke="#22c55e"></circle>
                         <circle id="ring-v2" class="hours-circles-ring" cx="60" cy="60" r="36" stroke-width="10" stroke="#3b82f6"></circle>
                         <circle id="ring-pending" class="hours-circles-ring" cx="60" cy="60" r="26" stroke-width="10" stroke="#f59e0b"></circle>
@@ -520,7 +501,6 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
     setRing('ring-pending', 26, Math.min(safePending, pendingMax), pendingMax);
 
     const center = document.getElementById('circle-center-total');
-    // Centrul arată totalul aprobat: activități + voluntariat (ca și cardul de sus).
     if (center) center.textContent = `${(safeNormal + safeV2).toFixed(1)}h`;
     const centerPending = document.getElementById('circle-center-pending');
     if (centerPending) centerPending.textContent = `${safePending.toFixed(1)}h`;
@@ -533,7 +513,7 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
 }
 
 async function loadCurrentVolunteerHoursFromSupabase() {
-    myHourRequests = null; // „Detalii ore” se reîncarcă la următoarea afișare
+    myHourRequests = null;
     const user = getCurrentUser();
     const email = (user && user.email) ? user.email.trim() : '';
     if (!email) return;
@@ -545,7 +525,6 @@ async function loadCurrentVolunteerHoursFromSupabase() {
             },
         });
         if (!res.ok) {
-            // Backwards-compatible retry if V2 columns don't exist yet
             res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate`, {
                 method: 'GET',
                 headers: {
@@ -575,7 +554,6 @@ async function addPendingHoursForCurrentVolunteer(hoursToAdd) {
 
     await ensureVolunteerRowExistsForCurrentUser();
 
-    // Read current pending hours, then PATCH with new value (avoids requiring SQL RPC)
     try {
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreNeaprobate`, {
             method: 'GET',
@@ -615,7 +593,6 @@ async function addPendingHoursV2ForCurrentVolunteer(hoursToAdd) {
     await ensureVolunteerRowExistsForCurrentUser();
 
     try {
-        // Read current pending hours, then PATCH with new value
         let res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreNeaprobateV2`, {
             method: 'GET',
             headers: {
@@ -682,7 +659,6 @@ async function createPendingParticipationForCurrentUser(activity) {
         });
         if (!res.ok) {
             const text = await res.text();
-            // fallback to OrganiserApproved if column with space does not exist
             payload = {
                 ...payload,
                 [PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK]: 'Pending'
@@ -707,13 +683,9 @@ async function createPendingParticipationForCurrentUser(activity) {
         return;
     }
 
-    // Keep aggregate pending hours in Voluntari for fast display
     await addPendingHoursForCurrentVolunteer(hours);
 }
 
-// Custom pending participation (no ActivityId), used for Voluntariat Intern/Extern.
-// Coloana Participari.DataActivitate (supabase/participari-data.sql). Dacă nu există încă,
-// data se pune în numele cererii, ca fondatorii să o vadă oricum.
 const PARTICIPATION_DATE_COLUMN = 'DataActivitate';
 
 function formatShortDate(iso) {
@@ -755,7 +727,6 @@ async function createCustomPendingParticipation(activityName, hoursValue, dateIs
         if (!res.ok && dateIso) {
             const text = await res.clone().text();
             if (text.includes(PARTICIPATION_DATE_COLUMN)) {
-                // Coloana nu există încă: data merge în nume.
                 const fallback = { ...payload, ActivityName: `${name} · ${formatShortDate(dateIso)}` };
                 delete fallback[PARTICIPATION_DATE_COLUMN];
                 res = await post(fallback);

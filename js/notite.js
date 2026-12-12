@@ -1,15 +1,7 @@
-// =====================================================================
-//  Notițele fondatorilor (tab-ul „Ale mele” la conturile Owner)
-//  Fiecare fondator își vede doar notițele lui (tabelul "notite", cu RLS).
-//  Dacă tabelul nu există încă în Supabase, notițele se țin pe acest dispozitiv.
-//  Se încarcă după fișierele aplicației principale (js/comun.js … js/pornire.js) și folosește: supaFetch, readSession, isOwner,
-//  escapeHtml, SUPABASE_URL.
-// =====================================================================
-
 const NOTITE_TABLE = 'notite';
 const NOTITE_LOCAL_KEY = 'ausf_notite_locale';
 let notiteLista = [];
-let notiteLocale = false; // true = tabelul lipsește, folosim doar dispozitivul
+let notiteLocale = false;
 
 function notiteCitesteLocal() {
     try {
@@ -167,7 +159,6 @@ async function initNotite() {
             return;
         }
 
-        // Modifică: textul devine editabil direct în card
         card.innerHTML = `
             <textarea class="notita-edit" rows="4" maxlength="4000">${escapeHtml(notita.text || '')}</textarea>
             <div class="notita-meta">

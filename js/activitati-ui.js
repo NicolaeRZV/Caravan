@@ -1,11 +1,3 @@
-// =====================================================================
-//  Activitățile, partea de ecran: ferestrele de creare / modificare / înscriere,
-//  alegerea voluntarilor și a departamentelor, lista de participanți, cardurile din tab-uri.
-//  Face parte din aplicația principală (index.html); fișierele din js/ se încarcă
-//  în ordinea din index.html și își folosesc funcțiile unele altora.
-// =====================================================================
-
-// Owner-only: searchable organiser + multi-participant picker for activity modal.
 let activityVolunteerPickersInitialized = false;
 function setupActivityVolunteerPickers() {
     if (activityVolunteerPickersInitialized) return;
@@ -32,7 +24,6 @@ function setupActivityVolunteerPickers() {
     }
 
     function getVolunteerItems() {
-        // allVolunteers is loaded for owner stats; if not loaded yet, it will be fetched on demand
         return (allVolunteers || [])
             .map(v => ({
                 id: v.id,
@@ -122,7 +113,6 @@ function setupActivityVolunteerPickers() {
         if (!allVolunteers || allVolunteers.length === 0) {
             await loadAllVolunteersForOwner();
         }
-        // If user manually types, clear selected email until they pick again
         activityOrganiserSelectedEmail = '';
         organiserEmailInput.value = '';
         renderVolunteerDropdown(organiserDropdown, organiserInput.value, ({ email, name }) => {
@@ -270,7 +260,6 @@ function initActivityDepartmentCheckboxes() {
     updateActivityDeptDropdownLabel();
 }
 
-// Open activity modal
 function openActivityModal(type) {
     const modal = document.getElementById('activity-modal');
     const title = document.getElementById('modal-title');
@@ -304,7 +293,6 @@ function openActivityModal(type) {
     const selectedBox = document.getElementById('activity-participants-selected');
     if (selectedBox) selectedBox.innerHTML = '';
 
-    // Reset checklist link controls
     const activitySpecialCheckbox = document.getElementById('activity-is-checklist-special');
     const activityChecklistSearch = document.getElementById('activity-checklist-search');
     const activityChecklistValue = document.getElementById('activity-checklist-value');
@@ -321,7 +309,6 @@ function openActivityModal(type) {
     closeActivityDepartmentDropdown();
     updateActivityDeptDropdownLabel();
 
-    // Facilitatorul își creează propria activitate: el e organizatorul.
     if (isFacilitator) {
         const me = getCurrentUser();
         const myEmail = (me?.email || '').trim().toLowerCase();
@@ -334,19 +321,15 @@ function openActivityModal(type) {
     modal.classList.add('active');
 }
 
-// Close modal
 function closeModal() {
     document.getElementById('activity-modal').classList.remove('active');
     editingActivityId = null;
 }
 
-// Cine poate modifica / șterge o activitate: fondatorii (orice) și facilitatorul ei.
 function canManageActivity(activity) {
     return !!activity && (isOwner || isMyFacilitatedActivity(activity));
 }
 
-// „Modifică”: același formular ca la creare, completat cu datele activității.
-// Participanții nu se schimbă de aici (se înscriu singuri sau îi adaugă fondatorii).
 function openEditActivityModal(id) {
     const activity = currentActivities.find(a => a.supabase_id === id || a.id === id);
     if (!canManageActivity(activity)) return;
@@ -390,7 +373,6 @@ function openEditActivityModal(id) {
 }
 window.openEditActivityModal = openEditActivityModal;
 
-// Open join activity modal
 function openJoinActivityModal() {
     const modal = document.getElementById('join-activity-modal');
     const listContainer = document.getElementById('join-activity-list');
@@ -427,7 +409,6 @@ function openJoinActivityModal() {
     modal.classList.add('active');
 }
 
-// Select activity for joining
 function selectActivityForJoin(activityId, cardElement) {
     selectedActivityForJoin = currentActivities.find(a => a.supabase_id === activityId);
     const confirmBtn = document.getElementById('confirm-join-btn');
@@ -444,7 +425,6 @@ function selectActivityForJoin(activityId, cardElement) {
     confirmBtn.style.display = 'block';
 }
 
-// Shared join flow (from "My Activities" join modal or quick join on Current Activities)
 async function performJoinActivity(activity, availability) {
     if (!activity) return false;
 
@@ -474,7 +454,6 @@ async function performJoinActivity(activity, availability) {
     return true;
 }
 
-// Confirm joining activity
 async function confirmJoinActivity() {
     if (!selectedActivityForJoin) {
         alert('Alege o activitate.');
@@ -518,7 +497,6 @@ async function confirmQuickJoinActivity() {
 
     showLoading('Te înscriem...');
     try {
-        // No disponibilitate prompt here — optional update only when availability string is passed (My Activities join flow)
         const ok = await performJoinActivity(activity, null);
         if (ok) closeQuickJoinModal();
     } finally {
@@ -526,13 +504,11 @@ async function confirmQuickJoinActivity() {
     }
 }
 
-// Close join modal
 function closeJoinModal() {
     document.getElementById('join-activity-modal').classList.remove('active');
     selectedActivityForJoin = null;
 }
 
-// Participants modal helpers
 async function openParticipantsModal(activity) {
     const modal = document.getElementById('participants-modal');
     const listEl = document.getElementById('participants-list');
@@ -550,7 +526,6 @@ async function openParticipantsModal(activity) {
     } else {
         listEl.innerHTML = '<div class="empty-state"><p>Se încarcă participanții...</p></div>';
         const infoMap = await fetchVolunteerInfoForParticipants(names);
-        // Facilitatorul vede telefoanele participanților la activitățile lui (din Supabase, ausf_participantii_mei).
         if (isFacilitator && typeof telefonParticipantulMeu === 'function' && isMyFacilitatedActivity(activity)) {
             names.forEach(raw => {
                 const key = (raw || '').trim().toLowerCase();
@@ -601,7 +576,6 @@ async function showParticipants(activityId) {
     await openParticipantsModal(activity);
 }
 
-// Set default date to today
 function setDefaultDate() {
     const today = new Date().toISOString().split('T')[0];
     const dateInputs = document.querySelectorAll('input[type="date"]');
@@ -612,7 +586,6 @@ function setDefaultDate() {
     });
 }
 
-// Render current activities
 function renderCurrentActivities() {
     const container = document.getElementById('current-activities-list');
     
@@ -647,7 +620,6 @@ function renderCurrentActivities() {
     `).join('');
 }
 
-// Render my activities
 function renderMyActivities() {
     const container = document.getElementById('my-activities-list');
     

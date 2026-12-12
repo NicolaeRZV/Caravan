@@ -1,11 +1,3 @@
-// =====================================================================
-//  Pornirea aplicației: ce se întâmplă la deschiderea paginii, tab-urile, formularele,
-//  redesenarea ecranului și funcțiile chemate din butoanele din HTML.
-//  Face parte din aplicația principală (index.html); fișierele din js/ se încarcă
-//  în ordinea din index.html și își folosesc funcțiile unele altora.
-// =====================================================================
-
-// Initialize
 document.addEventListener('DOMContentLoaded', async () => {
     const user = requireAuth();
     if (!user) return;
@@ -24,7 +16,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (typeof initSituatie === 'function') await initSituatie();
 });
 
-// Tab switching
 function setupTabs() {
     const tabButtons = document.querySelectorAll('.tab-btn');
     const tabContents = document.querySelectorAll('.tab-content');
@@ -61,7 +52,6 @@ function setupTabs() {
             if (targetEl) targetEl.classList.add('active');
             syncAria(button);
 
-            // On narrow screens, keep the active tab visible in the horizontal strip
             try {
                 button.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
             } catch (e) {
@@ -94,15 +84,12 @@ function setupTabs() {
     if (initiallyActive) syncAria(initiallyActive);
 }
 
-// Setup forms
 function setupForms() {
     initActivityDepartmentCheckboxes();
     setupActivityDepartmentDropdown();
 
-    // Owner-only: Add New Activity - hide if not Owner (Join Activity stays visible for all)
     const addCurrentBtn = document.getElementById('add-current-activity');
     const addCurrentBox = addCurrentBtn?.closest('.action-box');
-    // Fondatorii și facilitatorii pot crea activități.
     if (!isOwner && !isFacilitator) {
         addCurrentBox?.style.setProperty('display', 'none');
     }
@@ -113,14 +100,12 @@ function setupForms() {
         openJoinActivityModal();
     });
 
-    // Activity form submission
     document.getElementById('activity-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const activityType = document.getElementById('modal-title').getAttribute('data-type');
         addActivity(activityType);
     });
 
-    // Close modals
     document.querySelector('.close').addEventListener('click', closeModal);
     document.getElementById('close-join-modal').addEventListener('click', closeJoinModal);
     document.getElementById('activity-modal').addEventListener('click', (e) => {
@@ -130,7 +115,6 @@ function setupForms() {
         if (e.target.id === 'join-activity-modal') closeJoinModal();
     });
 
-    // Participants modal
     const closeParticipantsBtn = document.getElementById('close-participants-modal');
     if (closeParticipantsBtn) {
         closeParticipantsBtn.addEventListener('click', closeParticipantsModal);
@@ -142,7 +126,6 @@ function setupForms() {
         });
     }
 
-    // Owner-only: force-add participant to currently open activity
     const forceAddBtn = document.getElementById('participants-force-add-btn');
     const forceAddInput = document.getElementById('participants-force-add-input');
     if (forceAddBtn && forceAddInput) {
@@ -166,7 +149,6 @@ function setupForms() {
         });
     }
 
-    // Confirm join button
     document.getElementById('confirm-join-btn').addEventListener('click', confirmJoinActivity);
 
     const joinQuickConfirm = document.getElementById('join-quick-confirm-btn');
@@ -182,7 +164,6 @@ function setupForms() {
         });
     }
 
-    // Checklist owner form (add new checklist activity)
     const checklistForm = document.getElementById('checklist-form');
     if (checklistForm) {
         checklistForm.addEventListener('submit', (e) => {
@@ -191,7 +172,6 @@ function setupForms() {
         });
     }
 
-    // Controls for linking an activity to a checklist task (searchable combobox)
     const activitySpecialCheckbox = document.getElementById('activity-is-checklist-special');
     const activityChecklistSearch = document.getElementById('activity-checklist-search');
     if (activitySpecialCheckbox && activityChecklistSearch) {
@@ -207,11 +187,9 @@ function setupForms() {
         });
     }
 
-    // Owner-only: activity modal organiser + participant picker (from Voluntari pool)
     setupActivityVolunteerPickers();
 }
 
-// Render all sections
 function renderAll() {
     renderJourney();
     if (typeof renderSituatie === 'function') renderSituatie();
@@ -224,7 +202,6 @@ function renderAll() {
     applyPersonalProgressVisibility();
 }
 
-// Make functions available globally for onclick handlers
 window.deleteActivity = deleteActivity;
 window.selectActivityForJoin = selectActivityForJoin;
 window.showParticipants = showParticipants;

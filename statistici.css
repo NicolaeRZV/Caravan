@@ -1,10 +1,7 @@
-/* Statistici, istoric și export pentru fondatori (statistici.js) */
-
 .st-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .st-loading { padding: 40px 0; text-align: center; color: var(--muted); }
 .st-section { margin-top: 18px; }
 
-/* Cifrele de sus */
 .st-kpis {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -32,7 +29,6 @@ button.st-kpi:focus-visible { outline: none; box-shadow: var(--ring); }
 .st-kpi--warn { background: var(--sun-50); border-color: #f3d36b; }
 .st-kpi--ok { background: var(--brand-50); border-color: var(--brand-100); }
 
-/* Grafic ore pe luni */
 .st-bars {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -54,7 +50,6 @@ button.st-kpi:focus-visible { outline: none; box-shadow: var(--ring); }
 .st-bar:last-child .st-bar-fill { background: var(--sun); }
 .st-bar-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 6px; white-space: nowrap; }
 
-/* Bare orizontale */
 .st-hbars { display: flex; flex-direction: column; gap: 10px; }
 .st-hbar { display: grid; grid-template-columns: minmax(90px, 38%) 1fr auto; gap: 10px; align-items: center; font-size: 0.88rem; }
 .st-hbar-lbl { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -64,7 +59,6 @@ button.st-kpi:focus-visible { outline: none; box-shadow: var(--ring); }
 
 .st-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
 
-/* Istoric */
 .st-cauta {
     width: 100%;
     margin: 8px 0 4px;
@@ -77,7 +71,6 @@ button.st-kpi:focus-visible { outline: none; box-shadow: var(--ring); }
 .st-cauta:focus { outline: none; border-color: var(--brand); box-shadow: var(--ring); }
 .st-mai-multe { margin-top: 10px; }
 
-/* Export */
 .st-export { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 .st-export .add-btn { padding: 10px 16px; font-size: 0.9rem; }
 .st-export .add-btn:disabled { opacity: .6; cursor: progress; }
@@ -93,6 +86,5 @@ button.st-kpi:focus-visible { outline: none; box-shadow: var(--ring); }
     .st-export .add-btn { flex: 1 1 100%; }
 }
 
-/* Buton „Instalează” (pwa.js) – apare doar pe Android/Chrome când se poate instala */
 #pwa-install-btn[hidden] { display: none !important; }
 #pwa-install-btn { white-space: nowrap; }

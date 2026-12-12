@@ -1,19 +1,9 @@
-// =====================================================================
-//  Statistici, istoric și export pentru fondatori (Etapa 4).
-//  Folosește din Supabase (supabase/istoric-statistici.sql):
-//   • funcția ausf_statistici()  → cifrele de sus și graficele
-//   • tabelul ausf_istoric       → cine a aprobat / respins și când
-//  Exportul CSV citește direct tabelele (doar fondatorii le văd pe toate).
-//  Se încarcă după fișierele aplicației principale (js/comun.js … js/pornire.js) și folosește: supaFetch, SUPABASE_URL, isOwner,
-//  allVolunteers, escapeHtml, formatHours, goToTab.
-// =====================================================================
-
 const ST_PAGINA_ISTORIC = 30;
 
-let stDate = null;          // rezultatul ausf_statistici()
+let stDate = null;
 let stIstoric = [];
-let stIstoricGata = false;  // nu mai sunt rânduri de încărcat
-let stIndisponibil = false; // SQL-ul nu e rulat încă
+let stIstoricGata = false;
+let stIndisponibil = false;
 let stIncarcat = false;
 let stFiltru = '';
 
@@ -35,7 +25,6 @@ function stNr(n) {
     return Number(n || 0).toLocaleString('ro-RO', { maximumFractionDigits: 1 });
 }
 
-// ---------- Încărcare ----------
 async function stIncarcaStatistici() {
     const res = await supaFetch(`${SUPABASE_URL}/rest/v1/rpc/ausf_statistici`, {
         method: 'POST',
@@ -85,7 +74,6 @@ async function stIncarcaTot() {
     stRender();
 }
 
-// ---------- Desenare ----------
 function stCard(valoare, eticheta, opt = {}) {
     const cls = ['st-kpi', opt.ton ? `st-kpi--${opt.ton}` : ''].join(' ');
     const tag = opt.tab ? 'button' : 'div';
@@ -256,18 +244,16 @@ function stRender() {
     stRenderIstoric();
 }
 
-// ---------- Export CSV ----------
 function stCsvCelula(v) {
     if (v === null || v === undefined) return '';
     let s = typeof v === 'object' ? JSON.stringify(v) : String(v);
-    if (/^[=+\-@]/.test(s)) s = `'${s}`; // nu lăsa Excel să interpreteze formule
+    if (/^[=+\-@]/.test(s)) s = `'${s}`;
     return /[";\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 function stDescarcaCsv(nume, coloane, randuri) {
     const linii = [coloane.map(c => stCsvCelula(c.titlu)).join(';')]
         .concat(randuri.map(r => coloane.map(c => stCsvCelula(c.val(r))).join(';')));
-    // BOM + „;” ca Excel în română să deschidă corect diacriticele și coloanele.
     const blob = new Blob(['﻿' + linii.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -371,14 +357,12 @@ async function stExporta(cheie, btn) {
     }
 }
 
-// ---------- Pornire ----------
 async function initStatistici() {
     if (typeof isOwner === 'undefined' || !isOwner) return;
     const panel = document.getElementById('statistici');
     if (!panel || panel.dataset.stInit) return;
     panel.dataset.stInit = '1';
 
-    // Se încarcă prima dată când fondatorul deschide tab-ul.
     const tabBtn = document.querySelector('.tab-btn[data-tab="statistici"]');
     if (tabBtn) tabBtn.addEventListener('click', () => { if (!stIncarcat) stIncarcaTot(); });
     if (panel.classList.contains('active')) stIncarcaTot();
@@ -412,8 +396,6 @@ async function initStatistici() {
     });
 }
 
-// Pornește singur când js/cont.js marchează contul ca fondator (body.is-owner),
-// fără să fie nevoie de modificări în restul aplicației.
 (function () {
     const porneste = () => {
         if (document.body.classList.contains('is-owner')) initStatistici();

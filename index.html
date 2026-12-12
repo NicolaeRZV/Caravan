@@ -52,8 +52,6 @@
     </header>
 
     <main class="app-main">
-        <!-- Parcursul elevului, sau situația asociației când Privilegii este Owner (js/parcurs.js → renderJourney). -->
-        <!-- Rezumatul de sus: apare doar pe prima pagină (Activități) și se poate minimiza (js/rezumat.js). -->
         <div class="rezumat" id="rezumat">
             <button type="button" class="rezumat-toggle" id="rezumat-toggle" aria-controls="journey" aria-expanded="true">
                 <span class="rezumat-titlu"><span class="rez-owner">📊 Situația asociației</span><span class="rez-elev">🧭 Parcursul meu</span></span>
@@ -77,7 +75,6 @@
             <button class="tab-btn owner-only" data-tab="statistici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg><span>Statistici</span></button>
         </nav>
 
-        <!-- Current Activities Tab -->
         <div class="tab-content active" id="current-activities">
             <div class="content-box">
                 <div class="section-header">
@@ -86,7 +83,6 @@
                 </div>
                 <div class="activities-container">
                     <div class="activities-grid" id="current-activities-list">
-                        <!-- Activities will be populated here -->
                     </div>
                 </div>
                 <div class="action-box">
@@ -99,7 +95,6 @@
             </div>
         </div>
 
-        <!-- My Activities Tab -->
         <div class="tab-content" id="my-activities">
             <div class="content-box">
                 <div class="section-header not-owner">
@@ -128,7 +123,6 @@
                 </div>
                 <div class="activities-container not-owner">
                     <div class="activities-grid" id="my-activities-list">
-                        <!-- Activities will be populated here -->
                     </div>
                 </div>
                 <div class="action-box not-owner">
@@ -140,7 +134,6 @@
             </div>
         </div>
 
-        <!-- My activitys Tab -->
         <div class="tab-content" id="my-activitys">
             <div class="content-box">
                 <div class="section-header">
@@ -153,13 +146,11 @@
                         <p class="box-subtitle">După confirmare, orele merg la fondatori pentru aprobarea finală</p>
                     </div>
                     <div class="history-content" id="my-activitys-list">
-                        <!-- Presence approvals will be rendered here -->
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Checklist Tab -->
         <div class="tab-content" id="checklist">
             <div class="content-box">
                 <div class="section-header">
@@ -177,7 +168,6 @@
                         <p class="box-subtitle">Numărul arată câți elevi au terminat sarcina</p>
                     </div>
                     <div class="history-content" id="checklist-list">
-                        <!-- Checklist activities will be rendered here -->
                     </div>
                 </div>
                 <div class="form-box owner-only" id="checklist-owner-box">
@@ -202,7 +192,6 @@
             </div>
         </div>
 
-        <!-- Total Hours Tab -->
         <div class="tab-content not-owner" id="total-hours">
             <div class="content-box">
                 <div class="section-header personal-progress">
@@ -246,14 +235,11 @@
                         <h3>Detalii ore</h3>
                     </div>
                     <div class="breakdown-content" id="hours-breakdown">
-                        <!-- Hours breakdown will be shown here -->
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Cotizație -->
-        <!-- Hackathon + certificat (hackathon.js) -->
         <div class="tab-content not-facilitator" id="hackathon">
             <div class="content-box">
                 <div class="section-header">
@@ -325,7 +311,6 @@
                 </div>
 
                 <div class="cotizatie-status not-owner" id="cotizatie-status">
-                    <!-- statusul (la zi / restanță) apare aici -->
                 </div>
 
                 <div class="form-box not-owner">
@@ -406,11 +391,8 @@
             </div>
         </div>
 
-        <!-- Owner-only Volunteer Stats Tab -->
-        <!-- Participanți (facilitatori și fondatori): checklistul fiecărui elev -->
         <div class="tab-content facilitator-only" id="participanti" style="display:none">
             <div class="content-box">
-                <!-- Doar facilitatori: activitățile lor, cu participanții și telefoanele (situatie.js) -->
                 <div id="fac-activitati" class="fac-activitati" hidden></div>
                 <div class="section-header">
                     <h2>Participanți</h2>
@@ -424,7 +406,6 @@
             </div>
         </div>
 
-        <!-- Statistici, istoric și export (statistici.js) -->
         <div class="tab-content owner-only" id="statistici">
             <div class="content-box" id="st-root"></div>
         </div>
@@ -472,14 +453,12 @@
                     </div>
                     <div id="volunteer-approve-all"></div>
                     <div class="history-content" id="volunteer-stats-content">
-                        <!-- Volunteer stats will be rendered here -->
                     </div>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- Modal for adding activities -->
     <div class="modal" id="activity-modal">
         <div class="modal-content">
             <span class="close">&times;</span>
@@ -577,13 +556,11 @@
         </div>
     </div>
 
-    <!-- Modal for joining activities -->
     <div class="modal" id="join-activity-modal">
         <div class="modal-content">
             <span class="close" id="close-join-modal">&times;</span>
             <h2>Înscrie-te la o activitate</h2>
             <div id="join-activity-list" style="max-height: 400px; overflow-y: auto; margin-bottom: 20px;">
-                <!-- Activities will be populated here -->
             </div>
             <div class="form-group" style="margin-bottom: 14px;">
                 <label for="join-availability">
@@ -602,7 +579,6 @@
         </div>
     </div>
 
-    <!-- Quick join from Current Activities tab -->
     <div class="modal" id="join-activity-quick-modal">
         <div class="modal-content modal-content--compact">
             <span class="close" id="close-join-quick-modal">&times;</span>
@@ -616,7 +592,6 @@
         </div>
     </div>
 
-    <!-- Modal for viewing participants -->
     <div class="modal" id="participants-modal">
         <div class="modal-content">
             <span class="close" id="close-participants-modal">&times;</span>
@@ -635,19 +610,16 @@
                 </div>
             </div>
             <div id="participants-list">
-                <!-- Participants will be listed here -->
             </div>
         </div>
     </div>
 
-    <!-- Global loading overlay -->
     <div id="loading-overlay" class="loading-overlay">
         <div class="loading-spinner"></div>
         <p class="loading-text">Se încarcă...</p>
     </div>
 
     <script src="js/supabase-api.js?v=20"></script>
-    <!-- Aplicația principală, împărțită pe teme (ordinea contează) -->
     <script src="js/comun.js?v=20"></script>
     <script src="js/cont.js?v=20"></script>
     <script src="js/activitati.js?v=20"></script>
@@ -657,7 +629,6 @@
     <script src="js/parcurs.js?v=20"></script>
     <script src="js/fondatori.js?v=20"></script>
     <script src="js/pornire.js?v=20"></script>
-    <!-- Module adăugate ulterior -->
     <script src="js/cotizatie.js?v=21"></script>
     <script src="js/hackathon.js?v=20"></script>
     <script src="js/notite.js?v=20"></script>
@@ -667,4 +638,3 @@
     <script src="js/rezumat.js?v=1"></script>
 </body>
 </html>
-

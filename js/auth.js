@@ -1,6 +1,3 @@
-// Pagina de autentificare: intrare în cont, cont nou, parolă uitată.
-// Comunicarea cu Supabase e în supabase-api.js.
-
 function showLoading(message) {
   const overlay = document.getElementById("loading-overlay");
   if (!overlay) return;
@@ -39,7 +36,6 @@ function pendingConfirmText(email) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  // Deja logat? Mergi direct în aplicație.
   if (await getValidSession()) {
     window.location.href = "index.html";
     return;
@@ -50,7 +46,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const errorEl = $("auth-error");
   const infoEl = $("auth-info");
 
-  // Linkul de confirmare din email aduce înapoi pe această pagină.
   let confirmedFromLink = false;
   if (/type=signup|access_token=/.test(window.location.hash)) {
     clearPendingConfirm();
@@ -68,7 +63,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     return true;
   }
 
-  let mode = "signin"; // "signin" | "signup" | "forgot"
+  let mode = "signin";
 
   const texts = {
     signin: { title: "Intră în cont", button: "Intră în cont", helper: "Nu ai cont?", toggle: "Creează unul" },
@@ -188,13 +183,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   showPending();
 });
 
-// Telefonul se salvează ca text, doar cifre: „0712 345 678” / „+40 712-345-678” → „0712345678”.
-// Numerele din alte țări își păstrează „+” în față.
 function normalizePhone(raw) {
   let p = String(raw || "").replace(/[\s.\-()\/]/g, "");
   if (p.startsWith("00")) p = "+" + p.slice(2);
   if (p.startsWith("+40")) p = "0" + p.slice(3);
-  if (/^7\d{8}$/.test(p)) p = "0" + p; // zeroul din față lipsă
+  if (/^7\d{8}$/.test(p)) p = "0" + p;
   return p;
 }
 
@@ -202,7 +195,6 @@ function isValidPhone(p) {
   return /^0\d{9}$/.test(p) || /^\+\d{8,15}$/.test(p);
 }
 
-// După intrarea în cont: ne asigurăm că există rândul din Voluntari, cu nume și telefon.
 async function afterLogin(session) {
   try {
     await ensureVolunteerProfile(session.user);
@@ -225,7 +217,6 @@ async function ensureVolunteerProfile(user) {
   const rows = await checkRes.json();
 
   if (rows && rows[0]) {
-    // Completează telefonul doar dacă lipsește.
     if (phone && !rows[0].Telefon) {
       await supaFetch(`${base}?id=eq.${rows[0].id}`, {
         method: "PATCH",
@@ -236,7 +227,6 @@ async function ensureVolunteerProfile(user) {
     return;
   }
 
-  // Rând nou: 0 ore și rang „Voluntar" (regulile RLS nu permit altceva la creare).
   const insertRes = await supaFetch(base, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

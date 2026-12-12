@@ -1,15 +1,6 @@
-// Legătura comună cu Supabase: sesiunea utilizatorului + cereri autentificate.
-// Se încarcă ÎNAINTEA celorlalte scripturi (login.html, index.html, reset.html).
-//
-// Important: cheia de mai jos este cea PUBLICĂ (publishable). E în regulă să fie în cod
-// DOAR dacă regulile RLS din Supabase sunt active (vezi supabase/rls.sql).
-// Cererile trimit tokenul utilizatorului logat, ca serverul să știe CINE face cererea.
-
 const SUPABASE_URL = "https://gtkxleuxhjcmxagfctgb.supabase.co";
 const SUPABASE_KEY = "sb_publishable_EFavNA6eM6-uC4FaHTsZNA_3ZlqOVYc";
 const AUTH_STORAGE_KEY = "ausf_auth";
-
-// ---------- Sesiunea ----------
 
 function readSession() {
   try {
@@ -37,7 +28,6 @@ function clearSession() {
   localStorage.removeItem(AUTH_STORAGE_KEY);
 }
 
-// Citește data de expirare (în secunde) direct din token.
 function tokenExpiry(token) {
   try {
     const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
@@ -49,7 +39,6 @@ function tokenExpiry(token) {
 
 let refreshInFlight = null;
 
-// Cere un token nou folosind refresh_token (o singură cerere, chiar dacă sunt mai multe în paralel).
 function refreshSession() {
   if (refreshInFlight) return refreshInFlight;
   refreshInFlight = (async () => {
@@ -71,7 +60,6 @@ function refreshSession() {
   return refreshInFlight;
 }
 
-// Returnează o sesiune validă (reînnoită dacă expiră în mai puțin de un minut), sau null.
 async function getValidSession() {
   const s = readSession();
   if (!s) return null;
@@ -87,10 +75,6 @@ function goToLogin() {
   }
 }
 
-// ---------- Cereri către Supabase ----------
-
-// Înlocuiește fetch() pentru Supabase: pune automat cheia publică și tokenul utilizatorului.
-// Dacă tokenul a expirat, îl reînnoiește și repetă cererea o dată.
 async function supaFetch(url, options = {}) {
   const session = await getValidSession();
   if (!session) {
@@ -117,8 +101,6 @@ async function supaFetch(url, options = {}) {
   return res;
 }
 
-// ---------- Autentificare ----------
-
 async function authRequest(path, body, token) {
   const res = await fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
     method: path === "user" ? "PUT" : "POST",
@@ -133,12 +115,10 @@ async function authRequest(path, body, token) {
   try {
     data = await res.json();
   } catch {
-    // fără corp JSON
   }
   return { ok: res.ok, status: res.status, data };
 }
 
-// Transformă erorile Supabase în mesaje pe înțeles, în română.
 function authErrorMessage(data, fallback) {
   const code = (data && (data.error_code || data.code || data.error)) || "";
   const msg = ((data && (data.msg || data.message || data.error_description)) || "").toLowerCase();
@@ -173,9 +153,6 @@ async function apiSignIn(email, password) {
   return { session: saveSession(r.data) };
 }
 
-// Întoarce { session } dacă se poate intra direct, sau { needsConfirmation: true }
-// dacă Supabase cere confirmarea emailului.
-// Un email folosit deja nu creează un al doilea cont: { error, pendingEmail? }.
 async function apiSignUp(email, password, name, phone) {
   const redirect = encodeURIComponent(pageUrl("login.html"));
   const r = await authRequest(`signup?redirect_to=${redirect}`, { email, password, data: { name, phone } });
@@ -184,11 +161,9 @@ async function apiSignUp(email, password, name, phone) {
 
   const user = (r.data && r.data.user) || r.data || {};
   const identities = user.identities;
-  // Cont deja confirmat: Supabase răspunde cu succes și cu lista de identități goală.
   if (user.email_confirmed_at || (Array.isArray(identities) && identities.length === 0)) {
     return { error: "Există deja un cont cu acest email. Intră în cont sau folosește „Ai uitat parola?”." };
   }
-  // Cont creat mai demult și încă neconfirmat: nu se face un cont nou.
   const created = Date.parse(user.created_at || "");
   if (Number.isFinite(created) && Date.now() - created > 60 * 1000) {
     return {
@@ -222,12 +197,10 @@ async function apiSignOut() {
         headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${s.access_token}` },
       });
     } catch {
-      // ieșirea locală e suficientă dacă serverul nu răspunde
     }
   }
 }
 
-// Adresa completă a unei pagini din același folder (pentru linkurile din emailuri).
 function pageUrl(file) {
   return new URL(file, window.location.href).href.split("#")[0].split("?")[0];
 }

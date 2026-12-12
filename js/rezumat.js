@@ -1,9 +1,3 @@
-// =====================================================================
-//  Rezumatul de sus (parcursul elevului / situația asociației)
-//  • apare doar pe prima pagină (tab-ul Activități);
-//  • se poate minimiza; alegerea se ține minte pe telefon (localStorage).
-// =====================================================================
-
 (function () {
     const PRIMA_PAGINA = 'current-activities';
     const CHEIE = 'ausf-rezumat-minimizat';
@@ -30,11 +24,10 @@
         if (btn) {
             btn.addEventListener('click', () => {
                 const minimizat = localStorage.getItem(CHEIE) === '1';
-                try { localStorage.setItem(CHEIE, minimizat ? '0' : '1'); } catch (e) { /* mod privat */ }
+                try { localStorage.setItem(CHEIE, minimizat ? '0' : '1'); } catch (e) {  }
                 actualizeaza();
             });
         }
-        // Orice schimbare de tab (click sau goToTab) trece prin butoanele .tab-btn.
         document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => setTimeout(actualizeaza, 0)));
         actualizeaza();
     });

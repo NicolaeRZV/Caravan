@@ -1,5 +1,3 @@
-// Înregistrează service worker-ul (sw.js) ca aplicația să poată fi instalată pe telefon.
-// Pe Android/Chrome apare și un buton „Instalează aplicația” în meniul utilizatorului.
 (function () {
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', () => {

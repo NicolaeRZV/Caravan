@@ -1,10 +1,3 @@
-// =====================================================================
-//  Checklistul: sarcinile din ChecklistACTIVITYS, legătura cu activitățile și bifarea automată.
-//  Face parte din aplicația principală (index.html); fișierele din js/ se încarcă
-//  în ordinea din index.html și își folosesc funcțiile unele altora.
-// =====================================================================
-
-// Load checklist activities from Supabase (ChecklistACTIVITYS)
 async function loadChecklistFromSupabase() {
     try {
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_CHECKLIST_TABLE}?select=*`, {
@@ -43,7 +36,6 @@ async function loadChecklistFromSupabase() {
             const finishedEmailsLower = finishedList.map(x => x.toLowerCase());
             const inProgressEmailsLower = inProgressList.map(x => x.toLowerCase());
 
-            // Build global completion counts per email (only finished, not in-progress)
             finishedEmailsLower.forEach(email => {
                 if (!email) return;
                 if (!checklistCompletionCounts[email]) {
@@ -68,7 +60,6 @@ async function loadChecklistFromSupabase() {
             };
         });
 
-        // Refresh searchable combobox
         setupChecklistSearchable();
     } catch (err) {
         console.error('Error loading checklist activities from Supabase', err);
@@ -78,7 +69,6 @@ async function loadChecklistFromSupabase() {
     }
 }
 
-// Searchable checklist combobox for linking activity to checklist task
 let checklistSearchableInitialized = false;
 function setupChecklistSearchable() {
     const searchInput = document.getElementById('activity-checklist-search');
@@ -143,7 +133,6 @@ function setupChecklistSearchable() {
         });
     }
 
-    // Sync disabled state and clear when checkbox toggles (runs every time)
     if (specialCheckbox) {
         searchInput.disabled = !specialCheckbox.checked;
         if (!specialCheckbox.checked) {
@@ -153,7 +142,6 @@ function setupChecklistSearchable() {
     }
 }
 
-// Add a new checklist activity (owner only) to ChecklistACTIVITYS table
 async function addChecklistActivity() {
     if (!isOwner) {
         console.warn('Only owners can add checklist activities');
@@ -192,14 +180,12 @@ async function addChecklistActivity() {
         await loadChecklistFromSupabase();
         renderChecklist();
 
-        // Reset form fields
         nameInput.value = '';
     } finally {
         hideLoading();
     }
 }
 
-// When a user joins a special activity, mark the linked checklist task as done for them
 async function markChecklistDoneForActivity(activity) {
     const user = getCurrentUser();
     if (!user || !user.email || !activity || !activity.specialChecklistName) return;
@@ -229,17 +215,13 @@ async function markChecklistDoneForActivity(activity) {
     let newInProgress = [...inProgressList];
 
     if (item.required2) {
-        // Requires 2 participations: first goes to In progress, second moves to Finisshed list
         if (inProgressIndex >= 0) {
-            // Already in progress -> move to finished
             newInProgress.splice(inProgressIndex, 1);
             newFinished.push(email);
         } else {
-            // First participation -> add to in progress
             newInProgress.push(email);
         }
     } else {
-        // Single participation -> add directly to finished
         newFinished.push(email);
     }
 
@@ -273,7 +255,6 @@ async function markChecklistDoneForActivity(activity) {
     }
 }
 
-// Render checklist activities
 function renderChecklist() {
     const container = document.getElementById('checklist-list');
     if (!container) return;
@@ -292,7 +273,6 @@ function renderChecklist() {
 
         let checkIcon = isOwner ? '📋' : '⬜';
         if (isFacilitator) {
-            // Facilitatorii au terminat deja programul: totul apare bifat.
             return `
             <div class="checklist-item checklist-item-completed">
                 <div class="checklist-main">
@@ -302,11 +282,10 @@ function renderChecklist() {
             </div>`;
         }
         if (isOwner) {
-            // fondatorii doar supraveghează; nu au checklist personal
         } else if (item.isCompletedByCurrentUser) {
             checkIcon = '✅';
         } else if (item.isInProgressByCurrentUser && item.required2) {
-            checkIcon = '🔄'; // In progress (1/2)
+            checkIcon = '🔄';
         }
 
         const metaText = isOwner
@@ -319,7 +298,6 @@ function renderChecklist() {
                     : `Necesită 2 participări`)
                 : ``);
 
-        // Elevul își bifează singur sarcinile (situatie.js → comutaBifaChecklist).
         const bifaLabel = item.isCompletedByCurrentUser ? 'Debifează' : 'Bifează';
         const checkEl = isOwner
             ? `<span class="checklist-check">${checkIcon}</span>`

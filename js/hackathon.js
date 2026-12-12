@@ -1,15 +1,3 @@
-// =====================================================================
-//  Hackathon și certificat (Etapa 3). Tabele: hackathoane, hackathon_inscrieri,
-//  certificate (supabase/hackathon.sql).
-//   • Elevul vede sesiunile, se înscrie de la 90 de ore (din care 20 de voluntariat), își vede orele
-//     de hackathon și certificatul (când e emis).
-//   • Fondatorii creează sesiuni, deschid/închid înscrierile, trec orele
-//     de hackathon (se adaugă la activități) și emit certificatele.
-//  Se încarcă după fișierele aplicației principale (js/comun.js … js/pornire.js) și folosește: supaFetch, readSession, isOwner,
-//  allVolunteers, loadAllVolunteersForOwner, escapeHtml, formatHours,
-//  formatShortDate, getNextHackathonSession, renderJourney, showLoading, hideLoading.
-// =====================================================================
-
 const HK_TABLE_SESIUNI = 'hackathoane';
 const HK_TABLE_INSCRIERI = 'hackathon_inscrieri';
 const HK_TABLE_CERTIFICATE = 'certificate';
@@ -19,11 +7,10 @@ const HK_ORE_IMPLICITE = 20;
 
 let hkSesiuni = [];
 let hkInscrierileMele = [];
-let hkToateInscrierile = []; // doar fondatori
-let hkCertificate = [];      // al meu (elev) sau toate (fondator)
-let hkIndisponibil = false;  // tabelele nu există încă în Supabase
+let hkToateInscrierile = [];
+let hkCertificate = [];
+let hkIndisponibil = false;
 
-// Folosite și de bara de progres (js/parcurs.js → renderJourney).
 let hackathonOreMele = 0;
 let certificatulMeu = null;
 
@@ -55,13 +42,11 @@ async function hkSend(method, path, body) {
     if (!res.ok) {
         const text = await res.text();
         let msg = '';
-        try { msg = JSON.parse(text).message || ''; } catch { /* text simplu */ }
+        try { msg = JSON.parse(text).message || ''; } catch {  }
         throw new Error(msg || `Eroare ${res.status}`);
     }
     return res.json().catch(() => null);
 }
-
-// ---------- Ore ----------
 
 function hkOreAprobateMele() {
     return Number(currentVolunteerHoursApproved || 0) + Number(currentVolunteerHoursApprovedV2 || 0);
@@ -91,8 +76,6 @@ function hkBadge(status) {
     return `<span class="vol-status vol-status--${s.cls}">${escapeHtml(s.text)}</span>`;
 }
 
-// ---------- Încărcare ----------
-
 async function hkIncarca() {
     hkIndisponibil = false;
     const email = hkEmail();
@@ -111,8 +94,6 @@ async function hkIncarca() {
         .reduce((sum, i) => sum + Number(i.ore_aprobate || 0), 0);
     certificatulMeu = hkCertificate.find(c => String(c.email || '').toLowerCase() === email) || null;
 }
-
-// ---------- Acțiuni elev ----------
 
 async function hkInscrie(sesiuneId) {
     showLoading('Te înscriem la hackathon...');
@@ -145,8 +126,6 @@ async function hkRetrage(inscriereId) {
         hideLoading();
     }
 }
-
-// ---------- Acțiuni fondatori ----------
 
 async function hkCreeazaSesiune(e) {
     e.preventDefault();
@@ -234,8 +213,6 @@ async function hkEmiteCertificat(email) {
         hideLoading();
     }
 }
-
-// ---------- Afișare: elev ----------
 
 function hkRenderElev() {
     const host = document.getElementById('hk-elev');
@@ -366,8 +343,6 @@ function hkRenderElev() {
     `;
 }
 
-// ---------- Afișare: fondatori ----------
-
 function hkUmpleFormularSesiune() {
     const sezonEl = document.getElementById('hk-nou-sezon');
     const numeEl = document.getElementById('hk-nou-nume');
@@ -427,7 +402,6 @@ function hkRenderFondatori() {
         }).join('')
         : '<div class="vol-history-empty">Nu există încă nicio sesiune de hackathon.</div>';
 
-    // Certificate: eligibili (≥ 120 de ore, fără certificat) și emise.
     const emise = new Set(hkCertificate.map(c => String(c.email).toLowerCase()));
     const eligibili = (allVolunteers || [])
         .filter(v => hkOreVoluntar(v) >= HK_ORE_CERTIFICAT && !emise.has(String(v.Email || '').trim().toLowerCase()));
@@ -472,8 +446,6 @@ async function hkReincarca() {
     await hkIncarca();
     hkRenderTot();
 }
-
-// ---------- Pornire ----------
 
 async function initHackathon() {
     const root = document.getElementById('hackathon');

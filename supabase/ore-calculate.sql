@@ -1,34 +1,5 @@
--- =====================================================================
---  Caravan / AUSF – Orele se calculează DIRECT din cereri (Etapa 5)
---  Se rulează O SINGURĂ DATĂ în Supabase → SQL Editor, după toate celelalte.
---
---  Înainte: orele erau ținute de două ori, în cereri (Participari) și în
---  contoarele din Voluntari (OreVoluntariat, OreNeaprobate, OreAprobateV2,
---  OreNeaprobateV2). Aplicația aduna / scădea la contoare; dacă o operație
---  se întrerupea, cele două nu mai băteau.
---  Acum: contoarele sunt recalculate de baza de date din cereri (+ orele de
---  hackathon), la fiecare schimbare. Orice valoare trimisă de aplicație în
---  contoare e înlocuită cu cea calculată. Aplicația nu trebuie schimbată.
---
---  Mai face:
---   • orele pot avea zecimale (ex. 1,5 ore de voluntariat), în cereri și contoare;
---   • regula hackathonului: minim 90 de ore aprobate ÎN TOTAL, din care
---     minim 20 de ore de VOLUNTARIAT.
---
---  Date: nu șterge nimic. Recalculează o dată contoarele tuturor voluntarilor
---  (un contor care nu se potrivea cu cererile primește valoarea corectă;
---  schimbarea apare în istoricul aprobărilor).
---
---  De știut: orele adăugate de mână direct în contoare (fără cerere) nu mai
---  rămân. Pentru ore vechi (ex. din Vic), adăugați o cerere aprobată, de ex.
---  ActivityName = 'Ore transferate din Vic', Status = 'Approved'.
--- =====================================================================
-
 begin;
 
--- ---------- 1. Orele pot avea zecimale ----------
--- Regula de înscriere a voluntarului cerea OreVoluntariat = 0; nu mai e nevoie
--- (contoarele le pune baza de date), iar regula ar bloca schimbarea tipului.
 drop policy if exists ausf_voluntari_insert on public."Voluntari";
 
 alter table public."Participari" alter column "Hours" type numeric(6,1);
@@ -48,9 +19,6 @@ create policy ausf_voluntari_insert on public."Voluntari"
     )
   );
 
--- ---------- 2. Calculul ----------
--- Voluntariat = cerere fără activitate, cu numele „Voluntariat Intern/Extern…”
--- (aceeași regulă ca isVolunteeringEntry din js/ore.js). Restul = activități.
 create or replace function public.ausf_e_voluntariat(p_activity_id bigint, p_nume text)
 returns boolean language sql immutable set search_path = public as $$
   select p_activity_id is null
@@ -84,9 +52,6 @@ language sql stable security definer set search_path = public as $$
   from p
 $$;
 
--- Contoarele din Voluntari primesc mereu valorile calculate.
--- Numele „ausf_voluntari_ore” e ales ca să ruleze DUPĂ „ausf_voluntari_guard”
--- (Postgres rulează declanșatoarele în ordine alfabetică).
 create or replace function public.ausf_voluntari_ore()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare c record;
@@ -105,8 +70,6 @@ create trigger ausf_voluntari_ore
   before insert or update on public."Voluntari"
   for each row execute function public.ausf_voluntari_ore();
 
--- Reîmprospătează contoarele unui voluntar (rândul e „atins”, iar
--- declanșatorul de mai sus pune valorile calculate).
 create or replace function public.ausf_ore_reimprospateaza(p_email text)
 returns void language plpgsql security definer set search_path = public as $$
 begin
@@ -121,7 +84,6 @@ $$;
 
 revoke all on function public.ausf_ore_reimprospateaza(text) from public, anon, authenticated;
 
--- După orice schimbare în cereri: recalculează pentru voluntarul vizat.
 create or replace function public.ausf_participari_ore()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -141,8 +103,6 @@ create trigger ausf_participari_ore
   after insert or update or delete on public."Participari"
   for each row execute function public.ausf_participari_ore();
 
--- Hackathon: în loc să adune diferența la OreVoluntariat, recalculează.
--- (Același nume de funcție, deci declanșatorul existent o folosește pe cea nouă.)
 create or replace function public.ausf_hk_sync_hours()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -156,8 +116,6 @@ begin
 end;
 $$;
 
--- ---------- 3. Regula hackathonului ----------
--- Minim 90 de ore aprobate în total, din care minim 20 de voluntariat.
 create or replace function public.ausf_hk_before_insert()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare
@@ -188,14 +146,12 @@ begin
 end;
 $$;
 
--- ---------- 4. Funcțiile de tip trigger nu se apelează direct ----------
 revoke all on function public.ausf_voluntari_ore() from public, anon, authenticated;
 revoke all on function public.ausf_participari_ore() from public, anon, authenticated;
 revoke all on function public.ausf_hk_sync_hours() from public, anon, authenticated;
 revoke all on function public.ausf_hk_before_insert() from public, anon, authenticated;
 revoke all on function public.ausf_ore_calculate(text) from public, anon, authenticated;
 
--- ---------- 5. Recalculare o dată pentru toți ----------
 update public."Voluntari" set "OreVoluntariat" = "OreVoluntariat";
 
 commit;

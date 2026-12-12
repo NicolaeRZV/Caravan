@@ -1,6 +1,3 @@
-// Service worker: face aplicația instalabilă pe telefon și o deschide și fără internet.
-// Regula: întâi rețeaua (ca fondatorii și elevii să vadă mereu versiunea nouă),
-// iar dacă nu e internet, copia salvată. Datele din Supabase NU se salvează aici.
 const CACHE = 'ausf-v2';
 const ESENTIALE = [
   './', './index.html', './login.html', './reset.html',
@@ -24,7 +21,6 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
-  // Doar fișierele aplicației (nu Supabase sau alte site-uri), doar citiri.
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
 
   event.respondWith(

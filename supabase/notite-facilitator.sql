@@ -1,13 +1,5 @@
--- =====================================================================
---  Caravan / AUSF – Notițele fondatorilor + departamentul „Activism civic”
---  Se rulează O SINGURĂ DATĂ în Supabase → SQL Editor.
---  Nu șterge date. Partea 2 doar redenumește un departament.
--- =====================================================================
-
 begin;
 
--- ---------- 1. Notițele fondatorilor ----------
--- Fiecare fondator își vede, adaugă, modifică și șterge doar notițele lui.
 create table if not exists public.notite (
   id            bigint generated always as identity primary key,
   email         text not null default public.ausf_my_email(),
@@ -41,7 +33,6 @@ create policy ausf_notite_delete on public.notite
   for delete to authenticated
   using (lower(email) = public.ausf_my_email() and public.ausf_is_owner());
 
--- Emailul e mereu al celui logat; data modificării se pune singură.
 create or replace function public.ausf_notite_guard()
 returns trigger language plpgsql as $$
 begin
@@ -62,14 +53,8 @@ create trigger ausf_notite_guard
   before insert or update on public.notite
   for each row execute function public.ausf_notite_guard();
 
--- ---------- 2. „Activitati ciclism” devine „Activism civic” ----------
--- Aplicația citește oricum numele vechi ca „Activism civic”; asta doar curăță datele din Voluntari.
 update public."Voluntari"
    set "Departament" = 'Activism civic'
  where "Departament" = 'Activitati ciclism';
-
--- Activitățile vechi cu „Activitati ciclism” rămân așa în tabel (regula de protecție
--- a tabelului Activitati nu permite modificarea lor de aici); aplicația le afișează
--- oricum ca „Activism civic”, iar la prima salvare primesc numele nou.
 
 commit;

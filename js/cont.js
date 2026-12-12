@@ -1,17 +1,8 @@
-// =====================================================================
-//  Contul utilizatorului logat: sesiunea, deconectarea, rangul (Privilegii), antetul,
-//  panoul de profil și rândul lui din tabelul Voluntari.
-//  Face parte din aplicația principală (index.html); fișierele din js/ se încarcă
-//  în ordinea din index.html și își folosesc funcțiile unele altora.
-// =====================================================================
-
-// Utilizatorul logat (din sesiunea salvată de supabase-api.js)
 function getCurrentUser() {
     const session = readSession();
     return session && session.user ? session.user : null;
 }
 
-// Redirect to login page if not authenticated
 function requireAuth() {
     const user = getCurrentUser();
     if (!user) {
@@ -21,17 +12,14 @@ function requireAuth() {
     return user;
 }
 
-// Global logout handler (can be used from HTML onclick)
 async function handleLogout() {
     localStorage.removeItem('ausf_joinedActivityIds');
     await apiSignOut();
     window.location.href = 'login.html';
 }
 
-// Expose logout globally for inline handlers
 window.handleLogout = handleLogout;
 
-// Fetch volunteer Privilegii (Rank) from Voluntari by email
 async function fetchVolunteerPrivilegii(email) {
     if (!email) return null;
     try {
@@ -63,7 +51,6 @@ function getInitials(name) {
     return letters.toUpperCase();
 }
 
-// Setup header UI with user email and Rank from Privilegii
 async function setupAuthUI(user) {
     const emailEl = document.getElementById('user-email');
     const rankEl = document.getElementById('user-rank');
@@ -87,11 +74,9 @@ async function setupAuthUI(user) {
         rankEl.style.display = 'none';
     }
 
-    // Show owner-only UI elements and load global stats for owners
     document.querySelectorAll('.owner-only').forEach(el => {
         el.style.display = isOwner ? '' : 'none';
     });
-    // Progresul personal (certificat, orele tale) nu e pentru fondatori
     applyPersonalProgressVisibility();
     if (isOwner) loadAllVolunteersForOwner();
 
@@ -240,7 +225,6 @@ async function ensureVolunteerRowExistsForCurrentUser() {
     }
 }
 
-// Upsert extra fields into Voluntari row for current user (Telefon, Disponibilitate, Departament, etc.)
 async function upsertVolunteerFieldsForCurrentUser(fields) {
     const user = getCurrentUser();
     const email = (user && user.email) ? user.email.trim() : '';
@@ -257,7 +241,6 @@ async function upsertVolunteerFieldsForCurrentUser(fields) {
     const existing = await ensureVolunteerRowExistsForCurrentUser();
     const volunteerId = existing?.id;
 
-    // PATCH by email if id is missing (shouldn't happen, but safe)
     const filter = volunteerId ? `id=eq.${volunteerId}` : `Email=eq.${encodeURIComponent(email)}`;
 
     try {

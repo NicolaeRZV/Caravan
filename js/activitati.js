@@ -1,37 +1,22 @@
-// =====================================================================
-//  Activitățile, partea de date: încărcarea din Supabase, crearea, modificarea, ștergerea,
-//  înscrierea / retragerea și informațiile despre participanți.
-//  Face parte din aplicația principală (index.html); fișierele din js/ se încarcă
-//  în ordinea din index.html și își folosesc funcțiile unele altora.
-// =====================================================================
-
-// Încarcă activitățile și checklistul din Supabase (cotizația se încarcă în cotizatie.js)
 async function loadData() {
-    // Load joined activity IDs from localStorage
     const savedJoinedIds = localStorage.getItem('ausf_joinedActivityIds');
     if (savedJoinedIds) joinedActivityIds = JSON.parse(savedJoinedIds);
 
-    // Load activities from Supabase
     await loadActivitiesFromSupabase();
 
-    // Load checklist activities from Supabase
     await loadChecklistFromSupabase();
     
-    // Re-render with Supabase data
     renderAll();
 
-    // Update owner stats with latest checklist completion counts
     if (isOwner) {
         renderVolunteerStats();
     }
 
-    // Load current volunteer hours (approved + pending)
     await loadCurrentVolunteerHoursFromSupabase();
 
     await loadMyVolunteerProfile();
 }
 
-// Load hosted activities from Supabase
 async function loadActivitiesFromSupabase() {
     try {
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?select=*`, {
@@ -53,7 +38,6 @@ async function loadActivitiesFromSupabase() {
             activityInchargeColumnAvailable = Object.prototype.hasOwnProperty.call(rows[0], ACTIVITY_INCHARGE_COLUMN);
         }
 
-        // Map Supabase rows back into our in-memory format
         currentActivities = rows.map(row => {
             const participantsText = row.Participanti || '';
             const participantList = participantsText
@@ -73,7 +57,7 @@ async function loadActivitiesFromSupabase() {
                 incharge: row[ACTIVITY_INCHARGE_COLUMN] || row.Organizatori || '',
                 inchargeEmail: '',
                 location: row.Locatie || '',
-                timeInterval: row["Ora Organizarii"] || '', // Time interval when activity is hosted
+                timeInterval: row["Ora Organizarii"] || '',
                 specialChecklistName: row[ACTIVITY_SPECIAL_CHECKLIST_NAME_COLUMN] || '',
                 isChecklistSpecial: !!row[ACTIVITY_SPECIAL_CHECKLIST_NAME_COLUMN],
                 supabase_id: row.id,
@@ -84,7 +68,6 @@ async function loadActivitiesFromSupabase() {
             };
         });
         
-        // Rebuild myActivities after loading currentActivities
         buildMyActivities();
     } catch (err) {
         console.error('Error loading activities from Supabase', err);
@@ -92,7 +75,6 @@ async function loadActivitiesFromSupabase() {
     }
 }
 
-// Build myActivities from currentActivities based on joined IDs
 function buildMyActivities() {
     const user = getCurrentUser();
     const email = (user && user.email) ? user.email.trim().toLowerCase() : '';
@@ -120,12 +102,10 @@ function buildMyActivities() {
         }));
 }
 
-// Salvează local ID-urile activităților la care e înscris utilizatorul
 function saveData() {
     localStorage.setItem('ausf_joinedActivityIds', JSON.stringify(joinedActivityIds));
 }
 
-// Activitatea e condusă de mine, ca facilitator? (aceeași regulă ca ausf_e_activitatea_mea din Supabase)
 function isMyFacilitatedActivity(activity) {
     if (!isFacilitator || !activity) return false;
     const user = getCurrentUser();
@@ -135,9 +115,9 @@ function isMyFacilitatedActivity(activity) {
     return (!!email && (activity.facilitatorEmail === email || org === email))
         || (!!name && !name.includes('@') && org === name);
 }
-let activityInchargeColumnAvailable = false; // enable only when detected in loaded rows
-let activityFacilitatorColumnAvailable = null; // null = încercăm; false = coloana nu există încă
-let editingActivityId = null; // id-ul activității modificate (null = activitate nouă)
+let activityInchargeColumnAvailable = false;
+let activityFacilitatorColumnAvailable = null;
+let editingActivityId = null;
 
 async function resolveVolunteerEmail(identifier) {
     const raw = String(identifier || '').trim();
@@ -149,7 +129,6 @@ async function resolveVolunteerEmail(identifier) {
     );
     if (cached?.Email) return String(cached.Email).trim().toLowerCase();
 
-    // Funcția de pe server (din supabase/rls.sql) întoarce doar emailul, fără alte date personale.
     try {
         const rpcRes = await supaFetch(`${SUPABASE_URL}/rest/v1/rpc/ausf_email_by_name`, {
             method: 'POST',
@@ -161,7 +140,6 @@ async function resolveVolunteerEmail(identifier) {
             if (email) return String(email).trim().toLowerCase();
         }
     } catch (e) {
-        // funcția nu există încă: continuăm cu metoda veche
     }
 
     try {
@@ -181,28 +159,23 @@ async function resolveVolunteerEmail(identifier) {
     }
 }
 
-// Sync activity to Supabase REST (table: Activitati)
 async function syncActivityToSupabase(type, activity) {
     try {
         const payload = {
-            // 'type' removed because the 'Activitati' table doesn't have this column
             Nume: activity.name,
             Descriere: activity.description,
             Data: activity.date,
             Ore: activity.hours,
             Locatie: activity.location || null,
-            // Match Supabase column name exactly
             Organizatori: activity.organiser || activity.incharge || null,
             "Ora Organizarii": activity.timeInterval || null,
             Participanti: activity.participantsText || null,
             [ACTIVITY_DEPARTMENT_COLUMN]: activity.departmentsText != null ? activity.departmentsText : null,
-            // Optional link to checklist task (create this column in Supabase)
             [ACTIVITY_SPECIAL_CHECKLIST_NAME_COLUMN]: activity.specialChecklistName || null
         };
         if (activityInchargeColumnAvailable !== false) {
             payload[ACTIVITY_INCHARGE_COLUMN] = activity.incharge || activity.organiser || null;
         }
-        // Cine conduce activitatea. La facilitatori, Supabase pune oricum emailul lor.
         const facilitatorEmail = isFacilitator
             ? (getCurrentUser()?.email || '').trim().toLowerCase()
             : (activity.organiserEmail || '').trim().toLowerCase();
@@ -221,7 +194,6 @@ async function syncActivityToSupabase(type, activity) {
 
         if (!res.ok) {
             const text = await res.text();
-            // fallback if Responsabil column is not present yet
             const fallbackPayload = { ...payload };
             delete fallbackPayload[ACTIVITY_INCHARGE_COLUMN];
             if ((text || '').includes(ACTIVITY_FACILITATOR_COLUMN)) {
@@ -256,12 +228,10 @@ async function syncActivityToSupabase(type, activity) {
     }
 }
 
-// Add current user as participant to an activity (table: Activitati, column: Participanti)
 async function addParticipantToActivitySupabase(activity) {
     const user = getCurrentUser();
     if (!user || !activity || !activity.supabase_id) return;
 
-    // Store participation as email so "My Activities" works across devices
     const participantKey = (user.email || '').trim().toLowerCase() || null;
 
     if (!participantKey) return;
@@ -296,7 +266,6 @@ async function addParticipantToActivitySupabase(activity) {
     }
 }
 
-// Remove current user from activity participants when they leave
 async function removeParticipantFromActivitySupabase(activity) {
     const user = getCurrentUser();
     if (!user || !activity || !activity.supabase_id) return;
@@ -315,7 +284,6 @@ async function removeParticipantFromActivitySupabase(activity) {
             ? existingText.split(',').map(p => p.trim()).filter(Boolean)
             : [];
 
-        // Remove both the email-keyed entry (new) and any legacy displayName entry (old)
         const filtered = list.filter(name => {
             const lower = (name || '').trim().toLowerCase();
             if (emailKey && lower === emailKey) return false;
@@ -341,7 +309,6 @@ async function removeParticipantFromActivitySupabase(activity) {
     }
 }
 
-// Salvează modificările (PATCH). Supabase verifică dreptul: fondator sau facilitatorul activității.
 async function updateActivityInSupabase(id, activity) {
     const payload = {
         Nume: activity.name,
@@ -390,9 +357,7 @@ async function updateActivityInSupabase(id, activity) {
     }
 }
 
-// Add activity (only for hosting - syncs to Supabase)
 async function addActivity(type) {
-    // Only allow adding current activities (hosted activities)
     if (type !== 'current') {
         console.warn('Use join activity modal to join activities');
         return;
@@ -478,10 +443,8 @@ async function addActivity(type) {
 
     showLoading('Adăugăm activitatea...');
     try {
-        // Sync to Supabase
         const supaResult = await syncActivityToSupabase(type, activity);
         if (supaResult && supaResult.id) {
-            // Reload activities from Supabase to get the latest
             await loadActivitiesFromSupabase();
             if (isFacilitator && typeof incarcaParticipantiiMei === 'function') {
                 await incarcaParticipantiiMei();
@@ -497,7 +460,6 @@ async function addActivity(type) {
     }
 }
 
-// Delete activity from Supabase
 async function deleteActivityFromSupabase(supabaseId) {
     try {
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?id=eq.${supabaseId}`, {
@@ -520,7 +482,6 @@ async function deleteActivityFromSupabase(supabaseId) {
     }
 }
 
-// Delete activity
 async function deleteActivity(type, id) {
     if (type === 'current') {
         const act = currentActivities.find(a => a.id === id || a.supabase_id === id);
@@ -530,21 +491,17 @@ async function deleteActivity(type, id) {
     showLoading('Ștergem...');
     try {
         if (type === 'current') {
-            // Delete hosted activity from Supabase
             const activity = currentActivities.find(a => a.id === id || a.supabase_id === id);
             if (activity && activity.supabase_id) {
                 const sters = await deleteActivityFromSupabase(activity.supabase_id);
                 if (!sters) alert('Activitatea nu a putut fi ștearsă.');
-                // Also remove from joined list if it was joined
                 joinedActivityIds = joinedActivityIds.filter(joinedId => joinedId !== activity.supabase_id);
                 saveData();
                 await loadActivitiesFromSupabase();
             }
         } else {
-            // Remove from joined list (don't delete from Supabase, just unjoin)
             const activity = myActivities.find(a => a.id === id || a.my_activity_id === id);
             if (activity && activity.supabase_id) {
-                // Also remove user from participants pool for this activity
                 await removeParticipantFromActivitySupabase(activity);
                 await loadActivitiesFromSupabase();
                 await loadCurrentVolunteerHoursFromSupabase();
@@ -557,13 +514,10 @@ async function deleteActivity(type, id) {
     }
 }
 
-// Este utilizatorul înscris la această activitate?
 function isJoinedActivity(activity) {
     return (myActivities || []).some(m => m.supabase_id === activity.supabase_id);
 }
 
-// Fetch volunteer info (rank + canonical name) for participant identifiers (email or name).
-// Returns a map keyed by lowercase identifier.
 async function fetchVolunteerInfoForParticipants(participants) {
     const list = (participants || []).map(x => (x || '').trim()).filter(Boolean);
     const map = {};
@@ -572,10 +526,9 @@ async function fetchVolunteerInfoForParticipants(participants) {
     });
     if (list.length === 0) return map;
 
-    // Build an OR filter for exact match on Email or NumeComplet (case-sensitive in PostgREST)
     const orParts = [];
     list.forEach(val => {
-        const safe = val.replace(/,/g, ''); // avoid breaking or=()
+        const safe = val.replace(/,/g, '');
         orParts.push(`Email.eq.${encodeURIComponent(safe)}`);
         orParts.push(`NumeComplet.eq.${encodeURIComponent(safe)}`);
     });
@@ -636,7 +589,6 @@ async function fetchVolunteerInfoForParticipants(participants) {
     }
 }
 
-// Owner-only: add an arbitrary participant identifier to an activity in Supabase.
 async function forceAddParticipantToActivitySupabase(activity, rawIdentifier) {
     if (!isOwner || !activity || !activity.supabase_id) return;
     const identifier = (rawIdentifier || '').trim();
@@ -670,12 +622,10 @@ async function forceAddParticipantToActivitySupabase(activity, rawIdentifier) {
             return;
         }
 
-        // Also create a pending participation row so it appears in "My activitys" approvals.
         try {
             const volunteerEmail = await resolveVolunteerEmail(identifier);
 
             if (volunteerEmail) {
-                // Avoid duplicate pending records for same volunteer + same activity
                 const dupRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id&VolunteerEmail=eq.${encodeURIComponent(volunteerEmail)}&ActivityId=eq.${activity.supabase_id}&Status=eq.Pending`, {
                     method: 'GET',
                     headers: {
@@ -741,7 +691,6 @@ async function forceAddParticipantToActivitySupabase(activity, rawIdentifier) {
         await loadPendingPresenceApprovalsForCurrentUser();
         renderAll();
 
-        // Re-open participants modal with updated activity data
         const updated =
             currentActivities.find(a => a.supabase_id === activity.supabase_id) ||
             myActivities.find(a => a.supabase_id === activity.supabase_id);

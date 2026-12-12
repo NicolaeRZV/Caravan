@@ -37,7 +37,6 @@
 
     <script src="js/supabase-api.js?v=20"></script>
     <script>
-        // Linkul din email are forma reset.html#access_token=...&type=recovery
         const params = new URLSearchParams(window.location.hash.slice(1));
         const recoveryToken = params.get('access_token');
         const errorEl = document.getElementById('reset-error');

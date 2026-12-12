@@ -1,11 +1,3 @@
-// =====================================================================
-//  Doar pentru fondatori (Owner): lista voluntarilor, rangurile, departamentele
-//  și aprobarea / respingerea orelor.
-//  Face parte din aplicația principală (index.html); fișierele din js/ se încarcă
-//  în ordinea din index.html și își folosesc funcțiile unele altora.
-// =====================================================================
-
-// Owner-only: load all volunteers from Supabase (for stats tab)
 async function loadAllVolunteersForOwner() {
     if (!isOwner) return;
     try {
@@ -19,7 +11,6 @@ async function loadAllVolunteersForOwner() {
         if (!res.ok) {
             const text = await res.text();
             console.error('Failed to load volunteers for stats (extended columns)', res.status, text);
-            // Backwards-compatible retry if new columns don't exist yet
             res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?select=id,NumeComplet,Email,OreVoluntariat,OreNeaprobate,Privilegii`, {
                 method: 'GET',
                 headers: {
@@ -51,10 +42,8 @@ async function loadAllVolunteersForOwner() {
     }
 }
 
-// Rangurile care apar mereu în listă (Owner rămâne doar la cei care îl au deja).
 const DEFAULT_VOLUNTEER_RANKS = ['Voluntar', 'Facilitator'];
 
-// Initialize available rank list from loaded volunteers
 function initializeAvailableVolunteerRanks() {
     availableVolunteerRanks = Array.from(new Set(
         DEFAULT_VOLUNTEER_RANKS
@@ -62,7 +51,6 @@ function initializeAvailableVolunteerRanks() {
     ));
 }
 
-// Build rank filter options from loaded volunteers and custom ranks
 function setupVolunteerRankFilterOptions() {
     const select = document.getElementById('volunteer-rank-filter');
     if (!select || !allVolunteers) return;
@@ -73,13 +61,11 @@ function setupVolunteerRankFilterOptions() {
     select.innerHTML = '<option value="">Toate rangurile</option>' +
         ranks.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
 
-    // Try to preserve previous selection if still valid
     if (currentValue && ranks.includes(currentValue)) {
         select.value = currentValue;
     }
 }
 
-// Attach listeners for search + rank filter once
 let volunteerFiltersInitialized = false;
 function setupVolunteerFilterListeners() {
     if (volunteerFiltersInitialized) return;
@@ -112,7 +98,6 @@ function setupVolunteerFilterListeners() {
     volunteerFiltersInitialized = true;
 }
 
-// Add a new rank value to the available list (owner only)
 function addNewVolunteerRank(rawValue) {
     if (!isOwner) return;
     const value = (rawValue || '').trim();
@@ -126,7 +111,6 @@ function addNewVolunteerRank(rawValue) {
     if (input) input.value = '';
 }
 
-// Build HTML options for rank selects, marking current value as selected
 function buildRankOptionsHtml(currentValue) {
     const normalizedCurrent = (currentValue || '').trim() || 'Voluntar';
 
@@ -135,7 +119,6 @@ function buildRankOptionsHtml(currentValue) {
 
     const ranks = Array.from(rankSet).sort((a, b) => a.localeCompare(b));
 
-    // Keep "Voluntar" as the first option
     const ordered = ['Voluntar'].concat(ranks.filter(r => r !== 'Voluntar'));
 
     let html = '';
@@ -147,7 +130,6 @@ function buildRankOptionsHtml(currentValue) {
     return html;
 }
 
-// Change a volunteer's rank from the stats tab (Owner only)
 async function changeVolunteerRank(volunteerId, newRank) {
     if (!isOwner || !volunteerId) return;
     showLoading('Schimbăm rangul...');
@@ -171,7 +153,6 @@ async function changeVolunteerRank(volunteerId, newRank) {
             return;
         }
 
-        // Update local cache
         allVolunteers = allVolunteers.map(v =>
             v.id === volunteerId ? { ...v, Privilegii: normalizedRank } : v
         );
@@ -191,7 +172,6 @@ async function changeVolunteerRank(volunteerId, newRank) {
     }
 }
 
-// Change a volunteer's departament (Owner only)
 async function changeVolunteerDepartament(volunteerId, newDepartament) {
     if (!isOwner || !volunteerId) return;
     showLoading('Schimbăm departamentul...');
@@ -224,7 +204,6 @@ async function changeVolunteerDepartament(volunteerId, newDepartament) {
     }
 }
 
-// Render owner-only volunteer stats tab
 function renderVolunteerStats() {
     const container = document.getElementById('volunteer-stats-content');
     if (!container) return;
@@ -253,7 +232,6 @@ function renderVolunteerStats() {
         return matchesSearch && matchesRank;
     });
 
-    // Cei cu ore de confirmat apar primii (cei cu cele mai multe ore în așteptare sus).
     const orePending = v => getOwnerPendingItems((v.Email || '').toLowerCase())
         .reduce((sum, p) => sum + Number(p.Hours || 0), 0);
     filtered.sort((a, b) => {
@@ -355,7 +333,6 @@ function renderVolunteerStats() {
     }).join('');
 }
 
-// Bannerul de sus din lista de voluntari: câte cereri sunt de confirmat + „Aprobă tot”.
 function renderApproveAllBanner() {
     const host = document.getElementById('volunteer-approve-all');
     if (!host) return;
@@ -433,7 +410,6 @@ async function loadPendingParticipationsForOwner() {
             },
         });
         if (!res.ok) {
-            // fallback to alternative no-space column name
             res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityId,ActivityName,Hours,Status,${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}&Status=eq.Pending&or=${encodeURIComponent(`(${PARTICIPATION_ORGANISER_APPROVED_COLUMN_FALLBACK}.eq.Acepted,ActivityId.is.null)`)}`, {
                 method: 'GET',
                 headers: {
@@ -452,8 +428,6 @@ async function loadPendingParticipationsForOwner() {
     }
 }
 
-// Aprobă o singură cerere de ore (fără reîncărcare). Întoarce true dacă a reușit.
-// Recitește de fiecare dată rândul din Voluntari, deci se poate apela de mai multe ori la rând.
 async function approveParticipationCore(participationId) {
     const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}&select=*`, {
         method: 'GET',
@@ -488,7 +462,6 @@ async function approveParticipationCore(participationId) {
         ? { OreNeaprobateV2: Math.max(0, pendingV2 - hours), OreAprobateV2: approvedV2 + hours }
         : { OreVoluntariat: approved + hours, OreNeaprobate: Math.max(0, pending - hours) };
 
-    // Întâi marcăm cererea ca aprobată, ca să nu poată fi numărată de două ori.
     const pRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}&Status=eq.Pending`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
@@ -523,7 +496,6 @@ async function approveParticipation(participationId) {
     }
 }
 
-// Cererile de ore în așteptare (doar cele confirmate deja de organizator).
 function getOwnerPendingItems(email) {
     return (pendingParticipationsForOwner || []).filter(p =>
         (p.Status || '').toLowerCase() === 'pending' &&
@@ -531,8 +503,6 @@ function getOwnerPendingItems(email) {
     );
 }
 
-// Aprobă toate orele în așteptare: ale unui voluntar (email) sau ale tuturor (fără email).
-// Cere dublă confirmare.
 async function approveAllPendingHours(email) {
     if (!isOwner) return;
     const target = (email || '').toLowerCase();

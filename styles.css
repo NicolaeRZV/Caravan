@@ -1,8 +1,3 @@
-/* =====================================================================
-   Caravan · Youth Hub AUSF — stiluri
-   Culorile vin din logo: verde (#009A44) și galbenul soarelui.
-   ===================================================================== */
-
 *,
 *::before,
 *::after {
@@ -12,7 +7,6 @@
 }
 
 :root {
-    /* Brand */
     --brand: #0b8a43;
     --brand-600: #08703a;
     --brand-700: #075a2f;
@@ -21,14 +15,12 @@
     --sun: #f5c400;
     --sun-50: #fff8d9;
 
-    /* Culori pentru tipuri de ore */
     --c-activitati: #0b8a43;
     --c-voluntariat: #2563eb;
     --c-pending: #f59e0b;
     --c-danger: #dc2626;
     --c-danger-50: #fef2f2;
 
-    /* Neutre */
     --ink: #0f172a;
     --ink-2: #334155;
     --muted: #64748b;
@@ -37,7 +29,6 @@
     --bg: #f5f7f6;
     --surface: #ffffff;
 
-    /* Forme */
     --radius-sm: 8px;
     --radius: 12px;
     --radius-lg: 18px;
@@ -46,7 +37,6 @@
     --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.18);
     --ring: 0 0 0 3px rgba(11, 138, 67, 0.22);
 
-    /* Nume vechi folosite în script.js (stiluri inline) */
     --primary-green: var(--brand);
     --dark-green: var(--brand-700);
     --bright-green: var(--brand);
@@ -93,9 +83,6 @@ button, input, select, textarea {
     box-shadow: var(--ring);
 }
 
-/* =====================================================================
-   Antet aplicație
-   ===================================================================== */
 .app-header {
     position: sticky;
     top: 0;
@@ -230,16 +217,12 @@ button, input, select, textarea {
     border-color: #cbd5e1;
 }
 
-/* =====================================================================
-   Pagina principală
-   ===================================================================== */
 .app-main {
     max-width: 1160px;
     margin: 0 auto;
     padding: 24px 20px 48px;
 }
 
-/* ---------- Parcursul meu (bara de progres AUSF) ---------- */
 .journey {
     position: relative;
     overflow: hidden;
@@ -352,7 +335,6 @@ button, input, select, textarea {
     background: rgba(245, 196, 0, 0.25);
     box-shadow: inset 0 0 0 1.5px var(--sun);
 }
-
 
 .journey-marker {
     position: absolute;
@@ -532,7 +514,6 @@ button, input, select, textarea {
     font-size: 0.78rem;
 }
 
-/* ---------- Navigare (tab-uri) ---------- */
 nav.tabs {
     display: flex;
     gap: 4px;
@@ -585,7 +566,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     color: var(--brand-700);
 }
 
-/* ---------- Conținutul tab-urilor ---------- */
 .tab-content {
     display: none;
     animation: fadeIn 0.25s ease;
@@ -615,7 +595,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     font-size: 0.92rem;
 }
 
-/* Carduri generice */
 .form-box,
 .history-box,
 .breakdown-box,
@@ -645,9 +624,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     gap: 8px;
 }
 
-/* =====================================================================
-   Activități
-   ===================================================================== */
 .activities-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -782,7 +758,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     font-weight: 650;
 }
 
-/* Departamente */
 .activity-dept-badges {
     display: flex;
     flex-wrap: wrap;
@@ -848,7 +823,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     color: var(--c-danger);
 }
 
-/* Butoane principale */
 .action-box {
     display: flex;
     justify-content: flex-start;
@@ -889,9 +863,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
 .btn-arrow { transition: transform 0.15s ease; }
 .submit-btn:hover .btn-arrow { transform: translateX(3px); }
 
-/* =====================================================================
-   Formulare
-   ===================================================================== */
 .form-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -952,7 +923,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
 
 .form-group textarea { resize: vertical; min-height: 80px; }
 
-/* Combobox căutare (checklist, organizator, participanți) */
 .checklist-search-wrapper { min-width: 0; }
 
 .checklist-combobox { position: relative; }
@@ -996,7 +966,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     text-align: center;
 }
 
-/* Dropdown departamente */
 .activity-dept-dropdown {
     position: relative;
     width: 100%;
@@ -1102,9 +1071,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     accent-color: var(--brand);
 }
 
-/* =====================================================================
-   Ore
-   ===================================================================== */
 .stats-box {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -1151,7 +1117,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     font-weight: 600;
 }
 
-/* Inele de progres */
 .hours-circles {
     display: flex;
     align-items: center;
@@ -1256,7 +1221,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     font-variant-numeric: tabular-nums;
 }
 
-/* Liste (ore, plăți, voluntari) */
 .hours-item,
 .payment-item {
     position: relative;
@@ -1308,7 +1272,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     color: var(--muted);
 }
 
-/* Profil (disponibilitate / departament) */
 .user-profile-panel-inner {
     display: flex;
     flex-wrap: wrap;
@@ -1340,9 +1303,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     min-height: 1.2em;
 }
 
-/* =====================================================================
-   Checklist
-   ===================================================================== */
 .checklist-item {
     display: flex;
     align-items: center;
@@ -1365,7 +1325,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     background: #fffbeb;
     border-color: #fde68a;
 }
-
 
 .checklist-main {
     display: flex;
@@ -1396,9 +1355,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     white-space: nowrap;
 }
 
-/* =====================================================================
-   Voluntari (fondatori)
-   ===================================================================== */
 .volunteer-rank-select {
     padding: 7px 10px;
     border-radius: var(--radius-sm);
@@ -1441,9 +1397,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     border-color: #a7dcbc;
 }
 
-/* =====================================================================
-   Ferestre (modal)
-   ===================================================================== */
 .modal {
     display: none;
     position: fixed;
@@ -1531,9 +1484,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
 
 .join-quick-cancel-btn:hover { background: var(--line-2); }
 
-/* =====================================================================
-   Stări goale și încărcare
-   ===================================================================== */
 .empty-state {
     grid-column: 1 / -1;
     text-align: center;
@@ -1586,9 +1536,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     to { transform: rotate(360deg); }
 }
 
-/* =====================================================================
-   Pagini de autentificare (login, parolă nouă)
-   ===================================================================== */
 .auth-body {
     min-height: 100vh;
     display: flex;
@@ -1665,9 +1612,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     color: var(--muted);
 }
 
-/* =====================================================================
-   Telefon și tabletă
-   ===================================================================== */
 @media (max-width: 900px) {
     .journey-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -1704,7 +1648,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     .brand-text strong { font-size: 0.98rem; white-space: nowrap; }
     .brand-mark { width: 32px; height: 32px; }
 
-    /* Tab-urile devin bară de jos, ca într-o aplicație de telefon */
     nav.tabs {
         position: fixed;
         top: auto;
@@ -1768,7 +1711,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     }
 }
 
-/* ---------- Cotizație ---------- */
 .cotizatie-status {
     display: flex;
     align-items: center;
@@ -1824,7 +1766,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     .cot-actions { justify-content: flex-start; }
 }
 
-/* ---------- Voluntariat: alegerea locului ---------- */
 .volunteer-box form { display: flex; flex-direction: column; }
 
 .place-options {
@@ -1882,7 +1823,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     .form-group label.place-option { padding: 10px 12px; font-size: 0.85rem; }
 }
 
-/* ---------- Voluntariat: istoric ---------- */
 .vol-history {
     margin-top: 22px;
     padding-top: 18px;
@@ -1959,7 +1899,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     .vol-history-main { flex-basis: 100%; order: 3; }
 }
 
-/* ---------- Hackathon și certificat ---------- */
 .hk-hero {
     display: flex;
     gap: 16px;
@@ -2091,10 +2030,8 @@ nav.tabs::-webkit-scrollbar { display: none; }
 
 .hk-reg a.volunteer-rank-add-btn { text-decoration: none; }
 
-/* ===== Conturi de fondator: ascundem ce ține de elev ===== */
 body.is-owner .not-owner { display: none !important; }
 
-/* ===== Voluntari: ore de confirmat ===== */
 .vol-approve-banner {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;
     flex-wrap: wrap;
@@ -2117,7 +2054,6 @@ body.is-owner .not-owner { display: none !important; }
 }
 .vol-approve-all-btn { padding: 6px 10px; font-size: 0.8rem; }
 
-/* ===== Notițele fondatorilor ===== */
 .notita {
     padding: 14px 16px; margin: 0 0 10px;
     border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 12px;
@@ -2142,7 +2078,6 @@ body.is-owner .not-owner { display: none !important; }
 }
 .notite-avertisment { margin-bottom: 12px; }
 
-/* ---------- Situația mea (elev) ---------- */
 .situatie:empty { display: none; }
 .situatie {
     background: var(--surface);
@@ -2188,7 +2123,6 @@ button.sit-cifra:hover { border-color: var(--brand-600); transform: translateY(-
     color: var(--brand-700); font-weight: 700; cursor: pointer; font: inherit; font-weight: 700;
 }
 
-/* ---------- Bife în checklist ---------- */
 .checklist-toggle {
     background: none; border: 0; padding: 2px; margin: -2px;
     font-size: 1.25rem; line-height: 1; cursor: pointer; border-radius: 6px;
@@ -2196,7 +2130,6 @@ button.sit-cifra:hover { border-color: var(--brand-600); transform: translateY(-
 .checklist-toggle:hover { transform: scale(1.12); }
 .checklist-toggle:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
 
-/* ---------- Participanți (facilitatori) ---------- */
 .part-legenda { display: flex; gap: 14px; font-size: .82rem; color: var(--muted); margin: 4px 0 12px; flex-wrap: wrap; }
 .part-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); margin-bottom: 8px; overflow: hidden; }
 .part-card.deschis { border-color: var(--brand-100); box-shadow: var(--shadow-sm); }
@@ -2233,7 +2166,6 @@ button.sit-cifra:hover { border-color: var(--brand-600); transform: translateY(-
     .part-sarcini { padding-left: 14px; }
 }
 
-/* ===== Facilitatori (script.js → isFacilitator, situatie.js → renderActivitatileMele) ===== */
 body.is-facilitator .not-facilitator { display: none !important; }
 
 .activity-mine-badge {
@@ -2295,7 +2227,6 @@ body.is-facilitator .not-facilitator { display: none !important; }
 .fac-gol { padding: 10px 16px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line-2); }
 .fac-trecute-titlu { margin: 20px 0 10px; font-size: 0.95rem; color: var(--muted); }
 
-/* Buton „Modifică” pe cardul activității (fondatori și facilitatorul activității) */
 .activity-edit-btn {
     display: block;
     width: 100%;
@@ -2313,7 +2244,6 @@ body.is-facilitator .not-facilitator { display: none !important; }
 .activity-edit-btn:hover { background: var(--brand-50); border-color: var(--brand-100); }
 .activity-edit-btn:focus-visible { outline: none; box-shadow: var(--ring); }
 
-/* „Detalii ore”: cererile grupate pe Activități / Voluntariat (renderTotalHours) */
 .hours-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
 .hours-group:last-child { margin-bottom: 0; }
 .hours-group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 0 2px; }
@@ -2328,7 +2258,6 @@ body.is-facilitator .not-facilitator { display: none !important; }
     .hours-item-value { flex-direction: column; align-items: flex-end; gap: 4px; }
 }
 
-/* ---------- Rezumatul de sus: doar pe prima pagină, se poate minimiza (js/rezumat.js) ---------- */
 .rezumat[hidden] { display: none !important; }
 .rezumat-toggle {
     display: flex;

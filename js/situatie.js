@@ -1,22 +1,10 @@
-// =====================================================================
-//  Caravan / AUSF – Situația elevului, bifele din checklist și lista
-//  pentru facilitatori.
-//
-//  • Elevul: cardul „Situația mea” (ore, participări, cotizație) și
-//    bifarea sarcinilor din checklist (doar propriile bife; serverul
-//    verifică asta prin ausf_checklist_guard din rls.sql).
-//  • Facilitatorii (și fondatorii): tab-ul „Participanți”, cu checklistul
-//    fiecărui elev. Numele vin din funcția ausf_participanti_lista()
-//    (supabase/facilitatori.sql), care dă doar nume, email și rang.
-// =====================================================================
-
-let situatieParticipari = [];       // participările aprobate ale elevului
+let situatieParticipari = [];
 let situatieParticipariIncarcate = false;
-let participantiLista = [];          // pentru facilitatori
+let participantiLista = [];
 let participantiIndisponibil = false;
-let participantDeschis = null;       // emailul elevului deschis în listă
+let participantDeschis = null;
 let checklistBifareInCurs = false;
-let participantiiMei = [];           // facilitatori: participanții activităților lor, cu telefon
+let participantiiMei = [];
 let participantiiMeiIndisponibil = false;
 
 function esteFacilitator() {
@@ -27,8 +15,6 @@ function emailulMeu() {
     const user = getCurrentUser();
     return (user && user.email) ? user.email.trim().toLowerCase() : '';
 }
-
-// ---------- Situația mea ----------
 
 async function incarcaSituatieParticipari() {
     const email = emailulMeu();
@@ -49,7 +35,6 @@ async function incarcaSituatieParticipari() {
 
 function situatieDataRand(row) {
     if (row[PARTICIPATION_DATE_COLUMN]) return row[PARTICIPATION_DATE_COLUMN];
-    // activitățile au data în lista de activități
     const act = row.ActivityId != null
         ? (currentActivities || []).find(a => String(a.supabase_id ?? a.id) === String(row.ActivityId))
         : null;
@@ -68,7 +53,6 @@ function situatieRanduri() {
             ore: Number(row.Hours || 0)
         };
     });
-    // orele de hackathon finalizate (hackathon.js)
     if (typeof hkInscrierileMele !== 'undefined') {
         (hkInscrierileMele || []).filter(i => i.status === 'Finalizat' && Number(i.ore_aprobate) > 0).forEach(i => {
             const sesiune = (typeof hkSesiuni !== 'undefined' ? hkSesiuni : []).find(s => s.id === i.hackathon_id);
@@ -149,8 +133,6 @@ function renderSituatie() {
     `;
 }
 
-// ---------- Bifele din checklist (elev) ----------
-
 function listaDinText(text) {
     return (text || '').split(',').map(x => x.trim()).filter(Boolean);
 }
@@ -161,7 +143,6 @@ async function comutaBifaChecklist(id) {
     if (!email) return;
     checklistBifareInCurs = true;
     try {
-        // Citim rândul proaspăt, ca să nu ștergem bifele altor elevi.
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_CHECKLIST_TABLE}?id=eq.${id}&select=*`, {
             method: 'GET', headers: { 'Content-Type': 'application/json' }
         });
@@ -177,11 +158,10 @@ async function comutaBifaChecklist(id) {
         let nouTerminat = terminat.filter(x => !eu(x));
         let nouInLucru = inLucru.filter(x => !eu(x));
         if (terminat.some(eu)) {
-            // era bifată → o debifăm
         } else if (necesita2 && !inLucru.some(eu)) {
-            nouInLucru.push(email);          // prima din două participări
+            nouInLucru.push(email);
         } else {
-            nouTerminat.push(email);          // gata
+            nouTerminat.push(email);
         }
 
         const payload = {};
@@ -203,8 +183,6 @@ async function comutaBifaChecklist(id) {
         checklistBifareInCurs = false;
     }
 }
-
-// ---------- Participanți (facilitatori) ----------
 
 async function incarcaParticipanti() {
     try {
@@ -284,10 +262,6 @@ function renderParticipanti() {
     }).join('');
 }
 
-// ---------- Activitățile mele (facilitatori): participanți + telefon ----------
-// Datele vin din ausf_participantii_mei() (supabase/facilitatori-activitati.sql):
-// doar activitățile conduse de facilitatorul logat.
-
 async function incarcaParticipantiiMei() {
     try {
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/rpc/ausf_participantii_mei`, {
@@ -310,7 +284,6 @@ async function incarcaParticipantiiMei() {
     }
 }
 
-// Telefonul unui participant la o activitate a mea (folosit și în fereastra „Participanți” din js/activitati-ui.js).
 function telefonParticipantulMeu(activityId, identificator) {
     const id = Number(activityId);
     const cine = String(identificator || '').trim().toLowerCase();
@@ -368,8 +341,6 @@ function renderActivitatileMele() {
         ${trecute.length ? `<h3 class="fac-trecute-titlu">Ultimele activități trecute</h3>${trecute.map(a => card(a, true)).join('')}` : ''}`;
 }
 
-// ---------- Pornire ----------
-
 async function initSituatie() {
     const sit = document.getElementById('situatie');
     sit?.addEventListener('click', (e) => {
@@ -387,7 +358,6 @@ async function initSituatie() {
         if (btn) comutaBifaChecklist(btn.dataset.bifa);
     });
 
-    // Tab-ul Participanți: doar facilitatori și fondatori.
     const poateVedea = esteFacilitator() || isOwner;
     document.querySelectorAll('.facilitator-only').forEach(el => {
         el.style.display = poateVedea ? '' : 'none';

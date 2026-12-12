@@ -1,12 +1,3 @@
-// =====================================================================
-//  Cotizația: 300 lei la 3 luni, salvată în Supabase (tabelul "Cotizatii"),
-//  cu dovadă încărcată în spațiul privat "dovezi-plati".
-//  Elevul notează plata → un fondator o confirmă sau o respinge.
-//  Se încarcă după fișierele aplicației principale (js/comun.js … js/pornire.js) și folosește: supaFetch, readSession (supabase-api.js),
-//  isOwner, allVolunteers, loadAllVolunteersForOwner, escapeHtml, formatDate,
-//  showLoading, hideLoading (js/comun.js).
-// =====================================================================
-
 const COTIZATIE_TABLE = 'Cotizatii';
 const COTIZATIE_BUCKET = 'dovezi-plati';
 const COTIZATIE_SUMA_STANDARD = 300;
@@ -15,10 +6,8 @@ const COTIZATIE_MAX_BYTES = 5 * 1024 * 1024;
 const COTIZATIE_TIPURI = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'];
 
 let cotizatiiMele = [];
-let cotizatiiToate = []; // doar pentru fondatori
-let cotizatieIndisponibila = false; // tabelul nu există încă în Supabase
-
-// ---------- Date calendaristice (fără fus orar: lucrăm cu "AAAA-LL-ZZ") ----------
+let cotizatiiToate = [];
+let cotizatieIndisponibila = false;
 
 function cotAzi() {
     const d = new Date();
@@ -52,9 +41,6 @@ function cotEticheta(start, luni = COTIZATIE_LUNI) {
     return `${cotNumeLuna(start, !aceeasiAn)} – ${cotNumeLuna(ultima)}`;
 }
 
-// ---------- Situația: la zi sau restanță ----------
-
-// Plătit până la (exclusiv) = sfârșitul celei mai târzii perioade confirmate.
 function cotPlatitPana(plati) {
     let max = null;
     (plati || []).forEach(p => {
@@ -78,8 +64,6 @@ function cotSituatieText(s) {
     if (s.tip === 'restant') return `Restanță din ${formatDate(s.dela)}`;
     return 'Nicio cotizație confirmată';
 }
-
-// ---------- Comunicarea cu Supabase ----------
 
 function cotEsteTabelLipsa(status, text) {
     return status === 404 || /PGRST205|42P01|does not exist|Could not find the table/i.test(text || '');
@@ -144,10 +128,9 @@ async function cotStergeDovada(path) {
     }
 }
 
-// Deschide dovada printr-un link valabil 5 minute.
 async function cotVeziDovada(path) {
     if (!path) return;
-    const fereastra = window.open('', '_blank'); // deschisă imediat, ca să nu fie blocată
+    const fereastra = window.open('', '_blank');
     try {
         const res = await supaFetch(`${SUPABASE_URL}/storage/v1/object/sign/${COTIZATIE_BUCKET}/${cotCaleFisier(path)}`, {
             method: 'POST',
@@ -166,14 +149,11 @@ async function cotVeziDovada(path) {
     }
 }
 
-// ---------- Formularul elevului ----------
-
 function cotUmplePerioade() {
     const select = document.getElementById('cotizatie-perioada');
     if (!select) return;
     const lunaCurenta = cotPrimaZi(cotAzi());
     const pana = cotPlatitPana(cotizatiiMele);
-    // Propunem perioada care urmează după ultima plată confirmată (sau luna curentă).
     let implicit = pana && pana > cotAdaugaLuni(lunaCurenta, -12) ? pana : lunaCurenta;
     if (implicit > cotAdaugaLuni(lunaCurenta, 6)) implicit = cotAdaugaLuni(lunaCurenta, 6);
 
@@ -271,8 +251,6 @@ async function cotStergePlata(id) {
     }
 }
 
-// ---------- Fondatori: confirmare / respingere ----------
-
 async function cotSchimbaStatus(id, status) {
     let motiv = null;
     if (status === 'Respinsa') {
@@ -301,8 +279,6 @@ function cotNumeVoluntar(email) {
     const v = (allVolunteers || []).find(x => String(x.Email || '').trim().toLowerCase() === String(email || '').toLowerCase());
     return v?.NumeComplet || email;
 }
-
-// ---------- Afișare ----------
 
 const COT_STATUS = {
     'In verificare': { text: 'În verificare', cls: 'pending' },
@@ -388,7 +364,6 @@ function cotRenderFondatori() {
         const filtru = document.getElementById('cotizatii-owner-filter')?.value || '';
 
         const membri = new Map();
-        // Fondatorii (Owner) nu plătesc cotizație, așa că nu apar în listă.
         const fondatori = new Set((allVolunteers || [])
             .filter(v => String(v.Privilegii || '').trim().toLowerCase() === 'owner')
             .map(v => String(v.Email || '').trim().toLowerCase()));
@@ -440,8 +415,6 @@ async function cotReincarca() {
     cotRenderTot();
 }
 
-// ---------- Pornire ----------
-
 async function initCotizatie() {
     const form = document.getElementById('cotizatie-form');
     if (!form) return;
@@ -450,7 +423,6 @@ async function initCotizatie() {
     document.getElementById('cotizatie-data').max = cotAzi();
     form.addEventListener('submit', cotTrimitePlata);
 
-    // Un singur ascultător pentru toate butoanele din listele de plăți.
     document.getElementById('payments').addEventListener('click', (e) => {
         const btn = e.target.closest('[data-cot]');
         if (!btn) return;

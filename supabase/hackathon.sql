@@ -1,23 +1,5 @@
--- =====================================================================
---  Caravan / AUSF – Hackathon și certificat (Etapa 3)
---  Se rulează O SINGURĂ DATĂ în Supabase → SQL Editor, DUPĂ supabase/rls.sql.
---  Creează tabelele "hackathoane", "hackathon_inscrieri", "certificate"
---  și regulile lor. Nu modifică și nu șterge date existente.
--- =====================================================================
---
---  Cum funcționează:
---   • Fondatorii creează o sesiune de hackathon (început de primăvară sau de
---     toamnă) și deschid înscrierile.
---   • Un elev se poate înscrie doar cât înscrierile sunt deschise și doar dacă
---     are cel puțin 90 de ore aprobate (verificat aici, pe server).
---   • La final, fondatorul trece orele de hackathon (20–30). Ele se adaugă
---     automat la orele de ACTIVITĂȚI ale elevului (Voluntari.OreVoluntariat).
---   • Certificatul îl emit doar fondatorii; elevul îl poate vedea și tipări.
--- =====================================================================
-
 begin;
 
--- Aceleași funcții ca în rls.sql (repetate ca fișierul să meargă și singur).
 create or replace function public.ausf_my_email()
 returns text language sql stable as $$
   select lower(coalesce(auth.jwt() ->> 'email', ''))
@@ -31,7 +13,6 @@ returns boolean language sql stable security definer set search_path = public as
   )
 $$;
 
--- Orele aprobate ale utilizatorului logat (activități + voluntariat).
 create or replace function public.ausf_my_approved_hours()
 returns numeric language sql stable security definer set search_path = public as $$
   select coalesce(sum(coalesce("OreVoluntariat", 0)::numeric + coalesce("OreAprobateV2", 0)::numeric), 0)
@@ -42,7 +23,6 @@ $$;
 revoke all on function public.ausf_my_approved_hours() from public, anon;
 grant execute on function public.ausf_my_approved_hours() to authenticated;
 
--- ---------- Tabele ----------
 create table if not exists public.hackathoane (
   id                  bigint generated always as identity primary key,
   nume                text not null check (char_length(nume) between 3 and 120),
@@ -83,7 +63,6 @@ create table if not exists public.certificate (
 
 create unique index if not exists certificate_email_unic on public.certificate (lower(email));
 
--- ---------- Reguli: hackathoane ----------
 alter table public.hackathoane enable row level security;
 
 drop policy if exists ausf_hackathoane_select on public.hackathoane;
@@ -95,7 +74,6 @@ create policy ausf_hackathoane_write on public.hackathoane
   for all to authenticated
   using (public.ausf_is_owner()) with check (public.ausf_is_owner());
 
--- ---------- Reguli: hackathon_inscrieri ----------
 alter table public.hackathon_inscrieri enable row level security;
 
 drop policy if exists ausf_hk_inscrieri_select on public.hackathon_inscrieri;
@@ -118,7 +96,6 @@ drop policy if exists ausf_hk_inscrieri_delete on public.hackathon_inscrieri;
 create policy ausf_hk_inscrieri_delete on public.hackathon_inscrieri
   for delete to authenticated using (public.ausf_is_owner());
 
--- La înscriere (elev): sesiune deschisă, minim 90 de ore, fără ore trecute de el.
 create or replace function public.ausf_hk_before_insert()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare
@@ -147,7 +124,6 @@ create trigger ausf_hk_before_insert
   before insert on public.hackathon_inscrieri
   for each row execute function public.ausf_hk_before_insert();
 
--- Elevul poate doar să se retragă (sau să revină) cât e „Inscris”; restul îl fac fondatorii.
 create or replace function public.ausf_hk_before_update()
 returns trigger language plpgsql as $$
 begin
@@ -162,7 +138,6 @@ begin
      or (to_jsonb(old) - 'status') <> (to_jsonb(new) - 'status') then
     raise exception 'Poți doar să te retragi de la hackathon.' using errcode = '42501';
   end if;
-  -- Revenirea după retragere: doar cât înscrierile sunt încă deschise.
   if new.status = 'Inscris' and old.status = 'Retras' and not exists (
        select 1 from public.hackathoane where id = new.hackathon_id and inscrieri_deschise
      ) then
@@ -177,7 +152,6 @@ create trigger ausf_hk_before_update
   before update on public.hackathon_inscrieri
   for each row execute function public.ausf_hk_before_update();
 
--- Orele de hackathon se adaugă (sau se scad) la orele de activități ale elevului.
 create or replace function public.ausf_hk_sync_hours()
 returns trigger language plpgsql security definer set search_path = public as $$
 declare
@@ -205,7 +179,6 @@ create trigger ausf_hk_sync_hours
   after update of ore_aprobate or delete on public.hackathon_inscrieri
   for each row execute function public.ausf_hk_sync_hours();
 
--- ---------- Reguli: certificate ----------
 alter table public.certificate enable row level security;
 
 drop policy if exists ausf_certificate_select on public.certificate;

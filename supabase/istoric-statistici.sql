@@ -1,30 +1,13 @@
--- =====================================================================
---  Caravan / AUSF – Istoricul aprobărilor și statisticile pentru fondatori
---  Se rulează O SINGURĂ DATĂ în Supabase → SQL Editor, DUPĂ rls.sql,
---  cotizatii.sql și hackathon.sql.
---  Sigur: adaugă un tabel nou ("ausf_istoric") și funcții noi.
---  Nu modifică și nu șterge date existente.
--- =====================================================================
---
---  1) Istoricul: de fiecare dată când se aprobă / resping ore, se schimbă
---     orele aprobate sau rangul unui voluntar, se verifică o cotizație sau
---     se finalizează un hackathon, Supabase notează singur CINE, CÂND și CE.
---     Doar fondatorii îl pot citi. Nimeni nu-l poate modifica din aplicație.
---  2) Statisticile: o singură funcție, ausf_statistici(), pe care doar
---     fondatorii o pot apela. Doar citește date.
--- =====================================================================
-
 begin;
 
--- ---------- 1. Istoricul ----------
 create table if not exists public.ausf_istoric (
   id        bigint generated always as identity primary key,
   creat_la  timestamptz not null default now(),
-  autor     text,                 -- emailul celui care a făcut schimbarea ('sistem' dacă e din SQL Editor)
+  autor     text,
   tabel     text not null,
   rand_id   bigint,
-  actiune   text not null,        -- ex. 'Ore aprobate', 'Ore respinse', 'Rang schimbat'
-  persoana  text,                 -- emailul voluntarului vizat
+  actiune   text not null,
+  persoana  text,
   detalii   jsonb not null default '{}'::jsonb
 );
 
@@ -33,14 +16,11 @@ create index if not exists ausf_istoric_persoana_idx on public.ausf_istoric (low
 
 alter table public.ausf_istoric enable row level security;
 
--- Doar fondatorii citesc. Nu există reguli de insert/update/delete:
--- rândurile le scriu doar funcțiile de mai jos.
 drop policy if exists ausf_istoric_select on public.ausf_istoric;
 create policy ausf_istoric_select on public.ausf_istoric
   for select to authenticated
   using (public.ausf_is_owner());
 
--- Scrie un rând în istoric. Dacă ceva nu merge, NU blochează operația principală.
 create or replace function public.ausf_log(
   p_tabel text, p_rand bigint, p_actiune text, p_persoana text, p_detalii jsonb
 ) returns void
@@ -58,7 +38,6 @@ $$;
 
 revoke all on function public.ausf_log(text, bigint, text, text, jsonb) from public, anon, authenticated;
 
--- Participari: aprobare / respingere / ștergere de ore
 create or replace function public.ausf_ist_participari()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -91,7 +70,6 @@ create trigger ausf_ist_participari
   after update or delete on public."Participari"
   for each row execute function public.ausf_ist_participari();
 
--- Voluntari: orele aprobate și rangul
 create or replace function public.ausf_ist_voluntari()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -116,7 +94,6 @@ create trigger ausf_ist_voluntari
   after update on public."Voluntari"
   for each row execute function public.ausf_ist_voluntari();
 
--- Cotizatii: confirmare / respingere
 create or replace function public.ausf_ist_cotizatii()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -142,7 +119,6 @@ create trigger ausf_ist_cotizatii
   after update or delete on public."Cotizatii"
   for each row execute function public.ausf_ist_cotizatii();
 
--- Hackathon: finalizare / ore de hackathon
 create or replace function public.ausf_ist_hackathon()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -162,7 +138,6 @@ create trigger ausf_ist_hackathon
   after update on public.hackathon_inscrieri
   for each row execute function public.ausf_ist_hackathon();
 
--- Certificate emise
 create or replace function public.ausf_ist_certificate()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -177,9 +152,6 @@ create trigger ausf_ist_certificate
   after insert on public.certificate
   for each row execute function public.ausf_ist_certificate();
 
--- ---------- 2. Statisticile ----------
--- Un elev = orice rând din Voluntari care nu e Owner.
--- Ore totale = OreVoluntariat (activități + hackathon) + OreAprobateV2 (voluntariat).
 create or replace function public.ausf_statistici()
 returns jsonb
 language plpgsql stable security definer set search_path = public as $$
@@ -225,7 +197,6 @@ begin
     'cotizatii_de_verificat', (select count(*) from public."Cotizatii" where status = 'In verificare'),
     'cotizatie_la_zi', (select count(*) from elevi where email in (select email from cotizatie_la_zi)),
     'cotizatie_restanta', (select count(*) from elevi where email not in (select email from cotizatie_la_zi)),
-    -- hackathon: 90 de ore în total, din care minim 20 de voluntariat
     'pot_intra_hackathon', (select count(*) from elevi where ore >= 90 and ore_vol >= 20 and ore < 120),
     'gata_de_certificat', (select count(*) from elevi where ore >= 120
                              and email not in (select lower(email) from public.certificate)),

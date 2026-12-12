@@ -1,27 +1,5 @@
--- =====================================================================
---  Caravan / AUSF – reguli de acces (Row Level Security)
---  Se rulează O SINGURĂ DATĂ în Supabase → SQL Editor (vezi GHID-SUPABASE.md).
---  Nu șterge și nu modifică date: doar adaugă reguli și funcții.
---  Pentru anulare: supabase/rls-anulare.sql
--- =====================================================================
---
---  Pe scurt, după rulare:
---   • Fără cont nu se poate citi sau scrie nimic.
---   • Un elev își vede doar rândul lui din Voluntari (nu telefoanele altora)
---     și nu-și poate modifica orele aprobate sau rangul.
---   • Un elev se poate adăuga/scoate doar PE EL din lista unei activități
---     și din checklist.
---   • Un elev poate trimite ore spre aprobare, dar nu le poate aproba.
---     La activități, numărul de ore e luat din activitate, nu din ce trimite el.
---   • Responsabilul unei activități poate doar confirma/respinge prezența.
---   • Fondatorii (Privilegii = 'Owner') pot face tot ce fac și acum.
--- =====================================================================
-
 begin;
 
--- ---------- Funcții ajutătoare ----------
-
--- Emailul utilizatorului logat (din tokenul trimis de aplicație), cu litere mici.
 create or replace function public.ausf_my_email()
 returns text
 language sql stable
@@ -29,8 +7,6 @@ as $$
   select lower(coalesce(auth.jwt() ->> 'email', ''))
 $$;
 
--- Este utilizatorul logat fondator (Owner)?
--- SECURITY DEFINER: citește Voluntari ocolind RLS, altfel regula s-ar verifica pe ea însăși.
 create or replace function public.ausf_is_owner()
 returns boolean
 language sql stable security definer
@@ -43,7 +19,6 @@ as $$
   )
 $$;
 
--- Lista "a, b, c" → mulțime de elemente curățate, cu litere mici.
 create or replace function public.ausf_list_items(t text)
 returns text[]
 language sql immutable
@@ -53,7 +28,6 @@ as $$
   where trim(x) <> ''
 $$;
 
--- Între lista veche și cea nouă diferă cel mult emailul meu? (adăugat sau scos)
 create or replace function public.ausf_only_self_changed(old_t text, new_t text)
 returns boolean
 language sql stable
@@ -68,7 +42,6 @@ as $$
   select not exists (select 1 from diff where v <> public.ausf_my_email())
 $$;
 
--- Doar coloanele din "allowed" s-au schimbat între rândul vechi și cel nou?
 create or replace function public.ausf_only_columns_changed(old_row jsonb, new_row jsonb, allowed text[])
 returns boolean
 language sql immutable
@@ -76,8 +49,6 @@ as $$
   select (old_row - allowed) = (new_row - allowed)
 $$;
 
--- Găsește emailul unui voluntar după nume (pentru responsabilii salvați ca nume).
--- Întoarce DOAR emailul, nu și alte date.
 create or replace function public.ausf_email_by_name(p_name text)
 returns text
 language sql stable security definer
@@ -93,9 +64,6 @@ grant execute on function public.ausf_email_by_name(text) to authenticated;
 revoke all on function public.ausf_is_owner() from public, anon;
 grant execute on function public.ausf_is_owner() to authenticated;
 
--- =====================================================================
---  Voluntari
--- =====================================================================
 alter table public."Voluntari" enable row level security;
 
 drop policy if exists ausf_voluntari_select on public."Voluntari";
@@ -126,10 +94,6 @@ create policy ausf_voluntari_delete on public."Voluntari"
   for delete to authenticated
   using (public.ausf_is_owner());
 
--- Un voluntar nu-și poate schimba singur: orele aprobate, rangul, emailul.
--- Table Editor / SQL Editor (fără JWT de utilizator), service_role, postgres și
--- supabase_admin pot modifica orice coloană. Sesiunile din aplicație
--- (authenticated / anon) rămân restricționate.
 create or replace function public.ausf_voluntari_guard()
 returns trigger
 language plpgsql
@@ -168,13 +132,8 @@ create trigger ausf_voluntari_guard
   before update on public."Voluntari"
   for each row execute function public.ausf_voluntari_guard();
 
--- =====================================================================
---  Activitati
--- =====================================================================
 alter table public."Activitati" enable row level security;
 
--- Reguli vechi, create înainte de Caravan: erau pentru rolul "public" (inclusiv fără cont)
--- și permiteau oricui să adauge/șteargă activități. Le înlocuiesc regulile ausf_ de mai jos.
 drop policy if exists "Owners can delete activitati" on public."Activitati";
 drop policy if exists "Owners can insert activitati" on public."Activitati";
 drop policy if exists "Voluntari can Update activitati" on public."Activitati";
@@ -196,7 +155,6 @@ drop policy if exists ausf_activitati_delete on public."Activitati";
 create policy ausf_activitati_delete on public."Activitati"
   for delete to authenticated using (public.ausf_is_owner());
 
--- Un voluntar poate modifica doar lista de participanți, și doar cu propriul email.
 create or replace function public.ausf_activitati_guard()
 returns trigger
 language plpgsql
@@ -219,9 +177,6 @@ create trigger ausf_activitati_guard
   before update on public."Activitati"
   for each row execute function public.ausf_activitati_guard();
 
--- =====================================================================
---  ChecklistACTIVITYS
--- =====================================================================
 alter table public."ChecklistACTIVITYS" enable row level security;
 
 drop policy if exists ausf_checklist_select on public."ChecklistACTIVITYS";
@@ -240,7 +195,6 @@ drop policy if exists ausf_checklist_delete on public."ChecklistACTIVITYS";
 create policy ausf_checklist_delete on public."ChecklistACTIVITYS"
   for delete to authenticated using (public.ausf_is_owner());
 
--- Un voluntar poate muta doar propriul email între "In progress" și "Finisshed list".
 create or replace function public.ausf_checklist_guard()
 returns trigger
 language plpgsql
@@ -264,9 +218,6 @@ create trigger ausf_checklist_guard
   before update on public."ChecklistACTIVITYS"
   for each row execute function public.ausf_checklist_guard();
 
--- =====================================================================
---  Participari
--- =====================================================================
 alter table public."Participari" enable row level security;
 
 drop policy if exists ausf_participari_select on public."Participari";
@@ -296,7 +247,6 @@ drop policy if exists ausf_participari_delete on public."Participari";
 create policy ausf_participari_delete on public."Participari"
   for delete to authenticated using (public.ausf_is_owner());
 
--- La înscriere: orele și numele vin din activitate, nu din ce trimite elevul.
 create or replace function public.ausf_participari_before_insert()
 returns trigger
 language plpgsql
@@ -326,7 +276,6 @@ create trigger ausf_participari_before_insert
   before insert on public."Participari"
   for each row execute function public.ausf_participari_before_insert();
 
--- Responsabilul poate schimba doar coloana de confirmare a prezenței.
 create or replace function public.ausf_participari_guard()
 returns trigger
 language plpgsql

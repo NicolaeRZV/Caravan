@@ -1,37 +1,15 @@
-// =====================================================================
-//  Parcursul spre certificat (120 de ore), regula de intrare la hackathon și ce văd
-//  fondatorii și facilitatorii în locul parcursului.
-//  Face parte din aplicația principală (index.html); fișierele din js/ se încarcă
-//  în ordinea din index.html și își folosesc funcțiile unele altora.
-// =====================================================================
-
-// La Owner nu contează orele proprii: ascundem formularul de ore și cardurile „Orele mele”.
-// Parcursul spre certificat e înlocuit, în același loc, de situația asociației (numere, fără nume).
-// Se reaplică la fiecare render, ca să rămână ascuns și după reîncărcarea datelor.
-// Tab-ul Voluntari, aprobările și orele celorlalți rămân vizibile.
 function applyPersonalProgressVisibility() {
     document.querySelectorAll('.personal-progress').forEach(el => {
         el.style.display = isOwner ? 'none' : '';
     });
 }
 
-// =====================================================================
-// Parcursul elevului (regulile AUSF, confirmate de asociație):
-//   • certificat la 120 de ore = 100 de ore de activități + 20 de ore de voluntariat;
-//   • hackathonul e ultima parte a formării: se intră de la 90 de ore aprobate în total,
-//     DIN CARE minim 20 de ore de voluntariat (ex. 70 + 20 da; 100 + 10 nu),
-//     și durează 20–30 de ore, care se adaugă la orele de ACTIVITĂȚI (din cele 100);
-//   • hackathon doar de 2 ori pe an: la începutul primăverii și al toamnei.
-// Orele de hackathon nu au încă evidență separată (vine în Etapa 3).
-// =====================================================================
 const JOURNEY_GOAL_TOTAL = 120;
 const JOURNEY_GOAL_VOLUNTEERING = 20;
-const JOURNEY_GOAL_ACTIVITIES = JOURNEY_GOAL_TOTAL - JOURNEY_GOAL_VOLUNTEERING; // 100
+const JOURNEY_GOAL_ACTIVITIES = JOURNEY_GOAL_TOTAL - JOURNEY_GOAL_VOLUNTEERING;
 const JOURNEY_HACKATHON_UNLOCK = 90;
 const JOURNEY_HACKATHON_MIN_VOLUNTEERING = 20;
 
-// Cine poate intra la hackathon: 90 de ore aprobate în total, din care minim 20 de voluntariat.
-// Aceeași regulă e verificată și în Supabase (supabase/ore-calculate.sql).
 function getHackathonEligibility(activityHours, volunteeringHours) {
     const act = Math.max(0, Number(activityHours || 0));
     const vol = Math.max(0, Number(volunteeringHours || 0));
@@ -43,12 +21,11 @@ function getHackathonEligibility(activityHours, volunteeringHours) {
 window.getHackathonEligibility = getHackathonEligibility;
 const JOURNEY_HACKATHON_MIN_HOURS = 20;
 const JOURNEY_HACKATHON_MAX_HOURS = 30;
-const HACKATHON_SESSION_MONTHS = [2, 8]; // martie, septembrie (lunile încep de la 0)
+const HACKATHON_SESSION_MONTHS = [2, 8];
 
 const RO_MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie',
     'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
 
-// Următoarea sesiune de hackathon (început de martie sau de septembrie).
 function getNextHackathonSession(now = new Date()) {
     const y = now.getFullYear();
     const m = now.getMonth();
@@ -89,8 +66,6 @@ function ownerStatTile(value, label, detail) {
         </li>`;
 }
 
-// În locul parcursului spre certificat: cifre despre asociație, fără nume, emailuri sau telefoane.
-// Datele vin din allVolunteers, deja încărcat de loadAllVolunteersForOwner.
 function renderOwnerOverview(host) {
     host.style.display = '';
     host.setAttribute('aria-label', 'Situația asociației');
@@ -194,7 +169,6 @@ function renderOwnerOverview(host) {
     `;
 }
 
-// Facilitatorii au terminat programul: în locul parcursului văd activitățile pe care le conduc.
 function renderFacilitatorOverview(host) {
     host.style.display = '';
     host.setAttribute('aria-label', 'Activitățile tale de facilitator');
@@ -242,7 +216,6 @@ function renderJourney() {
         return;
     }
 
-    // Fondatorul vede situația asociației, nu parcursul personal.
     if (isOwner) {
         renderOwnerOverview(host);
         return;
@@ -267,7 +240,6 @@ function renderJourney() {
     const hackathonUnlocked = eligibility.ok;
     const finished = total >= JOURNEY_GOAL_TOTAL;
     const session = getNextHackathonSession();
-    // Din hackathon.js (dacă e încărcat): orele de hackathon finalizate și certificatul emis.
     const hackHours = typeof hackathonOreMele !== 'undefined' ? Number(hackathonOreMele || 0) : 0;
     const certificate = typeof certificatulMeu !== 'undefined' ? certificatulMeu : null;
     const hackathonDone = hackHours >= JOURNEY_HACKATHON_MIN_HOURS;
@@ -328,7 +300,6 @@ function renderJourney() {
             : '';
         let hackText;
         if (eligibility.missingTotal === 0) {
-            // Are destule ore în total, dar nu și cele 20 de voluntariat.
             hackText = `<strong>Următorul pas:</strong> ai destule ore, dar ca să intri la hackathon îți mai trebuie <strong>${formatHours(eligibility.missingVol)} ore de voluntariat</strong> (minim ${JOURNEY_HACKATHON_MIN_VOLUNTEERING}).`;
         } else {
             hackText = `<strong>Următorul pas:</strong> mai ai ${formatHours(toHackathon)} ore până la ${JOURNEY_HACKATHON_UNLOCK}, de la care poți intra la hackathon`

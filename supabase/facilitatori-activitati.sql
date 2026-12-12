@@ -1,27 +1,8 @@
--- =====================================================================
---  Caravan / AUSF – Facilitatorii organizează activități (Etapa 6)
---  Se rulează O SINGURĂ DATĂ în Supabase → SQL Editor, după facilitatori.sql.
---  Nu șterge date. Adaugă o coloană nouă, goală, în Activitati.
---
---  Facilitator = rândul din Voluntari are Privilegii = 'Facilitator'.
---   • poate crea activități (apar direct elevilor);
---   • își poate modifica și șterge DOAR activitățile lui;
---   • vede participanții activităților lui, cu numărul de telefon
---     (funcția ausf_participantii_mei; nimeni altcineva nu primește telefoanele).
---  Fondatorii pot în continuare totul.
---
---  Legătura activitate → facilitator: coloana nouă "FacilitatorEmail".
---  La activitățile create de un facilitator se pune singură (emailul lui).
---  Pentru activitățile mai vechi contează și „Organizatori”, dacă acolo e
---  scris exact numele sau emailul facilitatorului.
--- =====================================================================
-
 begin;
 
 alter table public."Activitati" add column if not exists "FacilitatorEmail" text;
 create index if not exists activitati_facilitator_idx on public."Activitati" (lower("FacilitatorEmail"));
 
--- Numele meu complet (din Voluntari), pentru potrivirea cu „Organizatori”.
 create or replace function public.ausf_my_name()
 returns text language sql stable security definer set search_path = public as $$
   select lower(trim("NumeComplet")) from public."Voluntari"
@@ -29,7 +10,6 @@ returns text language sql stable security definer set search_path = public as $$
   limit 1
 $$;
 
--- E activitatea mea (ca facilitator)?
 create or replace function public.ausf_e_activitatea_mea(p_facilitator_email text, p_organizatori text)
 returns boolean language sql stable security definer set search_path = public as $$
   select public.ausf_is_facilitator() and (
@@ -39,7 +19,6 @@ returns boolean language sql stable security definer set search_path = public as
   )
 $$;
 
--- ---------- Reguli pe Activitati ----------
 drop policy if exists ausf_activitati_insert on public."Activitati";
 create policy ausf_activitati_insert on public."Activitati"
   for insert to authenticated
@@ -53,7 +32,6 @@ create policy ausf_activitati_delete on public."Activitati"
     or public.ausf_e_activitatea_mea("FacilitatorEmail", "Organizatori")
   );
 
--- La creare de către un facilitator: activitatea e a lui.
 create or replace function public.ausf_activitati_before_insert()
 returns trigger language plpgsql security definer set search_path = public as $$
 begin
@@ -71,8 +49,6 @@ create trigger ausf_activitati_before_insert
   before insert on public."Activitati"
   for each row execute function public.ausf_activitati_before_insert();
 
--- La modificare: fondatorii orice; facilitatorul orice la activitatea lui
--- (dar nu o poate „da” altcuiva); ceilalți doar se înscriu / se retrag.
 create or replace function public.ausf_activitati_guard()
 returns trigger
 language plpgsql
@@ -95,10 +71,6 @@ begin
 end;
 $$;
 
--- ---------- Participanții activităților mele, cu telefon ----------
--- Fiecare facilitator primește doar activitățile lui. (Fondatorii sunt și ei
--- „facilitatori” pentru activitățile unde apar ca organizatori; telefoanele
--- tuturor le văd oricum în tab-ul Voluntari.)
 create or replace function public.ausf_participantii_mei()
 returns table (
   activitate_id   bigint,
