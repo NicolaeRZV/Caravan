@@ -2659,3 +2659,190 @@ button.ck-row:focus-visible { outline: none; box-shadow: var(--ring); }
     .ck-ring { width: 72px; height: 72px; }
     .ck-ring-in { width: 56px; height: 56px; }
 }
+
+/* Butoanele de sub meniul principal (Toate / M-am înscris / Organizez etc.):
+   mai mari și întinse pe toată lățimea, ca să se vadă clar. Pentru toate conturile. */
+nav.tabs {
+    flex-wrap: nowrap;
+    gap: 8px;
+}
+nav.tabs .tab-btn,
+nav.tabs .tab-btn.filtru-grup {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    min-height: 50px;
+    padding: 12px 16px;
+    font-size: 1.02rem;
+    border-radius: 14px;
+}
+nav.tabs .tab-btn svg,
+nav.tabs .tab-btn.filtru-grup svg {
+    width: 22px;
+    height: 22px;
+}
+@media (max-width: 720px) {
+    nav.tabs { gap: 6px; }
+    nav.tabs .tab-btn,
+    nav.tabs .tab-btn.filtru-grup {
+        min-height: 46px;
+        padding: 10px 6px;
+        font-size: 0.92rem;
+    }
+}
+
+/* ---------- Meniul contului (sus, în dreapta) – js/profil.js ---------- */
+.cont-meniu { position: relative; }
+.cont-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 4px 8px 4px 12px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    text-align: right;
+    min-width: 0;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+.cont-trigger:hover,
+.cont-meniu.deschis .cont-trigger {
+    background: var(--line-2);
+    border-color: var(--line);
+}
+.cont-trigger:focus-visible { outline: none; box-shadow: var(--ring); }
+.cont-trigger .user-meta { align-items: flex-end; }
+.cont-chevron {
+    width: 16px;
+    height: 16px;
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
+}
+.cont-meniu.deschis .cont-chevron { transform: rotate(180deg); }
+
+.cont-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 290px;
+    max-width: calc(100vw - 24px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
+    padding: 8px;
+    z-index: 200;
+    animation: cont-apare 0.12s ease-out;
+}
+.cont-dropdown[hidden] { display: none; }
+@keyframes cont-apare {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: none; }
+}
+.cont-dropdown-cap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 10px 12px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+}
+.cont-dropdown-avatar { width: 44px; height: 44px; font-size: 1rem; }
+.cont-dropdown-cine {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.3;
+}
+.cont-dropdown-cine strong {
+    color: var(--ink);
+    font-size: 0.98rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cont-dropdown-cine span {
+    color: var(--muted);
+    font-size: 0.8rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.cont-dropdown-cine em {
+    font-style: normal;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--brand-700);
+    margin-top: 2px;
+}
+.cont-dropdown-cine em[hidden] { display: none; }
+.cont-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 10px;
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 12px;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: left;
+    cursor: pointer;
+}
+.cont-item[hidden] { display: none; }
+.cont-item small {
+    flex-basis: 100%;
+    padding-left: 30px;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--muted);
+}
+.cont-item:hover,
+.cont-item:focus-visible {
+    outline: none;
+    background: var(--brand-50);
+    color: var(--brand-700);
+}
+.cont-item--iesire { color: #b42318; }
+.cont-item--iesire:hover,
+.cont-item--iesire:focus-visible { background: #fef3f2; color: #b42318; }
+.cont-separator { height: 1px; background: var(--line); margin: 6px 4px; }
+
+/* Formularele din Profilul meu și Schimbă parola */
+.profil-date {
+    margin: 4px 0 18px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+}
+.profil-date .form-group { margin-bottom: 12px; }
+.profil-date input:disabled { background: var(--line-2); color: var(--muted); }
+.profil-date .user-profile-note,
+#parola-form .user-profile-note { display: block; margin-top: 4px; }
+.form-hint--eroare { color: #c62828 !important; }
+.form-hint--ok { color: var(--brand-700) !important; }
+.parola-arata {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 2px 0 10px;
+    font-size: 0.88rem;
+    color: var(--ink-2);
+    cursor: pointer;
+}
+.parola-uitata { margin-top: 12px; }
+
+@media (max-width: 720px) {
+    .cont-trigger { padding: 3px; gap: 4px; }
+    .cont-trigger .user-meta { display: none; }
+    .cont-chevron { width: 14px; height: 14px; }
+    .cont-dropdown { position: fixed; top: calc(var(--header-h) + 6px); right: 10px; }
+}
+.logout-btn[hidden] { display: none !important; }

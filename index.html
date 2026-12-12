@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Un strop de fericire - AUSF</title>
-    <link rel="stylesheet" href="styles.css?v=31">
+    <link rel="stylesheet" href="styles.css?v=37">
     <meta name="theme-color" content="#0b8a43">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -37,13 +37,41 @@
             </a>
             <div class="user-menu">
                 <span id="user-rank" class="user-rank" style="display:none"></span>
-                <div class="user-meta">
-                    <span id="user-name" class="user-name"></span>
-                    <span id="user-email" class="user-email"></span>
-                </div>
-                <button type="button" class="user-avatar" id="user-avatar" data-profil-deschide title="Profilul meu" aria-label="Profilul meu"></button>
                 <button id="pwa-install-btn" class="logout-btn" type="button" hidden title="Instalează aplicația pe telefon">⬇︎ Instalează</button>
-                <button id="logout-btn" class="logout-btn" onclick="handleLogout()" title="Ieșire din cont">
+                <div class="cont-meniu" id="cont-meniu">
+                    <button type="button" class="cont-trigger" id="cont-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="cont-dropdown" title="Contul meu">
+                        <span class="user-meta">
+                            <span id="user-name" class="user-name"></span>
+                            <span id="user-email" class="user-email"></span>
+                        </span>
+                        <span class="user-avatar" id="user-avatar" aria-hidden="true"></span>
+                        <svg class="cont-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                    </button>
+                    <div class="cont-dropdown" id="cont-dropdown" role="menu" hidden>
+                        <div class="cont-dropdown-cap">
+                            <span class="user-avatar cont-dropdown-avatar" id="cont-avatar-mare" aria-hidden="true"></span>
+                            <div class="cont-dropdown-cine">
+                                <strong id="cont-nume"></strong>
+                                <span id="cont-email"></span>
+                                <em id="cont-rang"></em>
+                            </div>
+                        </div>
+                        <button type="button" role="menuitem" class="cont-item" data-cont-actiune="profil">
+                            <span aria-hidden="true">👤</span> Profilul meu <small>nume, telefon, disponibilitate</small>
+                        </button>
+                        <button type="button" role="menuitem" class="cont-item" data-cont-actiune="parola">
+                            <span aria-hidden="true">🔒</span> Schimbă parola
+                        </button>
+                        <button type="button" role="menuitem" class="cont-item" data-cont-actiune="instaleaza" hidden id="cont-instaleaza">
+                            <span aria-hidden="true">📲</span> Instalează aplicația pe telefon
+                        </button>
+                        <div class="cont-separator" role="separator"></div>
+                        <button type="button" role="menuitem" class="cont-item cont-item--iesire" data-cont-actiune="iesire">
+                            <span aria-hidden="true">🚪</span> Ieșire din cont
+                        </button>
+                    </div>
+                </div>
+                <button id="logout-btn" class="logout-btn" onclick="handleLogout()" title="Ieșire din cont" hidden>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
                     <span>Ieșire</span>
                 </button>
@@ -552,6 +580,23 @@
             <span class="close" id="close-profil-modal">&times;</span>
             <h2>Profilul meu</h2>
             <p class="box-subtitle profil-cine" id="profil-cine"></p>
+            <form id="profil-date-form" class="profil-date" novalidate>
+                <div class="form-group">
+                    <label for="profil-nume">Numele complet</label>
+                    <input type="text" id="profil-nume" maxlength="80" autocomplete="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="profil-telefon">Telefon</label>
+                    <input type="tel" id="profil-telefon" maxlength="20" autocomplete="tel" inputmode="tel" placeholder="ex.: 0712 345 678">
+                </div>
+                <div class="form-group">
+                    <label for="profil-email">Email</label>
+                    <input type="email" id="profil-email" disabled>
+                    <span class="user-profile-note">Emailul nu se poate schimba din aplicație. Dacă ai nevoie, scrie-le fondatoarelor.</span>
+                </div>
+                <p class="form-hint" id="profil-date-mesaj" role="status"></p>
+                <button type="submit" class="submit-btn">Salvează</button>
+            </form>
                 <div class="user-profile-panel user-profile-panel--modal" id="user-profile-panel">
                     <div class="user-profile-panel-inner">
                         <div class="user-profile-field">
@@ -570,6 +615,32 @@
                     </div>
                     <p class="user-profile-hint" id="profile-save-hint"></p>
                 </div>
+        </div>
+    </div>
+
+    <div class="modal" id="parola-modal">
+        <div class="modal-content modal-content--compact">
+            <span class="close" data-parola-inchide>&times;</span>
+            <h2>Schimbă parola</h2>
+            <form id="parola-form" novalidate>
+                <div class="form-group">
+                    <label for="parola-veche">Parola de acum</label>
+                    <input type="password" id="parola-veche" autocomplete="current-password" required>
+                </div>
+                <div class="form-group">
+                    <label for="parola-noua">Parola nouă</label>
+                    <input type="password" id="parola-noua" autocomplete="new-password" minlength="8" required>
+                    <span class="user-profile-note">Cel puțin 8 caractere.</span>
+                </div>
+                <div class="form-group">
+                    <label for="parola-noua-2">Scrie din nou parola nouă</label>
+                    <input type="password" id="parola-noua-2" autocomplete="new-password" minlength="8" required>
+                </div>
+                <label class="parola-arata"><input type="checkbox" id="parola-arata"> Arată parolele</label>
+                <p class="form-hint" id="parola-mesaj" role="status"></p>
+                <button type="submit" class="submit-btn">Schimbă parola</button>
+                <p class="user-profile-note parola-uitata">Ai uitat parola de acum? Ieși din cont și folosește „Ai uitat parola?” de pe pagina de intrare.</p>
+            </form>
         </div>
     </div>
 
@@ -655,5 +726,6 @@
     <script src="js/rezumat.js?v=1"></script>
     <script src="js/insigne.js?v=2"></script>
     <script src="js/navigare.js?v=2"></script>
+    <script src="js/profil.js?v=1"></script>
 </body>
 </html>
