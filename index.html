@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Un strop de fericire - AUSF</title>
-    <link rel="stylesheet" href="styles.css?v=20">
+    <link rel="stylesheet" href="styles.css?v=21">
     <meta name="theme-color" content="#0b8a43">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -41,7 +41,7 @@
                     <span id="user-name" class="user-name"></span>
                     <span id="user-email" class="user-email"></span>
                 </div>
-                <div class="user-avatar" id="user-avatar" aria-hidden="true"></div>
+                <button type="button" class="user-avatar" id="user-avatar" data-profil-deschide title="Profilul meu" aria-label="Profilul meu"></button>
                 <button id="pwa-install-btn" class="logout-btn" type="button" hidden title="Instalează aplicația pe telefon">⬇︎ Instalează</button>
                 <button id="logout-btn" class="logout-btn" onclick="handleLogout()" title="Ieșire din cont">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
@@ -59,20 +59,27 @@
             </button>
             <section class="journey" id="journey" aria-label="Progresul tău în AUSF"></section>
 
-            <section class="situatie not-owner" id="situatie" aria-label="Situația mea"></section>
+            <section class="situatie not-owner" id="situatie" aria-label="Situația mea" hidden></section>
         </div>
 
+        <nav class="nav-grupuri" id="nav-grupuri" aria-label="Meniu">
+            <button type="button" class="nav-grup active" data-grup="activitati"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Activități</span></button>
+            <button type="button" class="nav-grup" data-grup="parcurs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M3 20l2 2 3-3M12 6h9M12 13h9M12 20h9"/></svg><span><span class="rez-elev">Parcurs</span><span class="rez-owner">Program</span></span></button>
+            <button type="button" class="nav-grup" data-grup="cotizatie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg><span><span class="rez-elev">Cotizație</span><span class="rez-owner">Cotizații</span></span><i class="nav-punct" id="nav-punct-cotizatie" hidden></i></button>
+            <button type="button" class="nav-grup" data-grup="admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span><span class="rez-elev">Participanți</span><span class="rez-owner">Administrare</span></span></button>
+        </nav>
+
         <nav class="tabs" role="tablist" aria-label="Secțiuni">
-            <button class="tab-btn active" data-tab="current-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Activități</span></button>
-            <button class="tab-btn" data-tab="my-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span>Ale mele</span></button>
+            <button class="tab-btn active" data-tab="current-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Toate</span></button>
+            <button class="tab-btn" data-tab="my-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span><span class="rez-elev">M-am înscris</span><span class="rez-owner">Notițe</span></span></button>
             <button class="tab-btn" data-tab="my-activitys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14l2 2 4-4"/></svg><span>Organizez</span></button>
-            <button class="tab-btn" data-tab="checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M3 20l2 2 3-3M12 6h9M12 13h9M12 20h9"/></svg><span>Checklist</span></button>
             <button class="tab-btn not-owner" data-tab="total-hours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Ore</span></button>
+            <button class="tab-btn" data-tab="checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M3 20l2 2 3-3M12 6h9M12 13h9M12 20h9"/></svg><span>Checklist</span></button>
             <button class="tab-btn not-facilitator" data-tab="hackathon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Hackathon</span></button>
             <button class="tab-btn" data-tab="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg><span>Cotizație</span></button>
-            <button class="tab-btn facilitator-only" data-tab="participanti" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Participanți</span></button>
             <button class="tab-btn owner-only" data-tab="volunteer-stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Voluntari</span></button>
             <button class="tab-btn owner-only" data-tab="statistici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg><span>Statistici</span></button>
+            <button class="tab-btn facilitator-only" data-tab="participanti" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Participanți</span></button>
         </nav>
 
         <div class="tab-content active" id="current-activities">
@@ -91,7 +98,6 @@
                         <span>Adaugă activitate</span>
                     </button>
                 </div>
-                <div id="quick-volunteer-hours" class="not-owner personal-progress"></div>
             </div>
         </div>
 
@@ -199,36 +205,9 @@
                     <p class="section-subtitle">Certificatul se obține la 120 de ore: 100 de activități și 20 de voluntariat. Hackathonul (20–30 de ore) e ultima parte: intri de la 90 de ore, din care minim 20 de voluntariat.</p>
                 </div>
 
-                <div class="user-profile-panel user-profile-panel--in-tab" id="user-profile-panel">
-                    <div class="user-profile-panel-inner">
-                        <div class="user-profile-field">
-                            <label for="profile-disponibilitate" class="user-profile-label">Disponibilitate</label>
-                            <select id="profile-disponibilitate" class="user-profile-select" aria-label="Disponibilitate">
-                                <option value="">— Alege —</option>
-                                <option value="Dimineata">Dimineața</option>
-                                <option value="Seara">Seara</option>
-                            </select>
-                        </div>
-                        <div class="user-profile-field user-profile-field--dept" id="profile-departament-wrap" style="display: none;">
-                            <label for="profile-departament" class="user-profile-label">Departament</label>
-                            <select id="profile-departament" class="user-profile-select" aria-label="Departament"></select>
-                        </div>
-                    </div>
-                    <p class="user-profile-hint" id="profile-save-hint"></p>
-                </div>
+                <button type="button" class="profil-link" data-profil-deschide>⚙️ Profilul meu: disponibilitate și departament</button>
+                <div id="quick-volunteer-hours" class="not-owner personal-progress"></div>
 
-                <div class="stats-box personal-progress">
-                    <div class="hours-card">
-                        <div class="card-icon">⏱️</div>
-                        <div class="hours-number" id="total-hours-display">0</div>
-                        <div class="hours-label">Ore aprobate</div>
-                    </div>
-                    <div class="hours-card hours-card--pending">
-                        <div class="card-icon">⏳</div>
-                        <div class="hours-number" id="pending-hours-display">0</div>
-                        <div class="hours-label">În așteptare</div>
-                    </div>
-                </div>
                 <div id="hours-circles" class="personal-progress"></div>
                 <div class="breakdown-box personal-progress">
                     <div class="box-header">
@@ -556,6 +535,31 @@
         </div>
     </div>
 
+    <div class="modal" id="profil-modal">
+        <div class="modal-content modal-content--compact">
+            <span class="close" id="close-profil-modal">&times;</span>
+            <h2>Profilul meu</h2>
+            <p class="box-subtitle profil-cine" id="profil-cine"></p>
+                <div class="user-profile-panel user-profile-panel--modal" id="user-profile-panel">
+                    <div class="user-profile-panel-inner">
+                        <div class="user-profile-field">
+                            <label for="profile-disponibilitate" class="user-profile-label">Disponibilitate</label>
+                            <select id="profile-disponibilitate" class="user-profile-select" aria-label="Disponibilitate">
+                                <option value="">— Alege —</option>
+                                <option value="Dimineata">Dimineața</option>
+                                <option value="Seara">Seara</option>
+                            </select>
+                        </div>
+                        <div class="user-profile-field user-profile-field--dept" id="profile-departament-wrap" style="display: none;">
+                            <label for="profile-departament" class="user-profile-label">Departament</label>
+                            <select id="profile-departament" class="user-profile-select" aria-label="Departament"></select>
+                        </div>
+                    </div>
+                    <p class="user-profile-hint" id="profile-save-hint"></p>
+                </div>
+        </div>
+    </div>
+
     <div class="modal" id="join-activity-modal">
         <div class="modal-content">
             <span class="close" id="close-join-modal">&times;</span>
@@ -619,22 +623,23 @@
         <p class="loading-text">Se încarcă...</p>
     </div>
 
-    <script src="js/supabase-api.js?v=20"></script>
-    <script src="js/comun.js?v=20"></script>
-    <script src="js/cont.js?v=20"></script>
-    <script src="js/activitati.js?v=20"></script>
-    <script src="js/activitati-ui.js?v=20"></script>
-    <script src="js/checklist.js?v=20"></script>
-    <script src="js/ore.js?v=21"></script>
-    <script src="js/parcurs.js?v=20"></script>
-    <script src="js/fondatori.js?v=20"></script>
-    <script src="js/pornire.js?v=20"></script>
-    <script src="js/cotizatie.js?v=21"></script>
-    <script src="js/hackathon.js?v=20"></script>
-    <script src="js/notite.js?v=20"></script>
-    <script src="js/statistici.js?v=20"></script>
-    <script src="js/pwa.js?v=20"></script>
-    <script src="js/situatie.js?v=20"></script>
+    <script src="js/supabase-api.js?v=22"></script>
+    <script src="js/comun.js?v=22"></script>
+    <script src="js/cont.js?v=22"></script>
+    <script src="js/activitati.js?v=22"></script>
+    <script src="js/activitati-ui.js?v=22"></script>
+    <script src="js/checklist.js?v=22"></script>
+    <script src="js/ore.js?v=22"></script>
+    <script src="js/parcurs.js?v=22"></script>
+    <script src="js/fondatori.js?v=22"></script>
+    <script src="js/pornire.js?v=22"></script>
+    <script src="js/cotizatie.js?v=22"></script>
+    <script src="js/hackathon.js?v=22"></script>
+    <script src="js/notite.js?v=22"></script>
+    <script src="js/statistici.js?v=22"></script>
+    <script src="js/pwa.js?v=22"></script>
+    <script src="js/situatie.js?v=22"></script>
     <script src="js/rezumat.js?v=1"></script>
+    <script src="js/navigare.js?v=2"></script>
 </body>
 </html>

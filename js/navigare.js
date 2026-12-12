@@ -1,0 +1,129 @@
+// =====================================================================
+//  Navigarea pe grupuri
+//  • jos (pe telefon) sau sus (pe calculator): 3–4 butoane mari;
+//  • sub ele, butoanele mici ale grupului ales (vechile tab-uri).
+//  Vechile tab-uri rămân sursa adevărului: goToTab(...) merge ca înainte.
+// =====================================================================
+
+(function () {
+    const GRUP = {
+        'current-activities': 'activitati',
+        'my-activities': 'activitati',
+        'my-activitys': 'activitati',
+        'total-hours': 'parcurs',
+        'checklist': 'parcurs',
+        'hackathon': 'parcurs',
+        'payments': 'cotizatie',
+        'participanti': 'admin',
+        'volunteer-stats': 'admin',
+        'statistici': 'admin'
+    };
+    const ultimul = {};
+    let programat = false;
+
+    const subTaburi = () => [...document.querySelectorAll('nav.tabs .tab-btn')];
+
+    function actualizeaza() {
+        programat = false;
+        const nav = document.querySelector('nav.tabs');
+        if (!nav) return;
+        const butoane = subTaburi();
+
+        // Ce tab-uri are voie să vadă persoana (după rol), fără filtrul de grup.
+        butoane.forEach(b => b.classList.remove('alt-grup'));
+        const permise = butoane.filter(b => getComputedStyle(b).display !== 'none');
+
+        let activ = butoane.find(b => b.classList.contains('active'));
+        if (activ && !permise.includes(activ) && permise[0]) {
+            permise[0].click();
+            return;
+        }
+        const tab = activ ? activ.getAttribute('data-tab') : 'current-activities';
+        const grup = GRUP[tab] || 'activitati';
+        ultimul[grup] = tab;
+
+        document.querySelectorAll('.nav-grup').forEach(g => {
+            const are = permise.some(b => GRUP[b.getAttribute('data-tab')] === g.dataset.grup);
+            g.hidden = !are;
+            const e = g.dataset.grup === grup;
+            g.classList.toggle('active', e);
+            g.setAttribute('aria-current', e ? 'page' : 'false');
+        });
+
+        butoane.forEach(b => {
+            if (GRUP[b.getAttribute('data-tab')] !== grup) b.classList.add('alt-grup');
+        });
+        const inGrup = permise.filter(b => GRUP[b.getAttribute('data-tab')] === grup);
+        nav.classList.toggle('tabs--singur', inGrup.length <= 1);
+
+        // Punct roșu pe Cotizație când elevul are restanță.
+        const punct = document.getElementById('nav-punct-cotizatie');
+        if (punct) {
+            let restant = false;
+            try {
+                restant = !isOwner && typeof cotSituatie === 'function' && Array.isArray(cotizatiiMele)
+                    && cotSituatie(cotizatiiMele).tip === 'restant';
+            } catch (e) { restant = false; }
+            punct.hidden = !restant;
+        }
+    }
+
+    function programeaza() {
+        if (programat) return;
+        programat = true;
+        requestAnimationFrame(actualizeaza);
+    }
+
+    function deschideGrup(grup) {
+        const permise = subTaburi().filter(b => {
+            b.classList.remove('alt-grup');
+            return getComputedStyle(b).display !== 'none' && GRUP[b.getAttribute('data-tab')] === grup;
+        });
+        const dejaAici = document.querySelector(`.nav-grup.active[data-grup="${grup}"]`);
+        const tinta = (grup === 'activitati' || dejaAici)
+            ? permise[0]
+            : (permise.find(b => b.getAttribute('data-tab') === ultimul[grup]) || permise[0]);
+        if (tinta) tinta.click();
+        actualizeaza();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---------- Profilul meu (disponibilitate, departament) ----------
+    function deschideProfil() {
+        const m = document.getElementById('profil-modal');
+        if (!m) return;
+        const cine = document.getElementById('profil-cine');
+        if (cine) {
+            const nume = document.getElementById('user-name')?.textContent || '';
+            const email = document.getElementById('user-email')?.textContent || '';
+            cine.textContent = [nume, email].filter(Boolean).join(' · ');
+        }
+        m.classList.add('active');
+    }
+    function inchideProfil() {
+        document.getElementById('profil-modal')?.classList.remove('active');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        document.querySelectorAll('.nav-grup').forEach(g =>
+            g.addEventListener('click', () => deschideGrup(g.dataset.grup)));
+        subTaburi().forEach(b => b.addEventListener('click', () => programeaza()));
+
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('[data-profil-deschide]')) deschideProfil();
+        });
+        document.getElementById('close-profil-modal')?.addEventListener('click', inchideProfil);
+        document.getElementById('profil-modal')?.addEventListener('click', (e) => {
+            if (e.target.id === 'profil-modal') inchideProfil();
+        });
+
+        // Rolul (fondator / facilitator) se află după logare: reacționăm la schimbări.
+        new MutationObserver(programeaza).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        const nav = document.querySelector('nav.tabs');
+        if (nav) new MutationObserver(programeaza).observe(nav, { subtree: true, attributes: true, attributeFilter: ['style'] });
+
+        actualizeaza();
+    });
+
+    window.actualizeazaNavigarea = actualizeaza;
+})();

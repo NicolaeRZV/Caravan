@@ -406,6 +406,7 @@ function cotRenderTot() {
     cotRenderMele();
     cotRenderFondatori();
     if (typeof renderSituatie === 'function') renderSituatie();
+    if (typeof window.actualizeazaNavigarea === 'function') window.actualizeazaNavigarea();
 }
 
 async function cotReincarca() {

@@ -2286,3 +2286,152 @@ body.is-owner .rez-elev { display: none; }
 .rezumat--minimizat .journey,
 .rezumat--minimizat .situatie { display: none !important; }
 .rezumat--minimizat .rezumat-toggle { margin-bottom: 16px; }
+
+/* ---------- Navigarea pe grupuri (js/navigare.js) ---------- */
+.nav-grupuri {
+    display: flex;
+    gap: 4px;
+    padding: 5px;
+    margin-bottom: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: calc(var(--header-h) + 8px);
+    z-index: 41;
+}
+.nav-grup {
+    position: relative;
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    padding: 10px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.nav-grup[hidden] { display: none; }
+.nav-grup svg { width: 19px; height: 19px; flex-shrink: 0; }
+.nav-grup:hover { color: var(--ink); background: var(--line-2); }
+.nav-grup.active { background: var(--brand-50); color: var(--brand-700); }
+.nav-grup:focus-visible { outline: none; box-shadow: var(--ring); }
+.nav-punct {
+    position: absolute;
+    top: 6px;
+    right: calc(50% - 22px);
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #dc2626;
+    box-shadow: 0 0 0 2px var(--surface);
+}
+.nav-punct[hidden] { display: none; }
+
+/* Sub-tab-urile grupului ales: butoane mici, sub meniu */
+nav.tabs {
+    position: static;
+    box-shadow: none;
+    background: transparent;
+    border: none;
+    padding: 0 0 2px;
+    margin-bottom: 16px;
+    gap: 6px;
+}
+nav.tabs .tab-btn {
+    flex: 0 0 auto;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 0.86rem;
+}
+nav.tabs .tab-btn.active {
+    background: var(--brand-50);
+    border-color: var(--brand-100);
+    color: var(--brand-700);
+}
+nav.tabs .tab-btn.alt-grup { display: none !important; }
+nav.tabs.tabs--singur { display: none; }
+
+.situatie[hidden] { display: none !important; }
+
+/* Profilul meu (avatarul din antet deschide fereastra) */
+button.user-avatar { border: none; padding: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 0.9rem; }
+button.user-avatar:focus-visible { outline: none; box-shadow: var(--ring); }
+.profil-link {
+    display: inline-block;
+    margin: 0 0 14px;
+    padding: 6px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--brand-700);
+    font: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.profil-link:hover { background: var(--brand-50); }
+.profil-cine { margin: -4px 0 14px; }
+.user-profile-panel--modal { margin: 0; padding: 0; border: none; box-shadow: none; background: transparent; }
+
+@media (max-width: 720px) {
+    .nav-grupuri {
+        position: fixed;
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        margin: 0;
+        border-radius: 0;
+        border: none;
+        border-top: 1px solid var(--line);
+        box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.08);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+        gap: 4px;
+        z-index: 60;
+        background: rgba(255, 255, 255, 0.97);
+    }
+    .nav-grup {
+        flex-direction: column;
+        gap: 3px;
+        font-size: 0.72rem;
+        padding: 7px 4px;
+    }
+    .nav-grup svg { width: 23px; height: 23px; }
+    .nav-punct { top: 4px; right: calc(50% - 18px); }
+
+    nav.tabs {
+        position: sticky;
+        top: calc(var(--header-h) + 4px);
+        bottom: auto;
+        left: auto;
+        right: auto;
+        z-index: 40;
+        margin: 0 -12px 14px;
+        padding: 6px 12px;
+        border-radius: 0;
+        border: none;
+        border-bottom: 1px solid var(--line);
+        box-shadow: none;
+        background: var(--bg);
+        overflow-x: auto;
+    }
+    nav.tabs .tab-btn {
+        flex: 0 0 auto;
+        flex-direction: row;
+        gap: 6px;
+        font-size: 0.82rem;
+        padding: 7px 13px;
+    }
+    nav.tabs .tab-btn svg { display: none; }
+}
