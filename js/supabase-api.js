@@ -217,6 +217,7 @@ function authRedirectUrl(file) {
   const name = file === "reset.html" ? "reset.html" : "login.html";
   return "http://127.0.0.1:8765/" + name;
 }
+<<<<<<< Updated upstream:js/supabase-api.js
 
 function showLoading(message) {
     const overlay = document.getElementById('loading-overlay');
@@ -233,3 +234,5 @@ function hideLoading() {
     if (!overlay) return;
     overlay.classList.remove('active');
 }
+=======
+>>>>>>> Stashed changes:supabase-api.js
