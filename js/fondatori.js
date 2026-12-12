@@ -419,55 +419,23 @@ async function loadPendingParticipationsForOwner() {
     }
 }
 
-async function approveParticipationCore(participationId) {
-    const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}&select=*`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-    });
-    if (!res.ok) return false;
-    const rows = await res.json();
-    const row = rows && rows[0] ? rows[0] : null;
-    if (!row || (row.Status || '').toLowerCase() !== 'pending') return false;
-
-    const email = (row.VolunteerEmail || '').trim().toLowerCase();
-    const hours = Number(row.Hours || 0);
-    if (!email || !hours) return false;
-
-    const isV2 = isVolunteeringEntry(row);
-
-    const vRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' },
-    });
-    if (!vRes.ok) return false;
-    const vRows = await vRes.json();
-    const vRow = vRows && vRows[0] ? vRows[0] : null;
-    if (!vRow?.id) return false;
-
-    const approved = Number(vRow.OreVoluntariat || 0);
-    const pending = Number(vRow.OreNeaprobate || 0);
-    const pendingV2 = Number(vRow.OreNeaprobateV2 || 0);
-    const approvedV2 = Number(vRow.OreAprobateV2 || 0);
-
-    const volunteerPayload = isV2
-        ? { OreNeaprobateV2: Math.max(0, pendingV2 - hours), OreAprobateV2: approvedV2 + hours }
-        : { OreVoluntariat: approved + hours, OreNeaprobate: Math.max(0, pending - hours) };
-
-    const pRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}&Status=eq.Pending`, {
+// Orele din Voluntari le recalculează baza de date după fiecare schimbare în Participari.
+async function schimbaStatusulCererii(participationId, status) {
+    const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}&Status=eq.Pending`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', 'Prefer': 'return=representation' },
-        body: JSON.stringify({ Status: 'Approved' })
+        body: JSON.stringify({ Status: status })
     });
-    if (!pRes.ok) return false;
-    const changed = await pRes.json().catch(() => []);
-    if (Array.isArray(changed) && changed.length === 0) return false;
+    if (!res.ok) {
+        console.error('Failed to change participation status', res.status, await res.text());
+        return false;
+    }
+    const changed = await res.json().catch(() => []);
+    return Array.isArray(changed) && changed.length > 0;
+}
 
-    const uRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${vRow.id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(volunteerPayload)
-    });
-    return uRes.ok;
+function approveParticipationCore(participationId) {
+    return schimbaStatusulCererii(participationId, 'Approved');
 }
 
 async function approveParticipation(participationId) {
@@ -531,60 +499,7 @@ async function declineParticipation(participationId) {
     if (!isOwner || !participationId) return;
     showLoading('Respingem...');
     try {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}&select=*`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-        if (!res.ok) return;
-        const rows = await res.json();
-        const row = rows && rows[0] ? rows[0] : null;
-        if (!row || (row.Status || '').toLowerCase() !== 'pending') return;
-
-        const email = (row.VolunteerEmail || '').trim().toLowerCase();
-        const hours = Number(row.Hours || 0);
-        if (!email || !hours) return;
-
-        const isV2 = isVolunteeringEntry(row);
-
-        let vRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreNeaprobate,OreNeaprobateV2`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-        if (!vRes.ok) return;
-        const vRows = await vRes.json();
-        const vRow = vRows && vRows[0] ? vRows[0] : null;
-        if (!vRow?.id) return;
-
-        const pending = Number(vRow.OreNeaprobate || 0);
-        const pendingV2 = Number(vRow.OreNeaprobateV2 || 0);
-        const nextPending = Math.max(0, pending - hours);
-        const nextPendingV2 = Math.max(0, pendingV2 - hours);
-
-        const volunteerPayload = isV2
-            ? { OreNeaprobateV2: nextPendingV2 }
-            : { OreNeaprobate: nextPending };
-
-        await Promise.all([
-            supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${vRow.id}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify(volunteerPayload)
-            }),
-            supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}`, {
-                method: 'PATCH',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ Status: 'Declined' })
-            })
-        ]);
-
+        await schimbaStatusulCererii(participationId, 'Declined');
         await loadAllVolunteersForOwner();
         await loadCurrentVolunteerHoursFromSupabase();
         renderAll();
@@ -600,10 +515,6 @@ const FOUNDER_HOURS_ACTIVITY = 'Ore adăugate de fondator';
 
 function roundHours(n) {
     return Math.round(Number(n) * 10) / 10;
-}
-
-function hoursClose(a, b) {
-    return Math.abs(Number(a || 0) - Number(b || 0)) < 0.05;
 }
 
 function selectedVisibleVolunteers() {
@@ -700,34 +611,6 @@ async function runVolunteerBulk(actiune, worker) {
     alert(mesajBulkOre(actiune, reusite, esuate, nimic, people.length));
 }
 
-async function readVolunteerHoursRow(volunteerId) {
-    const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}&select=id,Email,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' }
-    });
-    if (!res.ok) return null;
-    const rows = await res.json();
-    return rows && rows[0] ? rows[0] : null;
-}
-
-async function patchVolunteerHours(volunteerId, payload) {
-    const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?id=eq.${volunteerId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-    });
-    if (!res.ok) {
-        console.error('Failed to patch volunteer hours', res.status, await res.text());
-        return false;
-    }
-    return true;
-}
-
-async function volunteerApprovedIs(volunteerId, expected) {
-    const row = await readVolunteerHoursRow(volunteerId);
-    return !!(row && hoursClose(row.OreVoluntariat, expected));
-}
-
 async function postParticipation(payload) {
     const send = (body) => supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id`, {
         method: 'POST',
@@ -771,28 +654,26 @@ async function patchParticipation(participationId, payload) {
     return true;
 }
 
-async function fetchParticipationsForVolunteer(email, status) {
+function filtruEmailVoluntar(email) {
     const raw = (email || '').trim();
-    const variants = [...new Set([raw, raw.toLowerCase()].filter(Boolean))];
-    for (const variant of variants) {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityId,ActivityName,Hours,Status&VolunteerEmail=eq.${encodeURIComponent(variant)}&Status=eq.${encodeURIComponent(status)}&order=id.desc`, {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' }
-        });
-        if (!res.ok) {
-            console.error('Failed to load participations', res.status, await res.text());
-            return null;
-        }
-        const rows = await res.json();
-        if (Array.isArray(rows) && rows.length) return { email: variant, rows };
+    const variante = [...new Set([raw, raw.toLowerCase()].filter(Boolean))];
+    return `VolunteerEmail=in.(${variante.map(v => encodeURIComponent(`"${v}"`)).join(',')})`;
+}
+
+async function fetchParticipationsForVolunteer(email, status) {
+    const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=id,VolunteerEmail,ActivityId,ActivityName,Hours,Status&${filtruEmailVoluntar(email)}&Status=eq.${encodeURIComponent(status)}&order=id.desc`, {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' }
+    });
+    if (!res.ok) {
+        console.error('Failed to load participations', res.status, await res.text());
+        return null;
     }
-    return { email: (variants[0] || '').toLowerCase(), rows: [] };
+    return res.json();
 }
 
 async function addApprovedHoursToVolunteer(volunteer, hours) {
-    const before = await readVolunteerHoursRow(volunteer.id);
-    if (!before) return false;
-    const email = (before.Email || volunteer.Email || '').trim().toLowerCase();
+    const email = (volunteer.Email || '').trim().toLowerCase();
     if (!email) return false;
     const user = typeof getCurrentUser === 'function' ? getCurrentUser() : null;
     const organiser = user && user.email ? user.email.trim().toLowerCase() : null;
@@ -805,21 +686,13 @@ async function addApprovedHoursToVolunteer(volunteer, hours) {
         [PARTICIPATION_ORGANISER_COLUMN]: organiser,
         [PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY]: 'Acepted'
     });
-    if (!insertedId) return false;
-    const expected = roundHours(Number(before.OreVoluntariat || 0) + hours);
-    if (await volunteerApprovedIs(before.id, expected)) return true;
-    const patched = await patchVolunteerHours(before.id, { OreVoluntariat: expected });
-    if (patched && await volunteerApprovedIs(before.id, expected)) return true;
-    await deleteParticipation(insertedId);
-    return false;
+    return !!insertedId;
 }
 
 async function removeApprovedHoursFromVolunteer(volunteer, hours) {
-    const before = await readVolunteerHoursRow(volunteer.id);
-    if (!before) return false;
-    const found = await fetchParticipationsForVolunteer(before.Email || volunteer.Email, 'Approved');
+    const found = await fetchParticipationsForVolunteer(volunteer.Email, 'Approved');
     if (!found) return false;
-    const rows = found.rows
+    const rows = found
         .filter(row => !isVolunteeringEntry(row) && Number(row.Hours || 0) > 0)
         .sort((a, b) => {
             const af = String(a.ActivityName || '').trim() === FOUNDER_HOURS_ACTIVITY ? 0 : 1;
@@ -827,8 +700,8 @@ async function removeApprovedHoursFromVolunteer(volunteer, hours) {
             if (af !== bf) return af - bf;
             return Number(b.id) - Number(a.id);
         });
+    if (!rows.length) return 'nimic';
     let left = hours;
-    let removed = 0;
     for (const row of rows) {
         if (left <= 0.001) break;
         const current = Number(row.Hours || 0);
@@ -839,16 +712,9 @@ async function removeApprovedHoursFromVolunteer(volunteer, hours) {
             ? await deleteParticipation(row.id)
             : await patchParticipation(row.id, { Hours: next });
         if (!ok) return false;
-        removed = roundHours(removed + cut);
         left = roundHours(left - cut);
     }
-    if (removed <= 0) return false;
-    const expected = roundHours(Math.max(0, Number(before.OreVoluntariat || 0) - removed));
-    if (await volunteerApprovedIs(before.id, expected)) return true;
-    const patched = await patchVolunteerHours(before.id, { OreVoluntariat: expected });
-    if (patched && await volunteerApprovedIs(before.id, expected)) return true;
-    const after = await readVolunteerHoursRow(before.id);
-    return !!(after && Number(after.OreVoluntariat || 0) < Number(before.OreVoluntariat || 0) - 0.05);
+    return true;
 }
 
 async function approveStoredHoursForVolunteer(volunteer) {
@@ -862,23 +728,7 @@ async function approveStoredHoursForVolunteer(volunteer) {
 }
 
 async function unapproveStoredHoursForVolunteer(volunteer) {
-    const before = await readVolunteerHoursRow(volunteer.id);
-    if (!before) return false;
-    const found = await fetchParticipationsForVolunteer(before.Email || volunteer.Email, 'Approved');
-    if (!found) return false;
-    if (!found.rows.length) return 'nimic';
-
-    let act = 0;
-    let vol = 0;
-    found.rows.forEach(row => {
-        const h = Number(row.Hours || 0);
-        if (isVolunteeringEntry(row)) vol += h;
-        else act += h;
-    });
-    act = roundHours(act);
-    vol = roundHours(vol);
-
-    const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?VolunteerEmail=eq.${encodeURIComponent(found.email)}&Status=eq.Approved`, {
+    const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?${filtruEmailVoluntar(volunteer.Email)}&Status=eq.Approved`, {
         method: 'PATCH',
         headers: {
             'Content-Type': 'application/json',
@@ -891,21 +741,7 @@ async function unapproveStoredHoursForVolunteer(volunteer) {
         return false;
     }
     const changed = await res.json().catch(() => []);
-    if (!Array.isArray(changed) || changed.length === 0) return false;
-
-    const expected = {
-        OreVoluntariat: roundHours(Math.max(0, Number(before.OreVoluntariat || 0) - act)),
-        OreNeaprobate: roundHours(Number(before.OreNeaprobate || 0) + act),
-        OreAprobateV2: roundHours(Math.max(0, Number(before.OreAprobateV2 || 0) - vol)),
-        OreNeaprobateV2: roundHours(Number(before.OreNeaprobateV2 || 0) + vol)
-    };
-    const after = await readVolunteerHoursRow(before.id);
-    const moved = after && hoursClose(Number(before.OreVoluntariat || 0) - Number(after.OreVoluntariat || 0), act)
-        && hoursClose(Number(after.OreNeaprobate || 0) - Number(before.OreNeaprobate || 0), act)
-        && hoursClose(Number(before.OreAprobateV2 || 0) - Number(after.OreAprobateV2 || 0), vol)
-        && hoursClose(Number(after.OreNeaprobateV2 || 0) - Number(before.OreNeaprobateV2 || 0), vol);
-    if (moved) return true;
-    return patchVolunteerHours(before.id, expected);
+    return Array.isArray(changed) && changed.length ? true : 'nimic';
 }
 
 async function bulkAddVolunteerHours() {
