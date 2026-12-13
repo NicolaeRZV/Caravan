@@ -1441,18 +1441,11 @@ nav.tabs::-webkit-scrollbar { display: none; }
 .empty-state {
     grid-column: 1 / -1;
     text-align: center;
-    padding: 40px 24px;
+    padding: 28px 24px;
     color: var(--muted);
     background: var(--surface);
     border: 1px dashed #cbd5e1;
     border-radius: var(--radius-lg);
-}
-
-.empty-state::before {
-    content: "🌱";
-    display: block;
-    font-size: 2rem;
-    margin-bottom: 8px;
 }
 
 .empty-state p { font-size: 0.95rem; }
