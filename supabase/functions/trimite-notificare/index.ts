@@ -18,7 +18,12 @@ const SERVER_KEY = cheieServer();
 
 // Cheia publică e aceeași cu cea din js/notificari.js. Cheia privată stă doar în Supabase (Secrets).
 const VAPID_PUBLIC = 'BNxeoUQpGYVupfCuH4WP9ESOQdpfNCHmZY58WKUk0KmEH-0d-nns4vP7EiNXI-cDnskRUA-y1lb95oyz-yf_-SM';
-const VAPID_PRIVATE = Deno.env.get('VAPID_PRIVATE_KEY') ?? '';
+// Dacă la lipire au intrat și spații sau alt text, păstrăm doar cheia (43 de caractere).
+const VAPID_PRIVATE = (() => {
+  const brut = (Deno.env.get('VAPID_PRIVATE_KEY') ?? '').replace(/=+/g, '');
+  const gasite = brut.match(/[A-Za-z0-9_-]{43}/g);
+  return gasite ? gasite[gasite.length - 1] : '';
+})();
 const VAPID_SUBJECT = Deno.env.get('VAPID_SUBJECT') ?? 'https://www.stropdefericire.ro';
 
 function raspuns(status: number, body: unknown) {
@@ -62,7 +67,12 @@ async function stergeAbonament(id: number) {
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return raspuns(405, { eroare: 'Metodă nepermisă' });
   if (!SUPABASE_URL || !SERVER_KEY || !VAPID_PRIVATE) return raspuns(503, { eroare: 'Funcția nu este configurată.' });
-  webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
+  try {
+    webpush.setVapidDetails(VAPID_SUBJECT, VAPID_PUBLIC, VAPID_PRIVATE);
+  } catch (e) {
+    console.error('Cheia VAPID_PRIVATE_KEY nu e bună', (e as Error)?.message);
+    return raspuns(503, { eroare: 'Cheia pentru notificări nu e bună.' });
+  }
 
   try {
     const notificari = await iaNetrimise();
