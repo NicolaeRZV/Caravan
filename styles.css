@@ -3261,4 +3261,3 @@ button.ck-row { transition: background .35s ease, border-color .35s ease, transf
 .vol-reseteaza:hover { color: var(--ink, #111); border-color: #cbd5e1; }
 .parola-obligatorie .close, .parola-obligatorie .parola-uitata, .parola-obligatorie [data-parola-veche] { display: none !important; }
 .parola-obligatorie-text { margin: 0 0 12px; color: var(--ink-2, #334); font-size: 0.92rem; }
-.auth-nota { margin: 14px 0 0; text-align: center; font-size: 0.85rem; color: var(--muted, #667); }

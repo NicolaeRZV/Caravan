@@ -270,7 +270,7 @@ function renderJourney() {
     let next;
     if (certificate) {
         next = {
-            text: '<strong>Felicitări!</strong> Certificatul tău a fost emis. Îl primești de la fondatoare.' + dupaCertificat,
+            text: '<strong>Felicitări!</strong> Certificatul tău a fost emis.' + dupaCertificat,
             button: hackathonUnlocked && !hackathonDone ? 'Mergi la hackathon' : 'Vezi activitățile',
             tab: hackathonUnlocked && !hackathonDone ? 'hackathon' : 'current-activities'
         };

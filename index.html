@@ -6,7 +6,7 @@
     <script>document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});</script>
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=49">
+    <link rel="stylesheet" href="styles.css?v=50">
     <meta name="theme-color" content="#0b8a43">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -180,7 +180,6 @@
                 <div class="history-box">
                     <div class="box-header">
                         <h3>Confirmări de prezență</h3>
-                        <p class="box-subtitle">După confirmare, orele merg la fondatori. „Nu a venit” scade 2 ore aprobate, o singură dată.</p>
                     </div>
                     <div class="history-content" id="my-activitys-list">
                     </div>
@@ -240,7 +239,6 @@
                 <div class="form-box owner-only">
                     <div class="box-header">
                         <h3>Sesiune nouă de hackathon</h3>
-                        <p class="box-subtitle">Doar fondatorii. Sesiunile sunt la începutul primăverii și al toamnei.</p>
                     </div>
                     <form id="hk-nou-form">
                         <div class="form-row">
@@ -274,7 +272,6 @@
                 <div class="history-box owner-only">
                     <div class="box-header">
                         <h3>Sesiuni și înscriși</h3>
-                        <p class="box-subtitle">Deschide înscrierile, iar la final trece orele de hackathon (se adaugă la activități).</p>
                     </div>
                     <div id="hk-fondatori-lista" class="content-box"></div>
                 </div>
@@ -282,7 +279,6 @@
                 <div class="history-box owner-only">
                     <div class="box-header">
                         <h3>Certificate</h3>
-                        <p class="box-subtitle">Verifică orele, apoi marchează certificatul ca emis. Certificatul oficial îl faceți pe modelul vostru; elevul vede doar data emiterii.</p>
                     </div>
                     <div id="hk-fondatori-certificate"></div>
                 </div>
@@ -294,7 +290,6 @@
                 <div class="section-header">
                     <h2>Cotizație</h2>
                     <p class="section-subtitle not-owner">300 de lei la 3 luni. Plătește cu cardul aici sau prin transfer, apoi încarcă dovada.</p>
-                    <p class="section-subtitle owner-only">Verifică plățile trimise de elevi și vezi cine e la zi.</p>
                 </div>
 
                 <div class="cotizatie-status not-owner" id="cotizatie-status">
@@ -317,7 +312,6 @@
                 <div class="form-box not-owner">
                     <div class="box-header">
                         <h3>Am plătit prin transfer sau cash</h3>
-                        <p class="box-subtitle">Încarcă dovada. Un fondator o verifică și confirmă plata.</p>
                     </div>
                     <form id="cotizatie-form">
                         <div class="form-row">
@@ -354,7 +348,6 @@
                 <div class="history-box not-owner">
                     <div class="box-header">
                         <h3>Plățile mele</h3>
-                        <p class="box-subtitle">Doar plățile confirmate contează la situația cotizației.</p>
                     </div>
                     <div class="history-content" id="payment-list"></div>
                 </div>
@@ -362,7 +355,6 @@
                 <div class="history-box owner-only" id="cotizatii-owner-pending-box">
                     <div class="box-header">
                         <h3>Plăți de verificat</h3>
-                        <p class="box-subtitle">Deschide dovada, apoi confirmă sau respinge plata.</p>
                     </div>
                     <div class="history-content" id="cotizatii-owner-pending"></div>
                 </div>
@@ -370,7 +362,6 @@
                 <div class="history-box owner-only" id="cotizatii-owner-overview-box">
                     <div class="box-header">
                         <h3>Situația cotizațiilor</h3>
-                        <p class="box-subtitle">Calculată doar din plățile confirmate.</p>
                         <div class="form-row" style="margin-top: 12px;">
                             <div class="form-group" style="margin-bottom: 0;">
                                 <label for="cotizatii-owner-search">Caută</label>
@@ -417,19 +408,17 @@
             <div class="content-box">
                 <div class="section-header">
                     <h2>Conturi noi</h2>
-                    <p class="section-subtitle">Elevii nu își mai fac singuri cont. Le faceți voi, din lista de la înscriere.</p>
                 </div>
                 <div class="form-box">
                     <form id="conturi-form" novalidate>
                         <div class="form-group">
                             <label for="conturi-lista">Lista elevilor</label>
                             <textarea id="conturi-lista" rows="8" placeholder="Câte un elev pe rând: nume, email, telefon&#10;Ioana Popescu, ioana@exemplu.ro, 0712 345 678"></textarea>
-                            <span class="user-profile-note">Poți lipi direct coloanele din Google Forms sau Excel. Ordinea nu contează, iar rândul cu titlurile e sărit.</span>
                         </div>
                         <div class="form-group">
                             <label for="conturi-parola">Parola de început (aceeași pentru toți)</label>
                             <input type="text" id="conturi-parola" minlength="8" autocomplete="off" spellcheck="false" placeholder="ex.: Ausf-martie-2027">
-                            <span class="user-profile-note">Cel puțin 8 caractere. Alegeți alta la fiecare sesiune. La prima intrare, elevul e obligat să-și pună parola lui.</span>
+                            <span class="user-profile-note">Cel puțin 8 caractere.</span>
                         </div>
                         <div id="conturi-previzualizare"></div>
                         <p class="form-message" id="conturi-mesaj" role="status"></p>
@@ -451,12 +440,10 @@
             <div class="content-box">
                 <div class="section-header">
                     <h2>Voluntari</h2>
-                    <p class="section-subtitle">Toți voluntarii înscriși. Cei cu ore de confirmat apar primii.</p>
                 </div>
                 <div class="history-box">
                     <div class="box-header">
                         <h3>Lista voluntarilor</h3>
-                        <p class="box-subtitle">Caută și filtrează voluntarii</p>
                         <div class="form-row" style="margin-top: 12px;">
                             <div class="form-group" style="margin-bottom: 0;">
                                 <label for="volunteer-search">
@@ -530,7 +517,6 @@
                         <input type="hidden" id="activity-organiser-email" value="">
                         <div class="checklist-dropdown" id="activity-organiser-dropdown" role="listbox"></div>
                     </div>
-                    <p class="box-subtitle" style="margin-top: 6px;">Organizatorul este adăugat automat ca participant.</p>
                 </div>
                 <div class="form-group">
                     <label for="activity-incharge">Responsabil (confirmă prezența)</label>
@@ -539,7 +525,6 @@
                         <input type="hidden" id="activity-incharge-email" value="">
                         <div class="checklist-dropdown" id="activity-incharge-dropdown" role="listbox"></div>
                     </div>
-                    <p class="box-subtitle" style="margin-top: 6px;">Poate fi aceeași persoană ca organizatorul.</p>
                 </div>
                 <div class="form-group" id="activity-participants-group">
                     <label for="activity-participants-search">
@@ -604,7 +589,6 @@
                 <div class="form-group">
                     <label for="profil-email">Email</label>
                     <input type="email" id="profil-email" disabled>
-                    <span class="user-profile-note">Emailul nu se poate schimba din aplicație. Dacă ai nevoie, scrie-le fondatoarelor.</span>
                 </div>
                 <p class="form-hint" id="profil-date-mesaj" role="status"></p>
                 <button type="submit" class="submit-btn">Salvează</button>
@@ -622,7 +606,6 @@
                         <div class="user-profile-field user-profile-field--dept" id="profile-departament-wrap" style="display: none;">
                             <span class="user-profile-label">Departamente</span>
                             <div id="profile-departament" class="user-profile-value"></div>
-                            <span class="user-profile-note">Le stabilesc fondatorii.</span>
                         </div>
                     </div>
                     <p class="user-profile-hint" id="profile-save-hint"></p>
@@ -634,7 +617,7 @@
         <div class="modal-content modal-content--compact">
             <span class="close" data-parola-inchide>&times;</span>
             <h2 id="parola-titlu">Schimbă parola</h2>
-            <p class="parola-obligatorie-text" id="parola-obligatorie-text" hidden>Ai intrat cu parola primită de la fondatoare. Alege-ți acum o parolă a ta, pe care s-o știi doar tu.</p>
+            <p class="parola-obligatorie-text" id="parola-obligatorie-text" hidden>Alege-ți o parolă nouă.</p>
             <form id="parola-form" novalidate>
                 <div class="form-group" data-parola-veche>
                     <label for="parola-veche">Parola de acum</label>
@@ -652,7 +635,6 @@
                 <label class="parola-arata"><input type="checkbox" id="parola-arata"> Arată parolele</label>
                 <p class="form-hint" id="parola-mesaj" role="status"></p>
                 <button type="submit" class="submit-btn">Schimbă parola</button>
-                <p class="user-profile-note parola-uitata">Ai uitat parola de acum? Cere-i unei fondatoare să ți-o reseteze.</p>
             </form>
         </div>
     </div>
@@ -672,7 +654,6 @@
                     <option value="Dimineata">Dimineața</option>
                     <option value="Seara">Seara</option>
                 </select>
-                <p class="box-subtitle" style="margin-top: 6px;">Se salvează în profilul tău.</p>
             </div>
             <p style="margin: 10px 0; color: #666; font-size: 14px;">Orele se iau automat din durata activității.</p>
             <button type="button" class="submit-btn" id="confirm-join-btn" style="display: none;">Înscrie-mă</button>
@@ -712,7 +693,6 @@
                         <input type="text" id="participants-force-add-input" placeholder="ex.: voluntar@email.ro" />
                         <button type="button" id="participants-force-add-btn" class="volunteer-rank-add-btn">Adaugă</button>
                     </div>
-                    <p class="box-subtitle" style="margin-top: 6px;">Doar fondatorii. Persoana e adăugată în lista participanților.</p>
                 </div>
             </div>
             <div id="participants-list">
@@ -732,11 +712,11 @@
     <script src="js/activitati-ui.js?v=30"></script>
     <script src="js/checklist.js?v=25"></script>
     <script src="js/ore.js?v=30"></script>
-    <script src="js/parcurs.js?v=27"></script>
+    <script src="js/parcurs.js?v=28"></script>
     <script src="js/fondatori.js?v=33"></script>
     <script src="js/pornire.js?v=27"></script>
     <script src="js/cotizatie.js?v=25"></script>
-    <script src="js/hackathon.js?v=27"></script>
+    <script src="js/hackathon.js?v=28"></script>
     <script src="js/notite.js?v=22"></script>
     <script src="js/statistici.js?v=29"></script>
     <script src="js/pwa.js?v=22"></script>

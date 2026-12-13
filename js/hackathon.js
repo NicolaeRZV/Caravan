@@ -300,7 +300,7 @@ function hkRenderElev() {
             <div class="hk-cert hk-cert--ok">
                 <div class="hk-cert-body">
                     <div class="hk-cert-title">Certificatul tău a fost emis</div>
-                    <div class="hk-cert-sub">Pe ${escapeHtml(formatShortDate(certificatulMeu.data_emiterii))}. Îl primești de la fondatoare.</div>
+                    <div class="hk-cert-sub">Pe ${escapeHtml(formatShortDate(certificatulMeu.data_emiterii))}.</div>
                 </div>
             </div>`;
     } else if (ore >= HK_ORE_CERTIFICAT) {

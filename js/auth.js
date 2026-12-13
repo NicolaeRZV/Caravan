@@ -15,7 +15,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("forgot-password-btn").addEventListener("click", (e) => {
     e.preventDefault();
     errorEl.textContent = "";
-    infoEl.textContent = "Cere-i unei fondatoare să-ți reseteze parola. Apoi intri cu parola primită și îți alegi una nouă.";
+    infoEl.textContent = "Cere-i unei fondatoare să-ți reseteze parola.";
   });
 
   $("login-form").addEventListener("submit", async (e) => {
