@@ -322,7 +322,7 @@ Fișierul [supabase/anunturi.sql](supabase/anunturi.sql) creează un tabel nou, 
 2. Lipește tot fișierul și apasă **Run**. La avertismentul de operații distructive (vine de la „drop policy if exists”) apasă **Run query**.
 3. Trebuie să apară **Success**.
 
-## Pasul 28 – Conturile le fac fondatoarele
+## Pasul 28 – Conturile le fac fondatoarele (deja făcut, 13 dec. 2026)
 
 Elevii nu își mai fac singuri cont, deci nu se mai trimit emailuri de confirmare (Supabase trimite doar 2 pe oră). Fondatoarea lipește lista de la înscriere în **Administrare → Conturi**, alege o parolă de început pentru toată sesiunea și apasă **Creează conturile**. La prima intrare, elevul e obligat să-și aleagă o parolă a lui. Dacă își uită parola, fondatoarea apasă **Resetează parola** pe cardul lui din Voluntari.
 
