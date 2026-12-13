@@ -56,3 +56,39 @@ self.addEventListener('fetch', (event) => {
       })
   );
 });
+
+// ---------- Notificări pe telefon (le trimite funcția „trimite-notificare”) ----------
+self.addEventListener('push', (event) => {
+  let date = {};
+  try { date = event.data ? event.data.json() : {}; } catch (_) { date = { text: event.data ? event.data.text() : '' }; }
+  const titlu = date.titlu || 'AUSF';
+  event.waitUntil(Promise.all([
+    self.registration.showNotification(titlu, {
+      body: date.text || '',
+      icon: './icons/icon-192.png',
+      badge: './icons/icon-192.png',
+      tag: date.id ? `ausf-${date.id}` : undefined,
+      data: { tab: date.tab || '' },
+      lang: 'ro'
+    }),
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      .then((ferestre) => ferestre.forEach((f) => f.postMessage({ tip: 'notificare-noua' })))
+  ]));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const tab = (event.notification.data && event.notification.data.tab) || '';
+  event.waitUntil((async () => {
+    const ferestre = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const aplicatia = ferestre.find((f) => new URL(f.url).origin === self.location.origin);
+    if (aplicatia) {
+      await aplicatia.focus();
+      aplicatia.postMessage({ tip: 'deschide', tab });
+      return;
+    }
+    const url = new URL('./index.html', self.registration.scope);
+    if (tab) url.searchParams.set('notif', tab);
+    await self.clients.openWindow(url.href);
+  })());
+});

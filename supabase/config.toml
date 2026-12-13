@@ -6,3 +6,6 @@ verify_jwt = false
 
 [functions.conturi]
 verify_jwt = false
+
+[functions.trimite-notificare]
+verify_jwt = false

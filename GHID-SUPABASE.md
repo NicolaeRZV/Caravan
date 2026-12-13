@@ -335,6 +335,19 @@ Pași:
 2. În pagina funcției → **Settings**: oprește **Verify JWT with legacy secret** → **Save changes**.
 3. **Authentication → Sign In / Providers**: oprește **Allow new users to sign up** → **Save**.
 
+## Pasul 29 – Notificări în aplicație și pe telefon (fără email)
+
+Sus, lângă poză, e un clopoțel cu notificările fiecăruia. Din **Contul meu → Notificări** fiecare pornește notificările pe telefon și alege ce primește: ore aprobate sau respinse, anunțuri noi, activități noi, cotizație și certificat. Fondatoarele nu primesc notificări pentru cererile de verificat.
+
+Pe iPhone, notificările merg doar dacă aplicația e pusă pe ecranul principal (Safari → Partajare → „Adaugă pe ecranul principal”), pe iOS 16.4 sau mai nou. Pe Android merg direct din Chrome.
+
+Ce intră în joc:
+- [supabase/notificari.sql](supabase/notificari.sql): tabelele `notificari`, `notificari_setari`, `push_abonamente` și regulile care pun singure notificările (deja rulat, 13 dec. 2026);
+- funcția [supabase/functions/trimite-notificare](supabase/functions/trimite-notificare/index.ts): trimite pe telefon notificările care n-au plecat încă; o cheamă baza de date după fiecare notificare nouă (deja pusă, cu **Verify JWT** oprit);
+- o pereche de chei pentru notificări: cea publică e în cod (`js/notificari.js` și funcție), cea secretă stă doar în Supabase.
+
+Singurul pas manual: **Edge Functions → Secrets → Add new secret**, numele `VAPID_PRIVATE_KEY`, valoarea primită de la Claude → **Save**. Fără ea, clopoțelul merge, dar pe telefon nu pleacă nimic.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |

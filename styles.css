@@ -3311,3 +3311,71 @@ button.ck-row { transition: background .35s ease, border-color .35s ease, transf
 }
 .fac-pers-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .fac-pers-link:hover { color: var(--brand-700); text-decoration-color: currentColor; }
+
+/* ---------- Notificări (clopoțelul de sus) – js/notificari.js ---------- */
+.notif-meniu { position: relative; }
+.notif-clopotel {
+    position: relative; display: grid; place-items: center;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid transparent; background: transparent; color: var(--ink-2);
+    cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease;
+}
+.notif-clopotel svg { width: 22px; height: 22px; }
+.notif-clopotel:hover, .notif-meniu.deschis .notif-clopotel { background: var(--line-2); border-color: var(--line); }
+.notif-clopotel:focus-visible { outline: none; box-shadow: var(--ring); }
+.notif-numar {
+    position: absolute; top: 1px; right: 0; min-width: 18px; height: 18px; padding: 0 4px;
+    border-radius: 999px; background: var(--c-danger); color: #fff;
+    font-size: 0.68rem; font-weight: 700; line-height: 14px; text-align: center;
+    border: 2px solid var(--surface); box-sizing: border-box;
+}
+.notif-numar[hidden] { display: none; }
+.notif-panou {
+    position: absolute; top: calc(100% + 8px); right: -56px;
+    width: 340px; max-width: calc(100vw - 24px);
+    background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16); padding: 8px; z-index: 200;
+    animation: cont-apare 0.12s ease-out;
+}
+.notif-panou[hidden] { display: none; }
+.notif-panou-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 8px; }
+.notif-link { border: 0; background: none; padding: 0; font: inherit; font-size: 0.82rem; font-weight: 600; color: var(--brand-700); cursor: pointer; }
+.notif-link:hover { text-decoration: underline; }
+.notif-telefon {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 0 4px 6px; padding: 8px 10px; border-radius: 10px;
+    background: var(--brand-50); font-size: 0.85rem; color: var(--ink-2);
+}
+.notif-telefon[hidden] { display: none; }
+.notif-lista { max-height: min(60vh, 420px); overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.notif-item {
+    display: grid; gap: 2px; width: 100%; text-align: left;
+    border: 0; background: transparent; border-radius: 10px; padding: 9px 10px 9px 22px;
+    font: inherit; color: inherit; cursor: pointer; position: relative;
+}
+.notif-item:hover { background: var(--line-2); }
+.notif-item--noua::before {
+    content: ""; position: absolute; left: 9px; top: 15px;
+    width: 7px; height: 7px; border-radius: 50%; background: var(--brand);
+}
+.notif-item-titlu { font-weight: 600; font-size: 0.9rem; }
+.notif-item:not(.notif-item--noua) .notif-item-titlu { font-weight: 500; color: var(--ink-2); }
+.notif-item-text { font-size: 0.85rem; color: var(--ink-2); overflow-wrap: anywhere; }
+.notif-item-cand { font-size: 0.75rem; color: var(--muted); }
+.notif-gol { margin: 0; padding: 18px 10px; text-align: center; color: var(--muted); font-size: 0.88rem; }
+.notif-setari-btn {
+    width: 100%; margin-top: 6px; padding: 9px; border: 0; border-top: 1px solid var(--line);
+    background: transparent; font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--ink-2);
+    cursor: pointer; border-radius: 0 0 10px 10px;
+}
+.notif-setari-btn:hover { background: var(--line-2); }
+.notif-setari-telefon, .notif-setari-tipuri { display: grid; gap: 8px; }
+.notif-setari-telefon { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+.notif-setari-telefon p { margin: 0; color: var(--ink-2); font-size: 0.9rem; }
+.notif-optiune { display: flex; align-items: center; gap: 10px; font-size: 0.92rem; cursor: pointer; }
+.notif-optiune input { width: 18px; height: 18px; accent-color: var(--brand); }
+.submit-btn--secundar { background: var(--surface); color: var(--ink-2); border: 1px solid var(--line); box-shadow: none; }
+@media (max-width: 560px) {
+    .notif-panou { position: fixed; top: 64px; left: 12px; right: 12px; width: auto; }
+}
+#notif-push-btn[hidden] { display: none; }

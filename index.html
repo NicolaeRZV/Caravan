@@ -6,7 +6,7 @@
     <script>document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});</script>
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=52">
+    <link rel="stylesheet" href="styles.css?v=53">
     <meta name="theme-color" content="#0b8a43">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -40,6 +40,24 @@
             <div class="user-menu">
                 <span id="user-rank" class="user-rank" style="display:none"></span>
                 <button id="pwa-install-btn" class="logout-btn" type="button" hidden title="Instalează aplicația pe telefon">Instalează</button>
+                <div class="notif-meniu" id="notif-meniu">
+                    <button type="button" class="notif-clopotel" id="notif-clopotel" aria-haspopup="true" aria-expanded="false" aria-controls="notif-panou" aria-label="Notificări">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+                        <span class="notif-numar" id="notif-numar" hidden></span>
+                    </button>
+                    <div class="notif-panou" id="notif-panou" hidden>
+                        <div class="notif-panou-cap">
+                            <strong>Notificări</strong>
+                            <button type="button" class="notif-link" id="notif-toate-citite" hidden>Marchează tot ca citit</button>
+                        </div>
+                        <div class="notif-telefon" id="notif-telefon" hidden>
+                            <span>Primește-le și pe telefon.</span>
+                            <button type="button" class="notif-link" data-notif-setari>Pornește</button>
+                        </div>
+                        <div class="notif-lista" id="notif-lista"></div>
+                        <button type="button" class="notif-setari-btn" data-notif-setari>Setări notificări</button>
+                    </div>
+                </div>
                 <div class="cont-meniu" id="cont-meniu">
                     <button type="button" class="cont-trigger" id="cont-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="cont-dropdown" title="Contul meu">
                         <span class="user-meta">
@@ -63,6 +81,9 @@
                         </button>
                         <button type="button" role="menuitem" class="cont-item" data-cont-actiune="parola">
                             Schimbă parola
+                        </button>
+                        <button type="button" role="menuitem" class="cont-item" data-cont-actiune="notificari" data-notif-setari>
+                            Notificări
                         </button>
                         <button type="button" role="menuitem" class="cont-item" data-cont-actiune="instaleaza" hidden id="cont-instaleaza">
                             Instalează aplicația pe telefon
@@ -613,6 +634,26 @@
         </div>
     </div>
 
+    <div class="modal" id="notif-setari-modal">
+        <div class="modal-content modal-content--compact">
+            <span class="close" data-notif-inchide>&times;</span>
+            <h2>Notificări</h2>
+            <div class="notif-setari-telefon">
+                <strong>Pe acest telefon</strong>
+                <p id="notif-push-stare"></p>
+                <button type="button" class="submit-btn" id="notif-push-btn" hidden>Pornește notificările</button>
+            </div>
+            <div class="notif-setari-tipuri">
+                <strong>Ce primești</strong>
+                <label class="notif-optiune"><input type="checkbox" data-notif-tip="ore"> Ore aprobate sau respinse</label>
+                <label class="notif-optiune"><input type="checkbox" data-notif-tip="anunturi"> Anunțuri noi</label>
+                <label class="notif-optiune"><input type="checkbox" data-notif-tip="activitati"> Activități noi</label>
+                <label class="notif-optiune"><input type="checkbox" data-notif-tip="cotizatie"> Cotizație și certificat</label>
+                <p class="form-hint" id="notif-setari-mesaj" role="status"></p>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="parola-modal">
         <div class="modal-content modal-content--compact">
             <span class="close" data-parola-inchide>&times;</span>
@@ -726,6 +767,7 @@
     <script src="js/insigne.js?v=3"></script>
     <script src="js/anunturi.js?v=2"></script>
     <script src="js/navigare.js?v=4"></script>
+    <script src="js/notificari.js?v=1"></script>
     <script src="js/conturi.js?v=1"></script>
     <script src="js/profil.js?v=2"></script>
     <script src="js/feedback.js?v=4"></script>
