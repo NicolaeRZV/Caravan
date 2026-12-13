@@ -38,6 +38,56 @@ function profilBara(pct, cls = '') {
     return `<span class="pe-bara ${cls}"><span style="width:${Math.max(0, Math.min(100, pct))}%"></span></span>`;
 }
 
+// O propoziție despre unde se află elevul pe drumul spre certificat.
+function profilUndeEste(act, vol) {
+    const total = act + vol;
+    if (total >= 120 && vol >= 20) return { ton: 'ok', text: 'A strâns orele pentru certificat.' };
+    const h = typeof getHackathonEligibility === 'function' ? getHackathonEligibility(act, vol) : null;
+    if (h && h.ok) return { ton: 'ok', text: 'Poate intra la hackathon.' };
+    if (h) {
+        const parti = [];
+        if (h.missingTotal) parti.push(`${formatHours(h.missingTotal)} ore până la 90`);
+        if (h.missingVol) parti.push(`${formatHours(h.missingVol)} ore de voluntariat până la 20`);
+        return { ton: '', text: `Pentru hackathon îi mai trebuie ${parti.join(' și ')}.` };
+    }
+    return { ton: '', text: '' };
+}
+
+function profilUltimaPlata(email) {
+    if (typeof cotizatiiToate === 'undefined') return null;
+    const e = String(email || '').trim().toLowerCase();
+    return (cotizatiiToate || [])
+        .filter(p => String(p.email || '').toLowerCase() === e && p.status === 'Confirmata')
+        .sort((a, b) => String(b.data_platii || '').localeCompare(String(a.data_platii || '')))[0] || null;
+}
+
+const PROFIL_STATUS_ORE = { Approved: ['Aprobat', 'ok'], Pending: ['În așteptare', 'asteapta'], Declined: ['Respins', 'nu'] };
+
+async function profilIncarcaCereri(email) {
+    const host = document.getElementById('pe-cereri');
+    if (!host) return;
+    try {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/Participari?select=*&VolunteerEmail=eq.${encodeURIComponent(email)}&order=id.desc&limit=8`);
+        if (!res.ok) throw new Error(await res.text());
+        const rows = await res.json();
+        if (!document.getElementById('pe-cereri')) return;
+        host.innerHTML = rows.length
+            ? `<ul class="pe-cereri">${rows.map(r => {
+                const [st, cls] = PROFIL_STATUS_ORE[r.Status] || [r.Status || '—', ''];
+                const zi = r.DataActivitate || (r.created_at ? String(r.created_at).slice(0, 10) : '');
+                return `<li>
+                    <span class="pe-cerere-nume">${escapeHtml(r.ActivityName || 'Activitate')}${zi ? `<small>${escapeHtml(formatDate(zi))}</small>` : ''}</span>
+                    <span class="pe-cerere-ore">${formatHours(Number(r.Hours || 0))} h</span>
+                    <span class="pe-stare pe-stare--${cls}">${escapeHtml(st)}</span>
+                </li>`;
+            }).join('')}</ul>`
+            : '<p class="pe-gol">Nicio cerere de ore încă.</p>';
+    } catch (err) {
+        console.error('Profil elev: cererile de ore nu s-au încărcat', err);
+        host.innerHTML = '<p class="pe-gol">Cererile de ore nu s-au putut încărca.</p>';
+    }
+}
+
 function deschideProfilElev(email) {
     if (!isOwner) return;
     const e = String(email || '').trim().toLowerCase();
@@ -50,34 +100,60 @@ function deschideProfilElev(email) {
     const vol = Number(v.OreAprobateV2 || 0);
     const total = act + vol;
     const asteptare = Number(v.OreNeaprobate || 0) + Number(v.OreNeaprobateV2 || 0);
+    const unde = profilUndeEste(act, vol);
+
+    const contact = [
+        v.Telefon ? `<a href="tel:${escapeHtml(String(v.Telefon).replace(/\s+/g, ''))}">${escapeHtml(v.Telefon)}</a>` : '',
+        `<a href="mailto:${escapeHtml(v.Email)}">${escapeHtml(v.Email)}</a>`
+    ].filter(Boolean).join(' · ');
+    const detalii = [v.Disponibilitate ? `Disponibil ${String(v.Disponibilitate).toLowerCase()}` : ''].filter(Boolean).join(' · ');
 
     const s = profilCotizatie(e);
+    const ultima = profilUltimaPlata(e);
     const cotHtml = !s
-        ? '<span class="pe-gol">Cotizațiile nu sunt disponibile.</span>'
-        : `<span class="cot-badge cot-badge--${s.tip === 'lazi' ? 'ok' : s.tip === 'restant' ? 'bad' : 'pending'}">${escapeHtml(cotSituatieText(s))}</span>${s.inVerificare ? '<div class="pe-mic">Are o plată în verificare.</div>' : ''}`;
+        ? '<p class="pe-gol">Cotizațiile nu sunt disponibile.</p>'
+        : `<div class="pe-linie">
+                <span class="pe-stare pe-stare--${s.tip === 'lazi' ? 'ok' : s.tip === 'restant' ? 'nu' : 'asteapta'}">${s.tip === 'lazi' ? 'La zi' : s.tip === 'restant' ? 'Restanță' : 'Fără plăți'}</span>
+                <span>${escapeHtml(cotSituatieText(s))}</span>
+           </div>
+           ${ultima ? `<p class="pe-mic">Ultima plată: ${escapeHtml(String(ultima.suma || ''))} lei pe ${escapeHtml(formatDate(ultima.data_platii))}${ultima.perioada_start && typeof cotEticheta === 'function' ? `, pentru ${escapeHtml(cotEticheta(ultima.perioada_start, Number(ultima.perioada_luni || 3)))}` : ''}.</p>` : ''}
+           ${s.inVerificare ? '<p class="pe-mic">Are o plată trimisă care așteaptă verificarea.</p>' : ''}`;
 
     const ck = profilChecklistElev(e);
-    const ckLista = ck.sarcini.map(x => `
-        <li class="pe-sarcina${x.gata ? ' pe-sarcina--gata' : x.jumatate ? ' pe-sarcina--jum' : ''}">
+    const deFacut = ck.sarcini.filter(x => !x.gata);
+    const facute = ck.sarcini.filter(x => x.gata);
+    const sarcina = x => `<li class="pe-sarcina${x.gata ? ' pe-sarcina--gata' : x.jumatate ? ' pe-sarcina--jum' : ''}">
             <span class="pe-sarcina-semn">${x.gata ? '✓' : x.jumatate ? '½' : ''}</span>
             <span>${escapeHtml(x.nume)}</span>
-        </li>`).join('');
+        </li>`;
+    const ckHtml = !ck.total
+        ? '<p class="pe-gol">Checklistul e gol.</p>'
+        : `${deFacut.length ? `<p class="pe-sub">Mai are de bifat (${deFacut.length})</p><ul class="pe-sarcini">${deFacut.map(sarcina).join('')}</ul>` : '<p class="pe-mic">A bifat tot checklistul.</p>'}
+           ${facute.length ? `<details class="pe-detalii"><summary>Bifate (${facute.length})</summary><ul class="pe-sarcini">${facute.map(sarcina).join('')}</ul></details>` : ''}`;
 
     host.innerHTML = `
-        <div class="pe-cap">
-            <div class="pe-avatar">${escapeHtml(getInitials(v.NumeComplet || v.Email))}</div>
-            <div>
+        <header class="pe-cap">
+            <div class="pe-avatar" aria-hidden="true">${escapeHtml(getInitials(v.NumeComplet || v.Email))}</div>
+            <div class="pe-cap-text">
                 <h2 class="pe-nume">${escapeHtml(v.NumeComplet || v.Email)}</h2>
-                <div class="pe-mic">${escapeHtml(v.Email || '')}${v.Telefon ? ` · ${escapeHtml(v.Telefon)}` : ''}</div>
+                <div class="pe-mic">${contact}</div>
+                ${detalii ? `<div class="pe-mic">${detalii}</div>` : ''}
             </div>
-        </div>
+        </header>
+        ${unde.text ? `<p class="pe-unde${unde.ton ? ' pe-unde--ok' : ''}">${escapeHtml(unde.text)}</p>` : ''}
 
         <section class="pe-sectiune">
             <h3>Ore</h3>
-            <div class="pe-total"><strong>${formatHours(total)}</strong> / 120 ore aprobate ${profilBara(total / 120 * 100)}</div>
-            <div class="pe-rand"><span>Activități</span><span>${formatHours(act)} / 100</span></div>
-            <div class="pe-rand"><span>Voluntariat</span><span>${formatHours(vol)} / 20</span></div>
-            <div class="pe-rand"><span>În așteptare</span><span>${formatHours(asteptare)}</span></div>
+            <div class="pe-ore">
+                <div><span>Activități</span><strong>${formatHours(act)}</strong><small>din 100</small></div>
+                <div><span>Voluntariat</span><strong>${formatHours(vol)}</strong><small>din 20</small></div>
+                <div><span>În așteptare</span><strong>${formatHours(asteptare)}</strong><small>de aprobat</small></div>
+            </div>
+            <div class="pe-drum" aria-label="${formatHours(total)} din 120 de ore">
+                <span class="pe-drum-plin" style="width:${Math.min(100, total / 120 * 100)}%"></span>
+                <span class="pe-drum-semn" style="left:75%" title="Hackathon: 90 de ore"></span>
+            </div>
+            <div class="pe-drum-text"><span>${formatHours(total)} din 120 de ore</span><span>hackathon la 90</span></div>
         </section>
 
         <section class="pe-sectiune">
@@ -86,11 +162,16 @@ function deschideProfilElev(email) {
         </section>
 
         <section class="pe-sectiune">
-            <h3>Checklist</h3>
-            <div class="pe-total"><strong>${ck.pct}%</strong> completat · ${ck.gata} din ${ck.total} ${profilBara(ck.pct)}</div>
-            ${ck.total ? `<ul class="pe-sarcini">${ckLista}</ul>` : '<span class="pe-gol">Checklistul e gol.</span>'}
+            <h3>Checklist <span class="pe-h-nr">${ck.gata} din ${ck.total}</span></h3>
+            ${ckHtml}
+        </section>
+
+        <section class="pe-sectiune">
+            <h3>Ultimele cereri de ore</h3>
+            <div id="pe-cereri"><p class="pe-gol">Se încarcă…</p></div>
         </section>`;
     modal.classList.add('active');
+    profilIncarcaCereri(e);
 }
 
 function inchideProfilElev() {
