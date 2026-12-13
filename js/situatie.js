@@ -137,6 +137,29 @@ function listaDinText(text) {
     return (text || '').split(',').map(x => x.trim()).filter(Boolean);
 }
 
+// Animația apare imediat la apăsare, fără să aștepte serverul.
+function animaBifaChecklist(id) {
+    const btn = document.querySelector(`.ck-row[data-bifa="${id}"]`);
+    const item = (checklistActivities || []).find(x => String(x.supabase_id) === String(id));
+    if (!btn || !item) return;
+    const box = btn.querySelector('.ck-box');
+    btn.classList.remove('ck-anim-bifa', 'ck-anim-jumatate', 'ck-anim-debifa');
+    void btn.offsetWidth; // repornește animația
+    if (item.isCompletedByCurrentUser) {
+        btn.classList.remove('ck-row--done', 'ck-row--half');
+        btn.classList.add('ck-anim-debifa');
+        if (box) box.innerHTML = '';
+    } else if (item.required2 && !item.isInProgressByCurrentUser) {
+        btn.classList.add('ck-row--half', 'ck-anim-jumatate');
+        if (box) box.innerHTML = '<span class="ck-half">1/2</span>';
+    } else {
+        btn.classList.remove('ck-row--half');
+        btn.classList.add('ck-row--done', 'ck-anim-bifa');
+        if (box) box.innerHTML = CHECKLIST_BIFA_SVG;
+    }
+    btn.setAttribute('aria-busy', 'true');
+}
+
 async function comutaBifaChecklist(id) {
     if (checklistBifareInCurs || isOwner) return;
     const email = emailulMeu();
@@ -150,6 +173,8 @@ async function comutaBifaChecklist(id) {
         if (!res.ok) throw new Error(await res.text());
         return (await res.json())[0] || null;
     };
+    const inceput = Date.now();
+    animaBifaChecklist(id);
     try {
         let row = await citeste();
         if (!row) return;
@@ -187,8 +212,14 @@ async function comutaBifaChecklist(id) {
         }
 
         await loadChecklistFromSupabase();
+        // lăsăm animația să se termine înainte să redesenăm lista
+        const ramas = 700 - (Date.now() - inceput);
+        if (ramas > 0) await new Promise(r => setTimeout(r, ramas));
         renderChecklist();
+        const toateGata = (checklistActivities || []).length > 0 && checklistActivities.every(x => x.isCompletedByCurrentUser);
+        if (tinta === 'gata' && toateGata) document.querySelector('.ck-hero')?.classList.add('ck-hero--sarbatoare');
     } catch (err) {
+        renderChecklist();
         console.error('Checklist toggle failed', err);
         alert('Nu am putut salva bifa. Încearcă din nou.');
     } finally {

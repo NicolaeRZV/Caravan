@@ -3150,3 +3150,43 @@ button, a, input, select, textarea, label, [role="tab"] { touch-action: manipula
 @media (max-width: 768px) {
     input, select, textarea { font-size: 16px !important; }
 }
+
+/* ---------- Checklist: animații la bifare ---------- */
+.ck-row { position: relative; overflow: hidden; }
+button.ck-row { transition: background .35s ease, border-color .35s ease, transform .12s ease; }
+.ck-box { transition: background .25s ease, border-color .25s ease, transform .2s ease; }
+.ck-name { transition: color .3s ease; }
+.ck-row[aria-busy="true"] { pointer-events: none; }
+
+/* bifa se „desenează” */
+.ck-anim-bifa .ck-box { animation: ck-pop .45s cubic-bezier(.34, 1.56, .64, 1); }
+.ck-anim-bifa .ck-box path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: ck-deseneaza .35s .12s ease-out forwards; }
+/* un val verde care trece peste rând */
+.ck-anim-bifa::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(34, 197, 94, .18), transparent);
+    transform: translateX(-100%); animation: ck-val .7s ease-out;
+}
+/* inel care se extinde din căsuță */
+.ck-anim-bifa .ck-box { box-shadow: 0 0 0 0 rgba(34, 197, 94, .45); animation: ck-pop .45s cubic-bezier(.34, 1.56, .64, 1), ck-inel .6s ease-out; }
+
+.ck-anim-jumatate .ck-box { animation: ck-pop .4s cubic-bezier(.34, 1.56, .64, 1); }
+.ck-anim-jumatate .ck-half { animation: ck-apare .3s ease-out; }
+.ck-anim-debifa .ck-box { animation: ck-scade .3s ease; }
+
+.ck-hero--sarbatoare { animation: ck-sarbatoare 1s ease; }
+
+@keyframes ck-pop { 0% { transform: scale(.8); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes ck-deseneaza { to { stroke-dashoffset: 0; } }
+@keyframes ck-val { to { transform: translateX(100%); } }
+@keyframes ck-inel { to { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); } }
+@keyframes ck-apare { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
+@keyframes ck-scade { 0% { transform: scale(1); } 40% { transform: scale(.85); } 100% { transform: scale(1); } }
+@keyframes ck-sarbatoare {
+    0%, 100% { transform: scale(1); box-shadow: none; }
+    40% { transform: scale(1.02); box-shadow: 0 0 0 6px rgba(34, 197, 94, .18); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ck-anim-bifa .ck-box, .ck-anim-bifa::after, .ck-anim-jumatate .ck-box, .ck-anim-debifa .ck-box, .ck-hero--sarbatoare { animation: none; }
+    .ck-anim-bifa .ck-box path { animation: none; stroke-dashoffset: 0; }
+}
