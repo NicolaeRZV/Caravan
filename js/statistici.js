@@ -235,6 +235,8 @@ function stRender() {
             </div>
         </div>
 
+        ${typeof profilChecklistStatsHtml === 'function' ? profilChecklistStatsHtml() : ''}
+
         <div class="history-box st-section">
             <div class="box-header"><h3>Istoric aprobări</h3></div>
             <p class="form-hint">Supabase notează singur cine a aprobat sau a respins ore, cotizații, hackathoane și certificate. Nu poate fi modificat din aplicație.</p>

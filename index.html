@@ -6,7 +6,7 @@
     <script>document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});</script>
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=45">
+    <link rel="stylesheet" href="styles.css?v=46">
     <meta name="theme-color" content="#0b8a43">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -104,7 +104,7 @@
             <button class="tab-btn filtru-grup" data-tab="my-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span><span class="rez-elev">M-am înscris</span><span class="rez-owner">Notițe</span></span></button>
             <button class="tab-btn filtru-grup" data-tab="my-activitys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14l2 2 4-4"/></svg><span>Organizez</span></button>
             <button class="tab-btn filtru-grup not-owner" data-tab="total-hours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Ore</span></button>
-            <button class="tab-btn filtru-grup" data-tab="checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M3 20l2 2 3-3M12 6h9M12 13h9M12 20h9"/></svg><span>Checklist</span></button>
+            <button class="tab-btn filtru-grup not-owner not-facilitator" data-tab="checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M3 20l2 2 3-3M12 6h9M12 13h9M12 20h9"/></svg><span>Checklist</span></button>
             <button class="tab-btn filtru-grup not-facilitator" data-tab="hackathon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Hackathon</span></button>
             <button class="tab-btn" data-tab="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg><span>Cotizație</span></button>
             <button class="tab-btn owner-only" data-tab="volunteer-stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Voluntari</span></button>
@@ -188,39 +188,15 @@
             </div>
         </div>
 
-        <div class="tab-content" id="checklist">
+        <div class="tab-content not-owner not-facilitator" id="checklist">
             <div class="content-box">
                 <div class="section-header">
                     <h2>Checklist</h2>
-                    <p class="section-subtitle not-owner">Ce ai învățat și ce ai făcut în Școala pentru Viață. Apasă pe o sarcină ca s-o bifezi sau s-o debifezi. Facilitatorii văd ce ai bifat.</p>
-                    <p class="section-subtitle owner-only">Supraveghere: câți elevi au terminat fiecare sarcină</p>
+                    <p class="section-subtitle not-owner">Ce ai învățat și ce ai făcut în Școala pentru Viață. Apasă pe o sarcină ca s-o bifezi sau s-o debifezi. La final, fondatorii verifică checklistul.</p>
                 </div>
                 <div class="history-box">
-                    <div class="box-header owner-only">
-                        <h3>Sarcinile elevilor</h3>
-                        <p class="box-subtitle">Numărul arată câți elevi au terminat sarcina</p>
-                    </div>
                     <div class="history-content" id="checklist-list">
                     </div>
-                </div>
-                <div class="form-box owner-only" id="checklist-owner-box">
-                    <div class="box-header">
-                        <h3>Adaugă o sarcină în checklist</h3>
-                        <p class="box-subtitle">Doar fondatorii pot modifica checklistul</p>
-                    </div>
-                    <form id="checklist-form">
-                        <div class="form-group">
-                            <label for="checklist-name">
-                                <span class="label-icon">✔️</span>
-                                Numele sarcinii
-                            </label>
-                            <input type="text" id="checklist-name" placeholder="ex.: Completează fișa de înscriere" required>
-                        </div>
-                        <button type="submit" class="submit-btn">
-                            <span>Adaugă sarcina</span>
-                            <span class="btn-arrow">→</span>
-                        </button>
-                    </form>
                 </div>
             </div>
         </div>
@@ -695,6 +671,13 @@
         </div>
     </div>
 
+    <div class="modal" id="profil-elev-modal">
+        <div class="modal-content">
+            <span class="close" data-profil-elev-inchide>&times;</span>
+            <div id="profil-elev-continut"></div>
+        </div>
+    </div>
+
     <div class="modal" id="participants-modal">
         <div class="modal-content">
             <span class="close" id="close-participants-modal">&times;</span>
@@ -727,18 +710,19 @@
     <script src="js/cont.js?v=25"></script>
     <script src="js/activitati.js?v=26"></script>
     <script src="js/activitati-ui.js?v=29"></script>
-    <script src="js/checklist.js?v=23"></script>
+    <script src="js/checklist.js?v=24"></script>
     <script src="js/ore.js?v=29"></script>
     <script src="js/parcurs.js?v=26"></script>
-    <script src="js/fondatori.js?v=30"></script>
+    <script src="js/fondatori.js?v=31"></script>
     <script src="js/pornire.js?v=27"></script>
     <script src="js/cotizatie.js?v=24"></script>
     <script src="js/hackathon.js?v=26"></script>
     <script src="js/notite.js?v=22"></script>
-    <script src="js/statistici.js?v=27"></script>
+    <script src="js/statistici.js?v=28"></script>
     <script src="js/pwa.js?v=22"></script>
     <script src="js/situatie.js?v=30"></script>
     <script src="js/rezumat.js?v=1"></script>
+    <script src="js/profil-elev.js?v=1"></script>
     <script src="js/insigne.js?v=2"></script>
     <script src="js/anunturi.js?v=1"></script>
     <script src="js/navigare.js?v=3"></script>

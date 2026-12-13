@@ -351,9 +351,11 @@ function renderVolunteerStats() {
                 <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
                     Disponibilitate: <strong>${escapeHtml(v.Disponibilitate || '—')}</strong>
                 </div>
+                ${profilEsteElev(v) ? `
                 <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
-                    Sarcini din checklist terminate: <strong>${checklistDone}</strong>
+                    Checklist: <strong>${profilChecklistElev(email).pct}%</strong> completat
                 </div>
+                <button type="button" class="pe-deschide" data-profil-elev="${escapeHtml(email)}">👤 Profilul elevului</button>` : ''}
                 <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
                     Ore în așteptare: <strong>${pending.toFixed(1)}</strong>
                 </div>

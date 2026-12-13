@@ -177,10 +177,10 @@ async function addChecklistActivity() {
             return;
         }
 
+        nameInput.value = '';
         await loadChecklistFromSupabase();
         renderChecklist();
-
-        nameInput.value = '';
+        if (typeof stRender === 'function' && stIncarcat) stRender();
     } finally {
         hideLoading();
     }

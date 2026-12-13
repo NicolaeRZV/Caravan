@@ -3190,3 +3190,47 @@ button.ck-row { transition: background .35s ease, border-color .35s ease, transf
     .ck-anim-bifa .ck-box, .ck-anim-bifa::after, .ck-anim-jumatate .ck-box, .ck-anim-debifa .ck-box, .ck-hero--sarbatoare { animation: none; }
     .ck-anim-bifa .ck-box path { animation: none; stroke-dashoffset: 0; }
 }
+
+/* ===== Profilul elevului (fondatori) și checklistul în Statistici ===== */
+.pe-cap { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding-right: 28px; }
+.pe-avatar { flex-shrink: 0; width: 52px; height: 52px; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; }
+.pe-nume { margin: 0; font-size: 1.25rem; }
+.pe-mic { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+.pe-gol { color: var(--muted); font-size: 0.9rem; }
+.pe-sectiune { border-top: 1px solid var(--line); padding: 14px 0 4px; }
+.pe-sectiune h3 { margin: 0 0 10px; font-size: 1rem; }
+.pe-total { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.pe-total strong { font-size: 1.3rem; color: var(--brand-700); }
+.pe-total .pe-bara { flex: 1 1 120px; }
+.pe-rand { display: flex; justify-content: space-between; font-size: 0.9rem; padding: 5px 0; border-bottom: 1px dashed var(--line-2); }
+.pe-rand span:last-child { font-weight: 700; color: var(--ink-2); }
+.pe-bara { display: inline-block; height: 8px; border-radius: 999px; background: var(--line-2); overflow: hidden; vertical-align: middle; }
+.pe-bara span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--brand), #22c55e); }
+.pe-sarcini { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.pe-sarcina { display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; color: var(--ink-2); padding: 7px 10px; border-radius: 10px; border: 1px solid var(--line); }
+.pe-sarcina-semn { flex-shrink: 0; width: 20px; height: 20px; border-radius: 6px; border: 2px solid #cbd5e1; display: grid; place-items: center; font-size: 0.75rem; font-weight: 800; color: #fff; }
+.pe-sarcina--gata { background: var(--brand-50); border-color: var(--brand-100); color: var(--brand-700); }
+.pe-sarcina--gata .pe-sarcina-semn { background: var(--brand); border-color: var(--brand); }
+.pe-sarcina--jum { background: #fffbeb; border-color: #fde68a; }
+.pe-sarcina--jum .pe-sarcina-semn { border-color: var(--sun); color: #6b5500; }
+.pe-deschide { margin-top: 8px; border: 1px solid var(--brand-100); background: var(--brand-50); color: var(--brand-700); font: inherit; font-size: 0.85rem; font-weight: 700; padding: 6px 12px; border-radius: 999px; cursor: pointer; }
+.pe-deschide:hover { background: var(--brand-100); }
+
+.pe-cifre { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 14px; }
+.pe-cifre div { background: var(--line-2); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; }
+.pe-cifre strong { font-size: 1.3rem; color: var(--ink); }
+.pe-cifre span { font-size: 0.75rem; color: var(--muted); }
+.pe-elevi { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
+.pe-elev { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 110px 44px; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font: inherit; text-align: left; cursor: pointer; }
+.pe-elev:hover { border-color: var(--brand-100); background: #fbfdfc; }
+.pe-elev .pe-bara { width: 100%; }
+.pe-elev-nume { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pe-elev-pct { font-weight: 800; color: var(--brand-700); text-align: right; }
+.pe-detalii { margin-top: 12px; }
+.pe-detalii summary { cursor: pointer; font-weight: 600; color: var(--ink-2); padding: 6px 0; }
+.pe-form { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.pe-form label { display: block; font-weight: 700; font-size: 0.9rem; margin-bottom: 6px; }
+@media (max-width: 480px) {
+    .pe-cifre { grid-template-columns: repeat(2, 1fr); }
+    .pe-elev { grid-template-columns: minmax(0, 1fr) 70px 40px; }
+}
