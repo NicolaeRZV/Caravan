@@ -49,7 +49,7 @@ function anunturiRender() {
     const vizibile = anunturiToate ? active : active.slice(0, ANUNTURI_VIZIBILE);
     const lista = vizibile.map(a => `
         <div class="anunt">
-            <div class="anunt-icon" aria-hidden="true">📣</div>
+            <div class="anunt-icon" aria-hidden="true">${iconita('anunt')}</div>
             <div class="anunt-corp">
                 <p class="anunt-text">${escapeHtml(a.text)}</p>
                 <div class="anunt-meta">Fondatoarele · ${escapeHtml(formatShortDate(String(a.creat_la).slice(0, 10)))}${isOwner && a.pana_la ? ` · până pe ${escapeHtml(formatShortDate(a.pana_la))}` : ''}</div>

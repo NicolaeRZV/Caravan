@@ -262,7 +262,7 @@ const CHECKLIST_BIFA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d=
 function checklistMesaj(gata, total) {
     if (!total) return '';
     if (gata === 0) return 'Începe cu ce ai făcut deja: bifează prima sarcină.';
-    if (gata === total) return 'Ai bifat tot checklistul. Felicitări! 🎉';
+    if (gata === total) return 'Ai bifat tot checklistul. Felicitări!';
     const rest = total - gata;
     if (gata / total >= 0.5) return `Mai mult de jumătate! Mai ai ${rest} ${rest === 1 ? 'sarcină' : 'sarcini'}.`;
     return `Mai ai ${rest} ${rest === 1 ? 'sarcină' : 'sarcini'} de bifat.`;
@@ -357,7 +357,7 @@ function renderChecklist() {
             ${chip('toate', 'Toate', items.length)}${chip('defacut', 'De făcut', deFacut)}${chip('bifate', 'Bifate', gata)}
         </div>
         ${vizibile.length === 0
-            ? `<div class="ck-gol">${checklistFiltru === 'bifate' ? 'Nu ai bifat nimic încă.' : 'Nimic de făcut. Ai bifat tot! 🎉'}</div>`
+            ? `<div class="ck-gol">${checklistFiltru === 'bifate' ? 'Nu ai bifat nimic încă.' : 'Nimic de făcut. Ai bifat tot!'}</div>`
             : `<ol class="ck-list">${vizibile.map(item => {
                 const done = item.isCompletedByCurrentUser;
                 const half = !done && item.required2 && item.isInProgressByCurrentUser;

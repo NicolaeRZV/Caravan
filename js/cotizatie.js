@@ -267,7 +267,7 @@ async function cotAsteaptaConfirmarea(sesiune) {
     for (let i = 0; i < 8; i++) {
         await cotReincarca();
         if (sesiune && cotizatiiMele.some(p => p.stripe_session_id === sesiune)) {
-            cotCardMesaj('✅ Plata a fost înregistrată și confirmată. Chitanța e mai jos, la „Plățile mele”, și pe email.');
+            cotCardMesaj('Plata a fost înregistrată și confirmată. Chitanța e mai jos, la „Plățile mele”, și pe email.');
             return;
         }
         await new Promise(r => setTimeout(r, 2000));
@@ -453,7 +453,7 @@ function cotRandPlata(p, { cuNume = false, butoaneElev = false, butoaneFondator 
     return `
         <div class="payment-item cot-item">
             <div class="payment-item-info">
-                <div class="payment-item-description">${Number(p.suma).toFixed(0)} lei ${cotBadge(p.status)}${p.metoda === 'card' ? ' <span class="cot-badge cot-badge--card">💳 Card</span>' : ''}</div>
+                <div class="payment-item-description">${Number(p.suma).toFixed(0)} lei ${cotBadge(p.status)}${p.metoda === 'card' ? ' <span class="cot-badge cot-badge--card">Card</span>' : ''}</div>
                 ${linii.map(l => `<div class="payment-item-date">${l}</div>`).join('')}
             </div>
             <div class="cot-actions">${butoane.join('')}</div>
@@ -469,10 +469,8 @@ function cotRenderSituatie() {
         return;
     }
     const s = cotSituatie(cotizatiiMele);
-    const icon = s.tip === 'lazi' ? '✅' : s.tip === 'restant' ? '⚠️' : 'ℹ️';
     el.className = `cotizatie-status cotizatie-status--${s.tip}`;
-    el.innerHTML = `<span class="cotizatie-status-icon">${icon}</span>
-        <div><strong>${escapeHtml(cotSituatieText(s))}</strong>
+    el.innerHTML = `<div><strong>${escapeHtml(cotSituatieText(s))}</strong>
         ${s.inVerificare ? '<div class="cotizatie-status-sub">Ai o plată în verificare.</div>' : ''}</div>`;
 }
 

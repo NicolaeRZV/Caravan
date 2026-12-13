@@ -156,7 +156,7 @@ function renderFacilitatorOverview(host) {
     host.setAttribute('aria-label', 'Activitățile tale de facilitator');
     const user = getCurrentUser();
     const name = getUserDisplayName(user);
-    const greeting = `Salut${name && !name.includes('@') ? `, ${escapeHtml(name)}` : ''}! 👋`;
+    const greeting = `Salut${name && !name.includes('@') ? `, ${escapeHtml(name)}` : ''}!`;
     const today = ziuaDeAzi();
     const mine = (currentActivities || []).filter(isMyFacilitatedActivity);
     const upcoming = mine.filter(a => String(a.date || '') >= today);
@@ -167,7 +167,7 @@ function renderFacilitatorOverview(host) {
         <div class="journey-top">
             <div>
                 <div class="journey-greeting">${greeting}</div>
-                <h2 class="journey-title">Facilitator · programul terminat ✓</h2>
+                <h2 class="journey-title">Facilitator · programul terminat</h2>
             </div>
         </div>
         <ol class="journey-steps journey-steps--overview">
@@ -181,8 +181,8 @@ function renderFacilitatorOverview(host) {
                 : (canCreateActivities()
                     ? '<strong>Nu ai activități programate.</strong> Creează una, iar elevii se pot înscrie imediat.'
                     : '<strong>Nu ai activități programate.</strong> Activitățile le pune în calendar șeful departamentului.')}</span>
-            ${canCreateActivities() ? '<button type="button" class="journey-next-btn" id="journey-fac-add">Adaugă activitate →</button>' : ''}
-            <button type="button" class="journey-next-btn" id="journey-fac-part">Participanții mei →</button>
+            ${canCreateActivities() ? '<button type="button" class="journey-next-btn" id="journey-fac-add">Adaugă activitate</button>' : ''}
+            <button type="button" class="journey-next-btn" id="journey-fac-part">Participanții mei</button>
         </div>`;
     document.getElementById('journey-fac-add')?.addEventListener('click', () => {
         goToTab('current-activities');
@@ -316,7 +316,7 @@ function renderJourney() {
     host.innerHTML = `
         <div class="journey-top">
             <div>
-                <div class="journey-greeting">Salut${name && !name.includes('@') ? `, ${escapeHtml(name)}` : ''}! 👋</div>
+                <div class="journey-greeting">Salut${name && !name.includes('@') ? `, ${escapeHtml(name)}` : ''}!</div>
                 <h2 class="journey-title">Parcursul tău spre certificat</h2>
             </div>
             <div class="journey-total">
@@ -361,7 +361,7 @@ function renderJourney() {
 
         <div class="journey-next">
             <span>${next.text}</span>
-            ${next.button ? `<button type="button" class="journey-next-btn" id="journey-next-btn">${next.button} →</button>` : ''}
+            ${next.button ? `<button type="button" class="journey-next-btn" id="journey-next-btn">${next.button}</button>` : ''}
         </div>
     `;
 

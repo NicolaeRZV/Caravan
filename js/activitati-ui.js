@@ -7,7 +7,7 @@ function eticheteChecklist(activity) {
     const item = (typeof checklistActivities !== 'undefined' ? checklistActivities : [])
         .find(a => String(a.name || '').toLowerCase() === nume);
     if (item && item.isCompletedByCurrentUser && !isOwner) return '';
-    return `<div class="activity-special-badge" title="${escapeHtml(activity.specialChecklistName)}">⭐ Contează pentru checklist: ${escapeHtml(activity.specialChecklistName)}</div>`;
+    return `<div class="activity-special-badge" title="${escapeHtml(activity.specialChecklistName)}">Contează pentru checklist: ${escapeHtml(activity.specialChecklistName)}</div>`;
 }
 
 function setupActivityVolunteerPickers() {
@@ -415,13 +415,13 @@ function openJoinActivityModal() {
             <h3>${escapeHtml(activity.name)}</h3>
             ${eticheteChecklist(activity)}
             ${activity.description ? `<p>${escapeHtml(activity.description)}</p>` : ''}
-            ${activity.location ? `<div class="activity-location">📍 ${escapeHtml(activity.location)}</div>` : ''}
-            ${activity.organiser ? `<div class="activity-organiser">👤 ${escapeHtml(activity.organiser)}</div>` : ''}
-            <div class="activity-date">📅 ${formatDate(activity.date)}</div>
-            ${activity.timeInterval ? `<div class="activity-time">🕐 ${escapeHtml(activity.timeInterval)}</div>` : ''}
-            <div class="activity-hours">⏱️ ${activity.hours || 0} ore</div>
+            ${activity.location ? `<div class="activity-location">${iconita('loc')}${escapeHtml(activity.location)}</div>` : ''}
+            ${activity.organiser ? `<div class="activity-organiser">${iconita('persoana')}${escapeHtml(activity.organiser)}</div>` : ''}
+            <div class="activity-date">${iconita('data')}${formatDate(activity.date)}</div>
+            ${activity.timeInterval ? `<div class="activity-time">${iconita('ora')}${escapeHtml(activity.timeInterval)}</div>` : ''}
+            <div class="activity-hours">${activity.hours || 0} ore</div>
             <div class="activity-participants">
-                👥 ${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
+                ${iconita('grup')}${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
             </div>
         </div>
     `).join('');
@@ -570,8 +570,8 @@ async function openParticipantsModal(activity) {
         };
         const unelte = isOwner && typeof copiazaTelefoanele === 'function' ? `
             <div class="fac-act-unelte fac-act-unelte--modal">
-                <button type="button" class="fac-unealta" data-modal-copiaza>📋 Copiază telefoanele</button>
-                <button type="button" class="fac-unealta" data-modal-tabel>📥 Descarcă tabelul (Excel)</button>
+                <button type="button" class="fac-unealta" data-modal-copiaza>Copiază telefoanele</button>
+                <button type="button" class="fac-unealta" data-modal-tabel>Descarcă tabelul (Excel)</button>
             </div>` : '';
         if (!listEl.dataset.unelte) {
             listEl.dataset.unelte = '1';
@@ -651,20 +651,20 @@ function renderCurrentActivities() {
             <h3>${escapeHtml(activity.name)}</h3>
             ${eticheteChecklist(activity)}
             ${activity.description ? `<p>${escapeHtml(activity.description)}</p>` : ''}
-            ${activity.location ? `<div class="activity-location">📍 ${escapeHtml(activity.location)}</div>` : ''}
-            ${activity.organiser ? `<div class="activity-organiser">👤 ${escapeHtml(activity.organiser)}</div>` : ''}
-            <div class="activity-date">📅 ${formatDate(activity.date)}</div>
-            ${activity.timeInterval ? `<div class="activity-time">🕐 ${escapeHtml(activity.timeInterval)}</div>` : ''}
-            ${activity.hours ? `<div class="activity-hours">⏱️ ${activity.hours} ore</div>` : ''}
+            ${activity.location ? `<div class="activity-location">${iconita('loc')}${escapeHtml(activity.location)}</div>` : ''}
+            ${activity.organiser ? `<div class="activity-organiser">${iconita('persoana')}${escapeHtml(activity.organiser)}</div>` : ''}
+            <div class="activity-date">${iconita('data')}${formatDate(activity.date)}</div>
+            ${activity.timeInterval ? `<div class="activity-time">${iconita('ora')}${escapeHtml(activity.timeInterval)}</div>` : ''}
+            ${activity.hours ? `<div class="activity-hours">${activity.hours} ore</div>` : ''}
             ${isJoinedActivity(activity)
-                ? '<span class="activity-join-cta activity-join-cta--joined">✓ Ești înscris</span>'
-                : '<span class="activity-join-cta">Înscrie-te →</span>'}
+                ? '<span class="activity-join-cta activity-join-cta--joined">Ești înscris</span>'
+                : '<span class="activity-join-cta">Înscrie-te</span>'}
             </div>
             <div class="activity-participants clickable" onclick="event.stopPropagation(); showParticipants(${activity.supabase_id || activity.id})" title="Vezi participanții">
-                👥 ${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
+                ${iconita('grup')}${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
             </div>
             ${typeof feedbackRezumatHtml === 'function' ? feedbackRezumatHtml(activity) : ''}
-            ${canManageActivity(activity) ? `<button type="button" class="activity-edit-btn" onclick="event.stopPropagation(); openEditActivityModal(${activity.supabase_id || activity.id})">✎ Modifică</button>` : ''}
+            ${canManageActivity(activity) ? `<button type="button" class="activity-edit-btn" onclick="event.stopPropagation(); openEditActivityModal(${activity.supabase_id || activity.id})">Modifică</button>` : ''}
         </div>
     `).join('');
 }
@@ -684,13 +684,13 @@ function renderMyActivities() {
             <h3>${escapeHtml(activity.name)}</h3>
             ${eticheteChecklist(activity)}
             ${activity.description ? `<p>${escapeHtml(activity.description)}</p>` : ''}
-            ${activity.location ? `<div class="activity-location">📍 ${escapeHtml(activity.location)}</div>` : ''}
-            ${activity.organiser ? `<div class="activity-organiser">👤 ${escapeHtml(activity.organiser)}</div>` : ''}
-            <div class="activity-date">📅 ${formatDate(activity.date)}</div>
-            ${activity.timeInterval ? `<div class="activity-time">🕐 ${escapeHtml(activity.timeInterval)}</div>` : ''}
+            ${activity.location ? `<div class="activity-location">${iconita('loc')}${escapeHtml(activity.location)}</div>` : ''}
+            ${activity.organiser ? `<div class="activity-organiser">${iconita('persoana')}${escapeHtml(activity.organiser)}</div>` : ''}
+            <div class="activity-date">${iconita('data')}${formatDate(activity.date)}</div>
+            ${activity.timeInterval ? `<div class="activity-time">${iconita('ora')}${escapeHtml(activity.timeInterval)}</div>` : ''}
             <div class="activity-hours">${activity.hours || 0} ore</div>
             <div class="activity-participants clickable" onclick="showParticipants(${activity.supabase_id || activity.my_activity_id || activity.id})" title="Vezi participanții">
-                👥 ${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
+                ${iconita('grup')}${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
             </div>
             ${typeof feedbackButonHtml === 'function' ? feedbackButonHtml(activity) : ''}
         </div>

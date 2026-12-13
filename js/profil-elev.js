@@ -73,7 +73,7 @@ function deschideProfilElev(email) {
         </div>
 
         <section class="pe-sectiune">
-            <h3>⏱️ Ore</h3>
+            <h3>Ore</h3>
             <div class="pe-total"><strong>${formatHours(total)}</strong> / 120 ore aprobate ${profilBara(total / 120 * 100)}</div>
             <div class="pe-rand"><span>Activități</span><span>${formatHours(act)} / 100</span></div>
             <div class="pe-rand"><span>Voluntariat</span><span>${formatHours(vol)} / 20</span></div>
@@ -81,12 +81,12 @@ function deschideProfilElev(email) {
         </section>
 
         <section class="pe-sectiune">
-            <h3>💳 Cotizație</h3>
+            <h3>Cotizație</h3>
             ${cotHtml}
         </section>
 
         <section class="pe-sectiune">
-            <h3>✅ Checklist</h3>
+            <h3>Checklist</h3>
             <div class="pe-total"><strong>${ck.pct}%</strong> completat · ${ck.gata} din ${ck.total} ${profilBara(ck.pct)}</div>
             ${ck.total ? `<ul class="pe-sarcini">${ckLista}</ul>` : '<span class="pe-gol">Checklistul e gol.</span>'}
         </section>`;

@@ -238,20 +238,17 @@ function hkRenderElev() {
     const deschise = hkSesiuni.filter(s => s.inscrieri_deschise);
     const azi = ziuaDeAzi();
 
+    const titlu = terminat
+        ? `Hackathon terminat · ${formatHours(hackathonOreMele)} ore`
+        : poate ? 'Te poți înscrie la hackathon' : `Te poți înscrie de la ${HK_ORE_INSCRIERE} de ore`;
+    const detalii = terminat || poate || !cePlipseste.length
+        ? `Ai ${formatHours(ore)} ore aprobate.`
+        : `Îți mai trebuie ${cePlipseste.join(' și ')}.`;
     const statusCard = `
         <div class="hk-hero ${poate || terminat ? 'hk-hero--ok' : ''}">
-            <div class="hk-hero-icon">${terminat ? '🏁' : poate ? '🚀' : '🔒'}</div>
             <div>
-                <div class="hk-hero-title">${terminat
-                    ? `Ai terminat hackathonul: ${formatHours(hackathonOreMele)} ore!`
-                    : poate
-                        ? 'Poți participa la hackathon!'
-                        : `Te poți înscrie de la ${HK_ORE_INSCRIERE} de ore aprobate, din care ${JOURNEY_HACKATHON_MIN_VOLUNTEERING} de voluntariat`}</div>
-                <div class="hk-hero-sub">
-                    Ai <strong>${formatHours(ore)}</strong> ore aprobate, din care <strong>${formatHours(elig.vol)}</strong> de voluntariat${poate || terminat || !cePlipseste.length ? '' : ` · îți mai trebuie ${cePlipseste.join(' și ')}`}.
-                    Hackathonul durează 20–30 de ore, în care facilitezi activități pentru alți copii; orele se adaugă la activități.
-                    Sesiuni: la începutul primăverii și al toamnei · următoarea: <strong>${escapeHtml(sesiune.label)}</strong>.
-                </div>
+                <div class="hk-hero-title">${titlu}</div>
+                <div class="hk-hero-sub">${detalii}</div>
             </div>
         </div>`;
 
@@ -263,7 +260,7 @@ function hkRenderElev() {
             if (insc && insc.status === 'Finalizat') {
                 actiune = hkBadge('Finalizat');
             } else if (activ) {
-                actiune = `<span class="vol-status vol-status--approved">✓ Ești înscris</span>
+                actiune = `<span class="vol-status vol-status--approved">Ești înscris</span>
                     <button type="button" class="hk-link-btn" data-hk="retrage" data-id="${insc.id}">Retrage-te</button>`;
             } else if (terminat) {
                 actiune = '<span class="hk-session-meta">Ai terminat deja hackathonul</span>';
@@ -276,12 +273,12 @@ function hkRenderElev() {
                 <div class="hk-session">
                     <div class="hk-session-main">
                         <div class="hk-session-name">${escapeHtml(s.nume)}</div>
-                        <div class="hk-session-meta">📅 ${escapeHtml(hkPerioada(s))}${s.data_start <= azi && s.data_sfarsit >= azi ? ' · <strong>în desfășurare</strong>' : ''}</div>
+                        <div class="hk-session-meta">${escapeHtml(hkPerioada(s))}${s.data_start <= azi && s.data_sfarsit >= azi ? ' · <strong>în desfășurare</strong>' : ''}</div>
                     </div>
                     <div class="hk-session-actions">${actiune}</div>
                 </div>`;
         }).join('')
-        : `<div class="vol-history-empty">Momentan nu sunt înscrieri deschise. Următoarea sesiune: ${escapeHtml(sesiune.label)}.</div>`;
+        : `<div class="vol-history-empty">Următoarea sesiune: ${escapeHtml(sesiune.label)}.</div>`;
 
     const mele = hkInscrierileMele.length
         ? hkInscrierileMele.map(i => {
@@ -295,34 +292,23 @@ function hkRenderElev() {
                     ${hkBadge(i.status)}
                 </div>`;
         }).join('')
-        : '<div class="vol-history-empty">Nu te-ai înscris încă la niciun hackathon.</div>';
+        : '';
 
-    let certificat;
+    let certificat = '';
     if (certificatulMeu) {
         certificat = `
             <div class="hk-cert hk-cert--ok">
-                <div class="hk-cert-icon">🎓</div>
                 <div class="hk-cert-body">
-                    <div class="hk-cert-title">Certificatul tău a fost emis!</div>
-                    <div class="hk-cert-sub">Emis pe ${escapeHtml(formatShortDate(certificatulMeu.data_emiterii))}. Îl primești de la fondatoare.</div>
+                    <div class="hk-cert-title">Certificatul tău a fost emis</div>
+                    <div class="hk-cert-sub">Pe ${escapeHtml(formatShortDate(certificatulMeu.data_emiterii))}. Îl primești de la fondatoare.</div>
                 </div>
             </div>`;
     } else if (ore >= HK_ORE_CERTIFICAT) {
         certificat = `
             <div class="hk-cert">
-                <div class="hk-cert-icon">🎉</div>
                 <div class="hk-cert-body">
-                    <div class="hk-cert-title">Ai strâns ${HK_ORE_CERTIFICAT} de ore!</div>
-                    <div class="hk-cert-sub">Fondatoarele verifică orele și îți pregătesc certificatul.</div>
-                </div>
-            </div>`;
-    } else {
-        certificat = `
-            <div class="hk-cert">
-                <div class="hk-cert-icon">🎓</div>
-                <div class="hk-cert-body">
-                    <div class="hk-cert-title">Certificatul se emite la ${HK_ORE_CERTIFICAT} de ore</div>
-                    <div class="hk-cert-sub">Ai ${formatHours(ore)} ore aprobate · mai ai ${formatHours(HK_ORE_CERTIFICAT - ore)}.</div>
+                    <div class="hk-cert-title">Ai strâns ${HK_ORE_CERTIFICAT} de ore</div>
+                    <div class="hk-cert-sub">Fondatoarele îți pregătesc certificatul.</div>
                 </div>
             </div>`;
     }
@@ -330,20 +316,17 @@ function hkRenderElev() {
     host.innerHTML = `
         ${statusCard}
         <div class="history-box">
-            <div class="box-header">
-                <h3>Înscrieri deschise</h3>
-                <p class="box-subtitle">Te poți înscrie doar în perioadele anunțate de fondatori.</p>
-            </div>
+            <div class="box-header"><h3>Înscrieri</h3></div>
             <div class="history-content">${sesiuniHtml}</div>
         </div>
-        <div class="history-box">
+        ${mele ? `<div class="history-box">
             <div class="box-header"><h3>Hackathoanele mele</h3></div>
             <div class="vol-history-list">${mele}</div>
-        </div>
-        <div class="history-box">
+        </div>` : ''}
+        ${certificat ? `<div class="history-box">
             <div class="box-header"><h3>Certificat</h3></div>
             ${certificat}
-        </div>
+        </div>` : ''}
     `;
 }
 
@@ -393,7 +376,7 @@ function hkRenderFondatori() {
                     <div class="hk-session">
                         <div class="hk-session-main">
                             <div class="hk-session-name">${escapeHtml(s.nume)}</div>
-                            <div class="hk-session-meta">📅 ${escapeHtml(hkPerioada(s))} · ${inscrisi.length} înscriși · înscrieri <strong>${s.inscrieri_deschise ? 'deschise' : 'închise'}</strong></div>
+                            <div class="hk-session-meta">${iconita('data')}${escapeHtml(hkPerioada(s))} · ${inscrisi.length} înscriși · înscrieri <strong>${s.inscrieri_deschise ? 'deschise' : 'închise'}</strong></div>
                         </div>
                         <div class="hk-session-actions">
                             <button type="button" class="${s.inscrieri_deschise ? 'join-quick-cancel-btn' : 'add-btn'} hk-toggle" data-hk="${s.inscrieri_deschise ? 'inchide' : 'deschide'}" data-id="${s.id}">

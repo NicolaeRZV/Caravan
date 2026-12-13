@@ -6,7 +6,7 @@
     <script>document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});</script>
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=46">
+    <link rel="stylesheet" href="styles.css?v=47">
     <meta name="theme-color" content="#0b8a43">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -39,7 +39,7 @@
             </a>
             <div class="user-menu">
                 <span id="user-rank" class="user-rank" style="display:none"></span>
-                <button id="pwa-install-btn" class="logout-btn" type="button" hidden title="Instalează aplicația pe telefon">⬇︎ Instalează</button>
+                <button id="pwa-install-btn" class="logout-btn" type="button" hidden title="Instalează aplicația pe telefon">Instalează</button>
                 <div class="cont-meniu" id="cont-meniu">
                     <button type="button" class="cont-trigger" id="cont-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="cont-dropdown" title="Contul meu">
                         <span class="user-meta">
@@ -59,17 +59,17 @@
                             </div>
                         </div>
                         <button type="button" role="menuitem" class="cont-item" data-cont-actiune="profil">
-                            <span aria-hidden="true">👤</span> Profilul meu <small>nume, telefon, disponibilitate</small>
+                            Profilul meu <small>nume, telefon, disponibilitate</small>
                         </button>
                         <button type="button" role="menuitem" class="cont-item" data-cont-actiune="parola">
-                            <span aria-hidden="true">🔒</span> Schimbă parola
+                            Schimbă parola
                         </button>
                         <button type="button" role="menuitem" class="cont-item" data-cont-actiune="instaleaza" hidden id="cont-instaleaza">
-                            <span aria-hidden="true">📲</span> Instalează aplicația pe telefon
+                            Instalează aplicația pe telefon
                         </button>
                         <div class="cont-separator" role="separator"></div>
                         <button type="button" role="menuitem" class="cont-item cont-item--iesire" data-cont-actiune="iesire">
-                            <span aria-hidden="true">🚪</span> Ieșire din cont
+                            Ieșire din cont
                         </button>
                     </div>
                 </div>
@@ -84,7 +84,7 @@
     <main class="app-main">
         <div class="rezumat" id="rezumat">
             <button type="button" class="rezumat-toggle" id="rezumat-toggle" aria-controls="journey" aria-expanded="true">
-                <span class="rezumat-titlu"><span class="rez-owner">📊 Situația asociației</span><span class="rez-elev">🧭 Parcursul meu</span></span>
+                <span class="rezumat-titlu"><span class="rez-owner">Situația asociației</span><span class="rez-elev">Parcursul meu</span></span>
                 <span class="rezumat-actiune" id="rezumat-actiune">Minimizează ▴</span>
             </button>
             <section class="journey" id="journey" aria-label="Progresul tău în AUSF"></section>
@@ -145,13 +145,12 @@
                 <div class="form-box owner-only">
                     <form id="notite-form">
                         <div class="form-group">
-                            <label for="notite-text"><span class="label-icon">📝</span> Notiță nouă</label>
+                            <label for="notite-text">Notiță nouă</label>
                             <textarea id="notite-text" rows="4" maxlength="4000" placeholder="ex.: idee de activitate pentru toamnă, cine poate fi facilitator..." required></textarea>
                         </div>
                         <p class="form-hint" id="notite-mesaj" role="status"></p>
                         <button type="submit" class="submit-btn" style="max-width: 280px;">
                             <span>Salvează notița</span>
-                            <span class="btn-arrow">→</span>
                         </button>
                     </form>
                 </div>
@@ -205,13 +204,13 @@
             <div class="content-box">
                 <div class="section-header personal-progress ore-cap">
                     <h2>Orele mele</h2>
-                    <button type="button" class="profil-link" data-profil-deschide>⚙️ Profilul meu</button>
+                    <button type="button" class="profil-link" data-profil-deschide>Profilul meu</button>
                 </div>
 
                 <div class="fac-sectiuni ore-sectiuni personal-progress" id="ore-sectiuni" role="tablist" aria-label="Secțiuni ore">
-                    <button type="button" role="tab" class="fac-sectiune activ" data-ore-sectiune="ore" aria-selected="true">⏱️ Ore</button>
-                    <button type="button" role="tab" class="fac-sectiune" data-ore-sectiune="voluntariat" aria-selected="false">🤝 Voluntariat</button>
-                    <button type="button" role="tab" class="fac-sectiune" data-ore-sectiune="detalii" aria-selected="false">📋 Detalii</button>
+                    <button type="button" role="tab" class="fac-sectiune activ" data-ore-sectiune="ore" aria-selected="true">Ore</button>
+                    <button type="button" role="tab" class="fac-sectiune" data-ore-sectiune="voluntariat" aria-selected="false">Voluntariat</button>
+                    <button type="button" role="tab" class="fac-sectiune" data-ore-sectiune="detalii" aria-selected="false">Detalii</button>
                 </div>
 
                 <div id="quick-volunteer-hours" class="not-owner personal-progress ore-parte" data-ore-parte="voluntariat"></div>
@@ -232,8 +231,7 @@
             <div class="content-box">
                 <div class="section-header">
                     <h2>Hackathon și certificat</h2>
-                    <p class="section-subtitle">Ultima parte a formării: 20–30 de ore, de la 90 de ore aprobate, din care minim 20 de voluntariat</p>
-                </div>
+                                    </div>
                 <div id="hk-elev" class="content-box not-owner">
                     <div class="vol-history-empty">Se încarcă…</div>
                 </div>
@@ -303,16 +301,15 @@
 
                 <div class="form-box not-owner cot-card-box" id="cot-card-box" hidden>
                     <div class="box-header">
-                        <h3>💳 Plătește cu cardul</h3>
+                        <h3>Plătește cu cardul</h3>
                         <p class="box-subtitle">Card, Apple Pay sau Google Pay. Plata se confirmă imediat și primești chitanța pe email.</p>
                     </div>
                     <p class="cot-card-perioada" id="cot-card-perioada"></p>
                     <p class="form-message" id="cot-card-mesaj" role="status"></p>
                     <button type="button" class="submit-btn" id="cot-card-plateste">
                         <span id="cot-card-plateste-text">Plătește 300 lei cu cardul</span>
-                        <span class="btn-arrow">→</span>
                     </button>
-                    <button type="button" class="cot-card-parinte" id="cot-card-parinte">📤 Trimite linkul de plată unui părinte</button>
+                    <button type="button" class="cot-card-parinte" id="cot-card-parinte">Trimite linkul de plată unui părinte</button>
                     <div class="cot-card-link" id="cot-card-link"></div>
                 </div>
 
@@ -324,32 +321,31 @@
                     <form id="cotizatie-form">
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="cotizatie-suma"><span class="label-icon">💵</span> Suma (lei)</label>
+                                <label for="cotizatie-suma">Suma (lei)</label>
                                 <input type="number" id="cotizatie-suma" step="1" min="1" max="10000" value="300" required>
                             </div>
                             <div class="form-group">
-                                <label for="cotizatie-data"><span class="label-icon">📅</span> Data plății</label>
+                                <label for="cotizatie-data">Data plății</label>
                                 <input type="date" id="cotizatie-data" required>
                             </div>
                         </div>
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="cotizatie-perioada"><span class="label-icon">🗓️</span> Perioada plătită (3 luni)</label>
+                                <label for="cotizatie-perioada">Perioada plătită (3 luni)</label>
                                 <select id="cotizatie-perioada" class="volunteer-rank-select" required></select>
                             </div>
                             <div class="form-group">
-                                <label for="cotizatie-dovada"><span class="label-icon">📎</span> Dovada (poză sau PDF, max. 5 MB)</label>
+                                <label for="cotizatie-dovada">Dovada (poză sau PDF, max. 5 MB)</label>
                                 <input type="file" id="cotizatie-dovada" accept="image/*,application/pdf" required>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label for="cotizatie-nota"><span class="label-icon">📝</span> Observații (opțional)</label>
+                            <label for="cotizatie-nota">Observații (opțional)</label>
                             <input type="text" id="cotizatie-nota" maxlength="300" placeholder="ex.: plătit de părinte, din alt cont">
                         </div>
                         <p class="form-message" id="cotizatie-mesaj" role="status"></p>
                         <button type="submit" class="submit-btn">
                             <span>Trimite spre confirmare</span>
-                            <span class="btn-arrow">→</span>
                         </button>
                     </form>
                 </div>
@@ -376,11 +372,11 @@
                         <p class="box-subtitle">Calculată doar din plățile confirmate.</p>
                         <div class="form-row" style="margin-top: 12px;">
                             <div class="form-group" style="margin-bottom: 0;">
-                                <label for="cotizatii-owner-search"><span class="label-icon">🔍</span> Caută</label>
+                                <label for="cotizatii-owner-search">Caută</label>
                                 <input type="text" id="cotizatii-owner-search" placeholder="Nume sau email...">
                             </div>
                             <div class="form-group" style="margin-bottom: 0;">
-                                <label for="cotizatii-owner-filter"><span class="label-icon">⚠️</span> Arată</label>
+                                <label for="cotizatii-owner-filter">Arată</label>
                                 <select id="cotizatii-owner-filter" class="volunteer-rank-select">
                                     <option value="">Toți membrii</option>
                                     <option value="restant">Doar restanțe</option>
@@ -401,16 +397,16 @@
                     <p class="section-subtitle" id="fac-cap-text">Cine vine la activitățile tale.</p>
                 </div>
                 <div class="fac-sectiuni" id="fac-sectiuni" role="tablist" aria-label="Secțiuni participanți" hidden>
-                    <button type="button" role="tab" class="fac-sectiune activ" data-fac-sectiune="viitoare" aria-selected="true">📅 Viitoare <span class="fac-numar" id="fac-nr-viitoare"></span></button>
-                    <button type="button" role="tab" class="fac-sectiune" data-fac-sectiune="trecute" aria-selected="false">🕘 Trecute <span class="fac-numar" id="fac-nr-trecute"></span></button>
+                    <button type="button" role="tab" class="fac-sectiune activ" data-fac-sectiune="viitoare" aria-selected="true">Viitoare <span class="fac-numar" id="fac-nr-viitoare"></span></button>
+                    <button type="button" role="tab" class="fac-sectiune" data-fac-sectiune="trecute" aria-selected="false">Trecute <span class="fac-numar" id="fac-nr-trecute"></span></button>
                 </div>
                 <div id="fac-activitati" class="fac-activitati" hidden></div>
                 <div id="fac-checklist" class="fac-checklist">
                     <p class="fac-sectiune-text">Apasă pe un elev ca să vezi ce a bifat.</p>
                     <div class="form-group">
-                        <input type="search" id="participanti-cauta" placeholder="🔍 Caută după nume sau email..." autocomplete="off">
+                        <input type="search" id="participanti-cauta" placeholder="Caută după nume sau email..." autocomplete="off">
                     </div>
-                    <div class="part-legenda"><span>✅ terminat</span><span>🔄 1 din 2</span><span>⬜ nebifat</span></div>
+                    <div class="part-legenda"><span><i class="part-bifa part-bifa--gata"></i> terminat</span><span><i class="part-bifa part-bifa--jumatate"></i> 1 din 2</span><span><i class="part-bifa"></i> nebifat</span></div>
                     <div id="participanti-lista"><div class="empty-state"><p>Se încarcă...</p></div></div>
                 </div>
             </div>
@@ -433,14 +429,12 @@
                         <div class="form-row" style="margin-top: 12px;">
                             <div class="form-group" style="margin-bottom: 0;">
                                 <label for="volunteer-search">
-                                    <span class="label-icon">🔍</span>
                                     Caută după nume sau email
                                 </label>
                                 <input type="text" id="volunteer-search" placeholder="Scrie un nume sau un email...">
                             </div>
                             <div class="form-group" style="margin-bottom: 0;">
                                 <label for="volunteer-rank-filter">
-                                    <span class="label-icon">⭐</span>
                                     Filtrează după rang
                                 </label>
                                 <select id="volunteer-rank-filter" class="volunteer-rank-select volunteer-rank-filter-select">
@@ -451,7 +445,6 @@
                         <div class="form-row" style="margin-top: 8px;">
                             <div class="form-group" style="margin-bottom: 0;">
                                 <label for="volunteer-rank-add-input">
-                                    <span class="label-icon">➕</span>
                                     Adaugă un rang nou
                                 </label>
                                 <div class="volunteer-rank-add-row">
@@ -487,7 +480,7 @@
                     <input type="text" id="activity-location" placeholder="ex.: Sediul AUSF">
                 </div>
                 <div class="form-group" id="activity-departments-group">
-                    <label id="activity-dept-dropdown-label-wrap"><span class="label-icon">🏷️</span> Departament (activitate)</label>
+                    <label id="activity-dept-dropdown-label-wrap">Departament (activitate)</label>
                     <p class="box-subtitle" style="margin-bottom: 10px;">Alege unul sau mai multe din listă</p>
                     <div class="activity-dept-dropdown" id="activity-dept-dropdown">
                         <button type="button" class="activity-dept-dropdown-trigger" id="activity-dept-dropdown-trigger" aria-haspopup="listbox" aria-expanded="false" aria-controls="activity-dept-dropdown-panel">
@@ -519,7 +512,6 @@
                 </div>
                 <div class="form-group" id="activity-participants-group">
                     <label for="activity-participants-search">
-                        <span class="label-icon">👥</span>
                         Adaugă participanți (din lista de voluntari)
                     </label>
                     <div class="checklist-combobox">
@@ -544,14 +536,12 @@
                 <div class="form-row">
                     <div class="form-group">
                         <label for="activity-is-checklist-special">
-                            <span class="label-icon">✨</span>
                             Legată de o sarcină din checklist
                         </label>
                         <input type="checkbox" id="activity-is-checklist-special">
                     </div>
                     <div class="form-group checklist-search-wrapper">
                         <label for="activity-checklist-search">
-                            <span class="label-icon">🏷️</span>
                             Sarcina din checklist
                         </label>
                         <div class="checklist-combobox">
@@ -643,7 +633,6 @@
             </div>
             <div class="form-group" style="margin-bottom: 14px;">
                 <label for="join-availability">
-                    <span class="label-icon">🕐</span>
                     Disponibilitate
                 </label>
                 <select id="join-availability" class="volunteer-rank-select">
@@ -685,7 +674,6 @@
             <div class="owner-only" id="participants-owner-controls" style="margin: 12px 0 16px 0;">
                 <div class="form-group" style="margin-bottom: 10px;">
                     <label for="participants-force-add-input">
-                        <span class="label-icon">➕</span>
                         Adaugă direct un participant (email sau nume)
                     </label>
                     <div class="volunteer-rank-add-row">
@@ -706,27 +694,27 @@
     </div>
 
     <script src="js/supabase-api.js?v=25"></script>
-    <script src="js/comun.js?v=27"></script>
+    <script src="js/comun.js?v=28"></script>
     <script src="js/cont.js?v=25"></script>
     <script src="js/activitati.js?v=26"></script>
-    <script src="js/activitati-ui.js?v=29"></script>
-    <script src="js/checklist.js?v=24"></script>
-    <script src="js/ore.js?v=29"></script>
-    <script src="js/parcurs.js?v=26"></script>
-    <script src="js/fondatori.js?v=31"></script>
+    <script src="js/activitati-ui.js?v=30"></script>
+    <script src="js/checklist.js?v=25"></script>
+    <script src="js/ore.js?v=30"></script>
+    <script src="js/parcurs.js?v=27"></script>
+    <script src="js/fondatori.js?v=32"></script>
     <script src="js/pornire.js?v=27"></script>
-    <script src="js/cotizatie.js?v=24"></script>
-    <script src="js/hackathon.js?v=26"></script>
+    <script src="js/cotizatie.js?v=25"></script>
+    <script src="js/hackathon.js?v=27"></script>
     <script src="js/notite.js?v=22"></script>
-    <script src="js/statistici.js?v=28"></script>
+    <script src="js/statistici.js?v=29"></script>
     <script src="js/pwa.js?v=22"></script>
-    <script src="js/situatie.js?v=30"></script>
+    <script src="js/situatie.js?v=31"></script>
     <script src="js/rezumat.js?v=1"></script>
-    <script src="js/profil-elev.js?v=1"></script>
-    <script src="js/insigne.js?v=2"></script>
-    <script src="js/anunturi.js?v=1"></script>
+    <script src="js/profil-elev.js?v=2"></script>
+    <script src="js/insigne.js?v=3"></script>
+    <script src="js/anunturi.js?v=2"></script>
     <script src="js/navigare.js?v=3"></script>
     <script src="js/profil.js?v=1"></script>
-    <script src="js/feedback.js?v=3"></script>
+    <script src="js/feedback.js?v=4"></script>
 </body>
 </html>

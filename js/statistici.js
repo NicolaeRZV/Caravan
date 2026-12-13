@@ -184,7 +184,7 @@ function stRender() {
 
     if (stIndisponibil) {
         root.innerHTML = `
-            <div class="hk-hero"><div class="hk-hero-icon">📊</div><div>
+            <div class="hk-hero"><div>
                 <div class="hk-hero-title">Statisticile nu sunt încă activate</div>
                 <div class="hk-hero-sub">Trebuie rulat o dată fișierul <code>supabase/istoric-statistici.sql</code> în Supabase (pasul 11 din ghid). Exportul de mai jos merge și până atunci.</div>
             </div></div>${exportBox}`;
@@ -204,13 +204,13 @@ function stRender() {
                 <h2>Statistici</h2>
                 <p class="section-subtitle">Situația asociației pe scurt${actualizat ? ` · actualizat la ${escapeHtml(actualizat)}` : ''}</p>
             </div>
-            <button type="button" class="hk-link-btn" data-st="reincarca">↻ Reîncarcă</button>
+            <button type="button" class="hk-link-btn" data-st="reincarca">Reîncarcă</button>
         </div>
 
         <div class="st-kpis">
             ${stCard(stNr(s.elevi_total), 'elevi înscriși', { hint: `${stNr(s.elevi_activi_60z)} activi în ultimele 60 de zile` })}
             ${stCard(stNr(s.ore_luna_asta), 'ore luna asta', { hint: `${stNr(s.ore_totale)} ore aprobate în total` })}
-            ${stCard(stNr(deVerificat), 'cereri de ore de verificat', { ton: deVerificat ? 'warn' : '', tab: 'volunteer-stats', hint: deVerificat ? 'Deschide Voluntari →' : 'Totul e la zi' })}
+            ${stCard(stNr(deVerificat), 'cereri de ore de verificat', { ton: deVerificat ? 'warn' : '', tab: 'volunteer-stats', hint: deVerificat ? 'Deschide Voluntari' : 'Totul e la zi' })}
             ${stCard(stNr(cotDeVerificat), 'plăți de verificat', { ton: cotDeVerificat ? 'warn' : '', tab: 'payments', hint: `${stNr(s.cotizatie_restanta)} elevi cu cotizația restantă` })}
             ${stCard(stNr(s.pot_intra_hackathon), 'pot intra la hackathon', { hint: '90+ ore (oricât peste), din care 20 de voluntariat, fără hackathon făcut', tab: 'hackathon' })}
             ${stCard(stNr(s.gata_de_certificat), 'gata de certificat', { ton: Number(s.gata_de_certificat) ? 'ok' : '', hint: `${stNr(s.certificate_emise)} certificate emise`, tab: 'hackathon' })}

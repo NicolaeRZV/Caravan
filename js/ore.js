@@ -67,7 +67,6 @@ function renderQuickVolunteerHours() {
                 </div>
                 <button type="submit" class="submit-btn" id="quick-vol-submit" style="max-width: 280px;">
                     <span>Trimite spre aprobare</span>
-                    <span class="btn-arrow">→</span>
                 </button>
                 <div id="quick-vol-hint" class="form-hint" role="status"></div>
             </form>

@@ -1,20 +1,20 @@
 const INSIGNE_ORE = [
-    { ore: 10, icon: '🌱', nume: 'Primii pași' },
-    { ore: 25, icon: '🔥', nume: 'Prins în joc' },
-    { ore: 50, icon: '⭐', nume: '50 de ore' },
-    { ore: 90, icon: '🚀', nume: 'Zona de hackathon' },
-    { ore: 120, icon: '🏆', nume: 'Obiectivul de 120' },
-    { ore: 150, icon: '💪', nume: 'Mai departe' },
-    { ore: 200, icon: '💎', nume: '200 de ore' },
-    { ore: 250, icon: '🌟', nume: '250 de ore' },
-    { ore: 300, icon: '👑', nume: 'Veteran AUSF' }
+    { ore: 10, icon: '', nume: 'Primii pași' },
+    { ore: 25, icon: '', nume: 'Prins în joc' },
+    { ore: 50, icon: '', nume: '50 de ore' },
+    { ore: 90, icon: '', nume: 'Zona de hackathon' },
+    { ore: 120, icon: '', nume: 'Obiectivul de 120' },
+    { ore: 150, icon: '', nume: 'Mai departe' },
+    { ore: 200, icon: '', nume: '200 de ore' },
+    { ore: 250, icon: '', nume: '250 de ore' },
+    { ore: 300, icon: '', nume: 'Veteran AUSF' }
 ];
 
 function insigneDeOre(total) {
     const lista = INSIGNE_ORE.slice();
     const pana = Math.max(400, Math.ceil((total + 1) / 100) * 100 + 100);
     for (let o = 400; o <= pana; o += 100) {
-        lista.push({ ore: o, icon: '👑', nume: `${o} de ore` });
+        lista.push({ ore: o, icon: '', nume: `${o} de ore` });
     }
     return lista;
 }
@@ -31,22 +31,22 @@ function renderInsigne() {
     const cert = typeof certificatulMeu !== 'undefined' ? certificatulMeu : null;
 
     const speciale = [
-        { icon: '🤝', nume: 'Primul voluntariat', castigat: vol > 0, lipsa: 'Fă primele ore de voluntariat' },
-        { icon: '💛', nume: 'Voluntariat complet', castigat: vol >= 20, lipsa: `Mai ai ${formatHours(Math.max(0, 20 - vol))} ore de voluntariat` },
-        { icon: '🧠', nume: 'Hackathon terminat', castigat: hk >= 20,
+        { icon: iconita('inima', 'iconita--mare'), nume: 'Primul voluntariat', castigat: vol > 0, lipsa: 'Fă primele ore de voluntariat' },
+        { icon: '20', nume: 'Voluntariat complet', castigat: vol >= 20, lipsa: `Mai ai ${formatHours(Math.max(0, 20 - vol))} ore de voluntariat` },
+        { icon: iconita('steag', 'iconita--mare'), nume: 'Hackathon terminat', castigat: hk >= 20,
           lipsa: total >= 90 && vol >= 20 ? 'Poți intra la următoarea sesiune' : 'De la 90 de ore, din care 20 de voluntariat' },
-        { icon: '🎓', nume: 'Certificat', castigat: !!cert, lipsa: 'La 120 de ore (100 activități + 20 voluntariat)' }
+        { icon: iconita('diploma', 'iconita--mare'), nume: 'Certificat', castigat: !!cert, lipsa: 'La 120 de ore (100 activități + 20 voluntariat)' }
     ];
     if (isFacilitator) {
         for (let i = speciale.length - 1; i >= 0; i--) {
             if (!speciale[i].castigat && /Hackathon|Certificat/.test(speciale[i].nume)) speciale.splice(i, 1);
         }
-        speciale.unshift({ icon: '🧑‍🏫', nume: 'Facilitator', castigat: true, lipsa: '' });
+        speciale.unshift({ icon: iconita('persoana', 'iconita--mare'), nume: 'Facilitator', castigat: true, lipsa: '' });
     }
 
     const deOre = insigneDeOre(total);
     const castigate = [
-        ...deOre.filter(b => total >= b.ore).map(b => ({ icon: b.icon, nume: b.nume })),
+        ...deOre.filter(b => total >= b.ore).map(b => ({ icon: String(b.ore), nume: b.nume })),
         ...speciale.filter(b => b.castigat)
     ];
     const urm = deOre.find(b => total >= 0 && total < b.ore);
@@ -64,13 +64,13 @@ function renderInsigne() {
 
     const urmatoare = urm ? `
         <div class="insigne-urm">
-            <div class="insigne-urm-text"><span>Următoarea: ${urm.icon} <strong>${escapeHtml(urm.nume)}</strong></span><span>mai ai ${formatHours(urm.ore - total)} ore</span></div>
+            <div class="insigne-urm-text"><span>Următoarea: <strong>${escapeHtml(urm.nume)}</strong></span><span>mai ai ${formatHours(urm.ore - total)} ore</span></div>
             <div class="insigne-urm-bara"><i style="width:${pct.toFixed(1)}%"></i></div>
         </div>` : '';
 
     host.innerHTML = `
         <div class="insigne-cap">
-            <h3>🏅 Insignele mele</h3>
+            <h3>Insignele mele</h3>
             <span class="insigne-nr">${castigate.length}</span>
         </div>
         ${rand}

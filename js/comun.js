@@ -176,3 +176,22 @@ function escapeHtml(text) {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
 }
+
+const ICONITE = {
+    data: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    ora: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    loc: '<path d="M12 21s-6.5-5.8-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.2 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>',
+    persoana: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.6-3.9 3.7-6.3 7.5-6.3s6.9 2.4 7.5 6.3"/>',
+    grup: '<circle cx="9" cy="8.5" r="3.3"/><path d="M3 20c.5-3.4 2.9-5.6 6-5.6s5.5 2.2 6 5.6"/><path d="M15.5 5.4a3.3 3.3 0 0 1 0 6.3M17.6 14.7c1.9.7 3.1 2.6 3.4 5.3"/>',
+    telefon: '<path d="M6.5 3.5h3l1.6 4.4-2 1.3a11.5 11.5 0 0 0 5.7 5.7l1.3-2 4.4 1.6v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/>',
+    inima: '<path d="M12 19.5s-7-4.4-7-9.6A3.9 3.9 0 0 1 12 7.6a3.9 3.9 0 0 1 7 2.3c0 5.2-7 9.6-7 9.6z"/>',
+    steag: '<path d="M6 21V4M6 4.5h10.5l-2.2 4 2.2 4H6"/>',
+    diploma: '<circle cx="12" cy="9" r="5"/><path d="M9.3 13.3 8.3 21l3.7-2 3.7 2-1-7.7"/>',
+    anunt: '<path d="M4 10.2v3.6h3l7 4.2V6L7 10.2H4z"/><path d="M17.5 9.2a3.8 3.8 0 0 1 0 5.6"/>'
+};
+
+function iconita(nume, clasa = '') {
+    const desen = ICONITE[nume];
+    if (!desen) return '';
+    return `<svg class="iconita${clasa ? ` ${clasa}` : ''}" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${desen}</svg>`;
+}

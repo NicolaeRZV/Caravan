@@ -3234,3 +3234,17 @@ button.ck-row { transition: background .35s ease, border-color .35s ease, transf
     .pe-cifre { grid-template-columns: repeat(2, 1fr); }
     .pe-elev { grid-template-columns: minmax(0, 1fr) 70px 40px; }
 }
+
+.iconita { display: inline-block; vertical-align: -2px; margin-right: 5px; flex-shrink: 0; opacity: 0.7; }
+.iconita--mare { width: 22px; height: 22px; margin: 0; opacity: 1; color: var(--brand-700); }
+.insigna-mica-icon { font-size: 0.95rem; font-weight: 750; color: var(--brand-700); font-variant-numeric: tabular-nums; }
+.anunt-icon { color: #a16207; }
+.anunt-icon .iconita { width: 20px; height: 20px; margin: 2px 0 0; opacity: 1; }
+.fb-stea { color: #d4a106; }
+.part-bifa {
+    display: inline-block; width: 13px; height: 13px; flex-shrink: 0;
+    border-radius: 50%; border: 2px solid #c8d0cc; background: transparent; vertical-align: -2px;
+}
+.part-bifa--gata { background: var(--brand); border-color: var(--brand); }
+.part-bifa--jumatate { border-color: #e0a800; background: linear-gradient(90deg, #f5c400 50%, transparent 50%); }
+.part-legenda span { display: inline-flex; align-items: center; gap: 6px; }

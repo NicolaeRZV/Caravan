@@ -316,7 +316,7 @@ function renderVolunteerStats() {
                 <div style="margin-top: 8px;">
                     <div class="vol-pending-head">
                         <span>Ore de confirmat</span>
-                        ${pendingItems.length > 1 ? `<button class="volunteer-rank-add-btn vol-approve-all-btn" data-email="${escapeHtml(email)}" onclick="approveAllPendingHours(this.dataset.email)">✓ Aprobă tot (${formatHours(pendingItems.reduce((s, p) => s + Number(p.Hours || 0), 0))} ore)</button>` : ''}
+                        ${pendingItems.length > 1 ? `<button class="volunteer-rank-add-btn vol-approve-all-btn" data-email="${escapeHtml(email)}" onclick="approveAllPendingHours(this.dataset.email)">Aprobă tot (${formatHours(pendingItems.reduce((s, p) => s + Number(p.Hours || 0), 0))} ore)</button>` : ''}
                     </div>
                     ${pendingItems.map(item => `
                         <div class="vol-ora vol-ora--asteapta">
@@ -355,7 +355,7 @@ function renderVolunteerStats() {
                 <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
                     Checklist: <strong>${profilChecklistElev(email).pct}%</strong> completat
                 </div>
-                <button type="button" class="pe-deschide" data-profil-elev="${escapeHtml(email)}">👤 Profilul elevului</button>` : ''}
+                <button type="button" class="pe-deschide" data-profil-elev="${escapeHtml(email)}">Profilul elevului</button>` : ''}
                 <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
                     Ore în așteptare: <strong>${pending.toFixed(1)}</strong>
                 </div>
@@ -397,7 +397,7 @@ function renderApproveAllBanner() {
                 <strong>${items.length} ${items.length === 1 ? 'cerere' : 'cereri'} de ore de confirmat</strong>
                 <div class="vol-approve-banner-sub">${oameni} ${oameni === 1 ? 'voluntar' : 'voluntari'} · ${formatHours(ore)} ore în total</div>
             </div>
-            <button type="button" class="submit-btn vol-approve-banner-btn" onclick="approveAllPendingHours('')">✓ Aprobă toate orele</button>
+            <button type="button" class="submit-btn vol-approve-banner-btn" onclick="approveAllPendingHours('')">Aprobă toate orele</button>
         </div>`;
 }
 

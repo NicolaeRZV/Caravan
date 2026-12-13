@@ -104,7 +104,7 @@ function feedbackButonHtml(activity) {
         return `<button type="button" class="feedback-btn feedback-btn--trimis" onclick="event.stopPropagation(); deschideFeedback(${id})" title="Modifică feedbackul">
             <span class="feedback-stele-mici">${feedbackStele(al.nota_activitate)}</span> Feedback trimis · modifică</button>`;
     }
-    return `<button type="button" class="feedback-btn" onclick="event.stopPropagation(); deschideFeedback(${id})">⭐ Lasă feedback</button>`;
+    return `<button type="button" class="feedback-btn" onclick="event.stopPropagation(); deschideFeedback(${id})">Lasă feedback</button>`;
 }
 
 // Pe cardurile din „Toate”: media, pentru fondatori și pentru facilitatorul activității.
@@ -114,11 +114,11 @@ function feedbackRezumatHtml(activity) {
     const id = Number(activity.supabase_id || activity.id);
     const lista = feedbackEchipa.filter(f => Number(f.activitate_id) === id);
     if (!lista.length) {
-        return feedbackActivitateTrecuta(activity) ? '<div class="feedback-rezumat feedback-rezumat--gol">⭐ Niciun feedback încă</div>' : '';
+        return feedbackActivitateTrecuta(activity) ? '<div class="feedback-rezumat feedback-rezumat--gol">Niciun feedback încă</div>' : '';
     }
     return `<button type="button" class="feedback-rezumat" onclick="event.stopPropagation(); deschideRezultateFeedback(${id})" title="Vezi părerile">
-        ⭐ <strong>${feedbackNr(feedbackMedie(lista, 'nota_activitate'))}</strong> activitate · <strong>${feedbackNr(feedbackMedie(lista, 'nota_echipa'))}</strong> echipă
-        <span>· ${lista.length} ${lista.length === 1 ? 'părere' : 'păreri'} →</span></button>`;
+        <span class="fb-stea">★</span> <strong>${feedbackNr(feedbackMedie(lista, 'nota_activitate'))}</strong> activitate · <strong>${feedbackNr(feedbackMedie(lista, 'nota_echipa'))}</strong> echipă
+        <span>· ${lista.length} ${lista.length === 1 ? 'părere' : 'păreri'}</span></button>`;
 }
 
 // Deasupra listei „M-am înscris”: câte activități așteaptă feedback.
@@ -129,7 +129,7 @@ function feedbackAmintire() {
     const lipsa = (myActivities || []).filter(a => feedbackActivitateTrecuta(a) && !feedbackulMeu[Number(a.supabase_id || a.id)]);
     if (!lipsa.length) { host.innerHTML = ''; return; }
     host.innerHTML = `<div class="feedback-amintire">
-        <span>⭐ Ai ${lipsa.length === 1 ? 'o activitate' : `${lipsa.length} activități`} fără feedback. Spune-ne cum a fost, durează 30 de secunde.</span>
+        <span>Ai ${lipsa.length === 1 ? 'o activitate' : `${lipsa.length} activități`} fără feedback. Spune-ne cum a fost, durează 30 de secunde.</span>
         <button type="button" class="feedback-btn" onclick="deschideFeedback(${Number(lipsa[0].supabase_id || lipsa[0].id)})">Dă feedback</button>
     </div>`;
 }
@@ -226,7 +226,7 @@ async function trimiteFeedback(e) {
         feedbackDeschisAutomat = false;
         inchideFeedback();
         await reimprospateazaFeedback();
-        if (typeof showToast === 'function') showToast('Mulțumim pentru feedback! ⭐');
+        if (typeof showToast === 'function') showToast('Mulțumim pentru feedback!');
         // dacă mai sunt activități terminate fără feedback, o deschidem pe următoarea
         if (eraAutomat) setTimeout(verificaFeedbackAutomat, 600);
     } catch (err) {

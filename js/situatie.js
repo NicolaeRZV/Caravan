@@ -121,7 +121,7 @@ function renderSituatie() {
                 <span class="sit-det">se adaugă după aprobare</span>
             </div>
             <button type="button" class="sit-cifra sit-cot sit-cot-${cot ? cot.clasa : 'neutru'}" data-sit="cotizatie">
-                <span class="sit-val">${cot ? (cot.clasa === 'ok' ? '✓ La zi' : (cot.clasa === 'rau' ? '! Restanță' : '—')) : '—'}</span>
+                <span class="sit-val">${cot ? (cot.clasa === 'ok' ? 'La zi' : (cot.clasa === 'rau' ? 'Restanță' : '—')) : '—'}</span>
                 <span class="sit-et">cotizația</span>
                 <span class="sit-det">${cot ? escapeHtml(cot.text) + (cot.inVerificare ? ' · o plată în verificare' : '') : 'Indisponibilă momentan'}</span>
             </button>
@@ -297,7 +297,7 @@ function renderParticipanti() {
                 </button>
                 ${deschis ? `<ul class="part-sarcini">${stare.map(s => `
                     <li class="${s.gata ? 'gata' : (s.inLucru ? 'in-lucru' : '')}">
-                        <span class="part-bifa">${s.gata ? '✅' : (s.inLucru ? '🔄' : '⬜')}</span>
+                        <i class="part-bifa${s.gata ? ' part-bifa--gata' : (s.inLucru ? ' part-bifa--jumatate' : '')}" aria-label="${s.gata ? 'terminat' : (s.inLucru ? '1 din 2' : 'nebifat')}"></i>
                         <span>${escapeHtml(s.nume || '')}</span>
                         ${s.necesita2 ? `<span class="checklist-badge">${s.inLucru ? '1/2' : '2×'}</span>` : ''}
                     </li>`).join('') || '<li>Checklistul este gol.</li>'}</ul>` : ''}
@@ -340,7 +340,7 @@ function linkTelefon(tel) {
     const t = String(tel || '').trim();
     if (!t) return '<span class="fac-tel fac-tel--lipsa">fără telefon</span>';
     const cifre = t.replace(/[^0-9+]/g, '');
-    return `<a class="fac-tel" href="tel:${escapeHtml(cifre)}">📞 ${escapeHtml(t)}</a>`;
+    return `<a class="fac-tel" href="tel:${escapeHtml(cifre)}">${iconita('telefon')}${escapeHtml(t)}</a>`;
 }
 
 // Secțiunea aleasă în tab-ul Participanți: „viitoare”, „trecute” sau „checklist”.
@@ -406,16 +406,16 @@ function renderActivitatileMele() {
             <button type="button" class="fac-act-head" data-fac-deschide="${escapeHtml(String(a.id))}" aria-expanded="${deschis}">
                 <span class="fac-act-text">
                     <span class="fac-act-nume">${escapeHtml(a.nume || 'Activitate')}</span>
-                    <span class="fac-act-meta">📅 ${a.data ? escapeHtml(formatDate(a.data)) : 'fără dată'}${a.ora ? ` · 🕐 ${escapeHtml(a.ora)}` : ''}${a.locatie ? ` · 📍 ${escapeHtml(a.locatie)}` : ''}</span>
+                    <span class="fac-act-meta">${iconita('data')}${a.data ? escapeHtml(formatDate(a.data)) : 'fără dată'}${a.ora ? ` · ${iconita('ora')}${escapeHtml(a.ora)}` : ''}${a.locatie ? ` · ${iconita('loc')}${escapeHtml(a.locatie)}` : ''}</span>
                 </span>
-                <span class="fac-act-nr" title="participanți">👥 ${a.oameni.length}</span>
+                <span class="fac-act-nr" title="participanți">${iconita('grup')}${a.oameni.length}</span>
                 <svg class="fac-act-sageata" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
             </button>
             ${deschis ? `
                 ${a.oameni.length ? `
                     <div class="fac-act-unelte">
-                        <button type="button" class="fac-unealta" data-fac-copiaza="${escapeHtml(String(a.id))}">📋 Copiază telefoanele</button>
-                        <button type="button" class="fac-unealta" data-fac-tabel="${escapeHtml(String(a.id))}">📥 Descarcă tabelul (Excel)</button>
+                        <button type="button" class="fac-unealta" data-fac-copiaza="${escapeHtml(String(a.id))}">Copiază telefoanele</button>
+                        <button type="button" class="fac-unealta" data-fac-tabel="${escapeHtml(String(a.id))}">Descarcă tabelul (Excel)</button>
                     </div>
                     <ul class="fac-pers">${a.oameni.map(o => `
                         <li><span class="fac-pers-nume">${escapeHtml(o.nume || o.email || '')}</span>${linkTelefon(o.telefon)}</li>`).join('')}</ul>`
@@ -457,7 +457,7 @@ async function copiazaTelefoanele(btn, a) {
     const text = telefoane.join('\n');
     try {
         await navigator.clipboard.writeText(text);
-        btn.textContent = `✓ Copiat (${telefoane.length})`;
+        btn.textContent = `Copiat (${telefoane.length})`;
         setTimeout(() => { btn.textContent = initial; }, 2500);
     } catch (err) {
         prompt('Copiază telefoanele:', telefoane.join(', '));
