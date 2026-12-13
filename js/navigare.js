@@ -7,6 +7,7 @@
 
 (function () {
     const GRUP = {
+        'conturi': 'admin',
         'current-activities': 'activitati',
         'my-activities': 'activitati',
         'my-activitys': 'activitati',

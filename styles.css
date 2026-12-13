@@ -3241,3 +3241,24 @@ button.ck-row { transition: background .35s ease, border-color .35s ease, transf
 .part-bifa--gata { background: var(--brand); border-color: var(--brand); }
 .part-bifa--jumatate { border-color: #e0a800; background: linear-gradient(90deg, #f5c400 50%, transparent 50%); }
 .part-legenda span { display: inline-flex; align-items: center; gap: 6px; }
+
+#conturi-lista { width: 100%; font: inherit; font-size: 0.9rem; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; resize: vertical; }
+.conturi-sumar { margin: 4px 0 8px; font-size: 0.9rem; color: var(--ink-2, #334); }
+.conturi-rau { color: #b71c1c; }
+.conturi-tabel { display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; max-height: 320px; overflow-y: auto; }
+.conturi-rand {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px;
+    padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 0.85rem;
+}
+.conturi-rand--rau { border-color: rgba(244, 67, 54, 0.35); background: rgba(244, 67, 54, 0.05); }
+.conturi-nume { font-weight: 600; min-width: 140px; }
+.conturi-email { color: var(--muted, #667); overflow-wrap: anywhere; }
+.conturi-tel { color: var(--muted, #667); }
+.conturi-problema { flex-basis: 100%; color: #b71c1c; font-size: 0.8rem; }
+.conturi-mesaj-elevi p { margin: 8px 0 4px; font-size: 0.85rem; font-weight: 600; }
+.conturi-mesaj-elevi textarea { width: 100%; font: inherit; font-size: 0.85rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 6px; }
+.vol-reseteaza { margin: 8px 0 0 6px; border: 1px solid var(--line); background: transparent; color: var(--muted, #667); font: inherit; font-size: 0.8rem; font-weight: 600; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+.vol-reseteaza:hover { color: var(--ink, #111); border-color: #cbd5e1; }
+.parola-obligatorie .close, .parola-obligatorie .parola-uitata, .parola-obligatorie [data-parola-veche] { display: none !important; }
+.parola-obligatorie-text { margin: 0 0 12px; color: var(--ink-2, #334); font-size: 0.92rem; }
+.auth-nota { margin: 14px 0 0; text-align: center; font-size: 0.85rem; color: var(--muted, #667); }

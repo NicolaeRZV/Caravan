@@ -181,10 +181,11 @@ async function apiRequestPasswordReset(email) {
   return {};
 }
 
-async function apiUpdatePassword(accessToken, password) {
-  const r = await authRequest("user", { password }, accessToken);
+async function apiUpdatePassword(accessToken, password, data) {
+  const body = data ? { password, data } : { password };
+  const r = await authRequest("user", body, accessToken);
   if (!r.ok) return { error: authErrorMessage(r.data, "Nu am putut schimba parola.") };
-  return {};
+  return { user: r.data && r.data.id ? r.data : null };
 }
 
 async function apiSignOut() {

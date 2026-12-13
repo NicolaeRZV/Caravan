@@ -1,27 +1,3 @@
-const PENDING_CONFIRM_KEY = "ausf_pending_confirm";
-
-function readPendingConfirm() {
-  try {
-    const data = JSON.parse(localStorage.getItem(PENDING_CONFIRM_KEY) || "null");
-    if (!data || !data.email) return null;
-    return { email: String(data.email) };
-  } catch {
-    return null;
-  }
-}
-
-function savePendingConfirm(email) {
-  localStorage.setItem(PENDING_CONFIRM_KEY, JSON.stringify({ email }));
-}
-
-function clearPendingConfirm() {
-  localStorage.removeItem(PENDING_CONFIRM_KEY);
-}
-
-function pendingConfirmText(email) {
-  return `Contul pentru ${email} așteaptă confirmarea pe email. Apasă pe link, apoi intră în cont.`;
-}
-
 document.addEventListener("DOMContentLoaded", async () => {
   if (await getValidSession()) {
     window.location.href = "index.html";
@@ -29,145 +5,41 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
 
   const $ = (id) => document.getElementById(id);
-  const form = $("login-form");
   const errorEl = $("auth-error");
   const infoEl = $("auth-info");
 
-  let confirmedFromLink = false;
-  if (/type=signup|access_token=/.test(window.location.hash)) {
-    clearPendingConfirm();
-    confirmedFromLink = true;
-    infoEl.textContent = "Emailul a fost confirmat. Acum poți intra în cont.";
+  if (/access_token=|type=/.test(window.location.hash)) {
     history.replaceState(null, "", window.location.pathname);
   }
 
-  function showPending() {
-    if (confirmedFromLink) return false;
-    const pending = readPendingConfirm();
-    if (!pending) return false;
-    infoEl.textContent = pendingConfirmText(pending.email);
-    if (!$("auth-email").value) $("auth-email").value = pending.email;
-    return true;
-  }
-
-  let mode = "signin";
-
-  const texts = {
-    signin: { title: "Intră în cont", button: "Intră în cont", helper: "Nu ai cont?", toggle: "Creează unul" },
-    signup: { title: "Cont nou", button: "Creează contul", helper: "Ai deja cont?", toggle: "Intră în cont" },
-    forgot: { title: "Parolă uitată", button: "Trimite linkul de resetare", helper: "Ți-ai amintit parola?", toggle: "Intră în cont" },
-  };
-
-  function updateModeUI() {
-    const t = texts[mode];
-    $("auth-title").textContent = t.title;
-    $("auth-submit-btn").textContent = t.button;
-    $("auth-helper-text").textContent = t.helper;
-    $("toggle-auth-mode").textContent = t.toggle;
-    $("auth-subtitle").textContent =
-      mode === "forgot" ? "Îți trimitem pe email un link pentru o parolă nouă." : "Activitățile și orele tale AUSF";
-
-    const isSignup = mode === "signup";
-    $("auth-name-group").style.display = isSignup ? "block" : "none";
-    $("auth-phone-group").style.display = isSignup ? "block" : "none";
-    $("auth-password-group").style.display = mode === "forgot" ? "none" : "block";
-    $("forgot-password-btn").style.display = mode === "signin" ? "inline" : "none";
-    $("auth-password").autocomplete = isSignup ? "new-password" : "current-password";
-    errorEl.textContent = "";
-  }
-
-  $("toggle-auth-mode").addEventListener("click", (e) => {
-    e.preventDefault();
-    mode = mode === "signin" ? "signup" : "signin";
-    updateModeUI();
-    if (!showPending()) infoEl.textContent = "";
-  });
-
   $("forgot-password-btn").addEventListener("click", (e) => {
     e.preventDefault();
-    mode = "forgot";
-    updateModeUI();
-    if (!showPending()) infoEl.textContent = "";
+    errorEl.textContent = "";
+    infoEl.textContent = "Cere-i unei fondatoare să-ți reseteze parola. Apoi intri cu parola primită și îți alegi una nouă.";
   });
 
-  form.addEventListener("submit", async (e) => {
+  $("login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
     errorEl.textContent = "";
     infoEl.textContent = "";
 
     const email = $("auth-email").value.trim();
     const password = $("auth-password").value;
-    const name = $("auth-name").value.trim();
-    const phone = normalizePhone($("auth-phone").value);
-
-    if (!email) {
-      errorEl.textContent = "Scrie adresa de email.";
-      showPending();
-      return;
-    }
+    if (!email) return void (errorEl.textContent = "Scrie adresa de email.");
+    if (!password) return void (errorEl.textContent = "Scrie parola.");
 
     try {
-      if (mode === "forgot") {
-        showLoading("Trimitem emailul...");
-        const r = await apiRequestPasswordReset(email);
-        if (r.error) errorEl.textContent = r.error;
-        else infoEl.textContent = "Dacă există un cont cu acest email, ai primit un link de resetare. Verifică și folderul Spam.";
-        return;
-      }
-
-      if (!password) {
-        errorEl.textContent = "Scrie parola.";
-        return;
-      }
-
-      if (mode === "signup") {
-        if (!name) return void (errorEl.textContent = "Scrie numele complet.");
-        if (!phone) return void (errorEl.textContent = "Scrie numărul de telefon.");
-        if (!isValidPhone(phone)) {
-          return void (errorEl.textContent = "Numărul de telefon nu pare corect. Exemplu: 0712 345 678.");
-        }
-        if (password.length < 8) return void (errorEl.textContent = "Parola trebuie să aibă cel puțin 8 caractere.");
-
-        const pending = readPendingConfirm();
-        if (pending && pending.email.toLowerCase() === email.toLowerCase()) {
-          errorEl.textContent = "Există deja un cont cu acest email. Încă așteaptă confirmarea: verifică emailul, inclusiv Spam.";
-          showPending();
-          return;
-        }
-
-        showLoading("Creăm contul...");
-        const r = await apiSignUp(email, password, name, phone);
-        if (r.pendingEmail) savePendingConfirm(r.pendingEmail);
-        if (r.error) return void (errorEl.textContent = r.error);
-        if (r.needsConfirmation) {
-          savePendingConfirm(email);
-          mode = "signin";
-          updateModeUI();
-          showPending();
-          return;
-        }
-        clearPendingConfirm();
-        await afterLogin(r.session);
-        return;
-      }
-
       showLoading("Intrăm în cont...");
       const r = await apiSignIn(email, password);
-      if (r.needsConfirmation) savePendingConfirm(email);
       if (r.error) return void (errorEl.textContent = r.error);
-      clearPendingConfirm();
       await afterLogin(r.session);
     } catch (err) {
       console.error("Eroare la autentificare", err);
       errorEl.textContent = "A apărut o problemă. Verifică internetul și încearcă din nou.";
     } finally {
       hideLoading();
-      if (!infoEl.textContent) showPending();
     }
   });
-
-  updateModeUI();
-  showPending();
 });
 
 function normalizePhone(raw) {

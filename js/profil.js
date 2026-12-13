@@ -177,13 +177,49 @@
         $('parola-modal').classList.add('active');
         setTimeout(() => $('parola-veche').focus(), 50);
     }
-    function inchideParola() { $('parola-modal').classList.remove('active'); }
+    let parolaObligatorie = false;
+    function inchideParola() {
+        if (parolaObligatorie) return;
+        $('parola-modal').classList.remove('active');
+    }
+    function deschideParolaObligatorie() {
+        parolaObligatorie = true;
+        const modal = $('parola-modal');
+        modal.classList.add('parola-obligatorie');
+        $('parola-titlu').textContent = 'Alege-ți parola';
+        $('parola-obligatorie-text').hidden = false;
+        $('parola-form').reset();
+        mesajParola('');
+        modal.classList.add('active');
+        setTimeout(() => $('parola-noua').focus(), 50);
+    }
+    function terminaParolaObligatorie() {
+        parolaObligatorie = false;
+        const modal = $('parola-modal');
+        modal.classList.remove('parola-obligatorie', 'active');
+        $('parola-titlu').textContent = 'Schimbă parola';
+        $('parola-obligatorie-text').hidden = true;
+    }
 
     async function schimbaParola(e) {
         e.preventDefault();
         const veche = $('parola-veche').value;
         const noua = $('parola-noua').value;
         const noua2 = $('parola-noua-2').value;
+        if (parolaObligatorie) {
+            if (noua.length < 8) return mesajParola('Parola trebuie să aibă cel puțin 8 caractere.', true);
+            if (noua !== noua2) return mesajParola('Cele două parole nu sunt la fel.', true);
+            const sesiune = await getValidSession();
+            if (!sesiune) return goToLogin();
+            mesajParola('Salvăm parola…');
+            const r = await apiUpdatePassword(sesiune.access_token, noua, { schimba_parola: false });
+            if (r.error) return mesajParola(r.error, true);
+            const actuala = readSession();
+            if (actuala) saveSession({ ...actuala, user: r.user || { ...actuala.user, user_metadata: { ...(actuala.user?.user_metadata || {}), schimba_parola: false } } });
+            terminaParolaObligatorie();
+            if (typeof showToast === 'function') showToast('Parola a fost salvată.');
+            return;
+        }
         if (!veche) return mesajParola('Scrie parola de acum.', true);
         if (noua.length < 8) return mesajParola('Parola nouă trebuie să aibă cel puțin 8 caractere.', true);
         if (noua !== noua2) return mesajParola('Cele două parole noi nu sunt la fel.', true);
@@ -244,6 +280,8 @@
         });
         document.querySelectorAll('[data-parola-inchide]').forEach(b => b.addEventListener('click', inchideParola));
         $('parola-modal')?.addEventListener('click', (e) => { if (e.target.id === 'parola-modal') inchideParola(); });
+
+        if (getCurrentUser()?.user_metadata?.schimba_parola === true) deschideParolaObligatorie();
 
         // Linkul „Profilul meu” din pagină deschide aceeași fereastră, cu datele completate.
         document.addEventListener('click', (e) => {

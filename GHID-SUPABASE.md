@@ -322,6 +322,19 @@ Fișierul [supabase/anunturi.sql](supabase/anunturi.sql) creează un tabel nou, 
 2. Lipește tot fișierul și apasă **Run**. La avertismentul de operații distructive (vine de la „drop policy if exists”) apasă **Run query**.
 3. Trebuie să apară **Success**.
 
+## Pasul 28 – Conturile le fac fondatoarele
+
+Elevii nu își mai fac singuri cont, deci nu se mai trimit emailuri de confirmare (Supabase trimite doar 2 pe oră). Fondatoarea lipește lista de la înscriere în **Administrare → Conturi**, alege o parolă de început pentru toată sesiunea și apasă **Creează conturile**. La prima intrare, elevul e obligat să-și aleagă o parolă a lui. Dacă își uită parola, fondatoarea apasă **Resetează parola** pe cardul lui din Voluntari.
+
+Ce intră în joc:
+- funcția [supabase/functions/conturi](supabase/functions/conturi/index.ts): verifică întâi că cine o cheamă e fondatoare, apoi creează conturile (confirmate, fără email) și rândurile din Voluntari, sau resetează o parolă. Parolele fondatoarelor nu se pot reseta de aici.
+- în Supabase, înscrierea liberă e oprită: **Authentication → Sign In / Providers → Allow new users to sign up** = oprit. Conturile create de funcție merg în continuare.
+
+Pași:
+1. Supabase → **Edge Functions** → **Deploy a new function** → **Via Editor**, numele `conturi`, lipește `index.ts` → **Deploy**.
+2. În pagina funcției → **Settings**: oprește **Verify JWT with legacy secret** → **Save changes**.
+3. **Authentication → Sign In / Providers**: oprește **Allow new users to sign up** → **Save**.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |

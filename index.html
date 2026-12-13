@@ -6,7 +6,7 @@
     <script>document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});</script>
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=48">
+    <link rel="stylesheet" href="styles.css?v=49">
     <meta name="theme-color" content="#0b8a43">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -109,6 +109,7 @@
             <button class="tab-btn" data-tab="payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12V8H6a2 2 0 0 1 0-4h12v4"/><path d="M4 6v12a2 2 0 0 0 2 2h14v-4"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg><span>Cotizație</span></button>
             <button class="tab-btn owner-only" data-tab="volunteer-stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span>Voluntari</span></button>
             <button class="tab-btn owner-only" data-tab="statistici"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 16v-4M12 16V8M17 16v-7"/></svg><span>Statistici</span></button>
+            <button class="tab-btn owner-only" data-tab="conturi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 4 1.5"/><path d="M19 14v6M16 17h6"/></svg><span>Conturi</span></button>
             <button class="tab-btn facilitator-only" data-tab="participanti" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Participanți</span></button>
         </nav>
 
@@ -412,6 +413,36 @@
             </div>
         </div>
 
+        <div class="tab-content owner-only" id="conturi">
+            <div class="content-box">
+                <div class="section-header">
+                    <h2>Conturi noi</h2>
+                    <p class="section-subtitle">Elevii nu își mai fac singuri cont. Le faceți voi, din lista de la înscriere.</p>
+                </div>
+                <div class="form-box">
+                    <form id="conturi-form" novalidate>
+                        <div class="form-group">
+                            <label for="conturi-lista">Lista elevilor</label>
+                            <textarea id="conturi-lista" rows="8" placeholder="Câte un elev pe rând: nume, email, telefon&#10;Ioana Popescu, ioana@exemplu.ro, 0712 345 678"></textarea>
+                            <span class="user-profile-note">Poți lipi direct coloanele din Google Forms sau Excel. Ordinea nu contează, iar rândul cu titlurile e sărit.</span>
+                        </div>
+                        <div class="form-group">
+                            <label for="conturi-parola">Parola de început (aceeași pentru toți)</label>
+                            <input type="text" id="conturi-parola" minlength="8" autocomplete="off" spellcheck="false" placeholder="ex.: Ausf-martie-2027">
+                            <span class="user-profile-note">Cel puțin 8 caractere. Alegeți alta la fiecare sesiune. La prima intrare, elevul e obligat să-și pună parola lui.</span>
+                        </div>
+                        <div id="conturi-previzualizare"></div>
+                        <p class="form-message" id="conturi-mesaj" role="status"></p>
+                        <button type="submit" class="submit-btn" id="conturi-creeaza" disabled>Creează conturile</button>
+                    </form>
+                </div>
+                <div class="history-box" id="conturi-rezultat-box" hidden>
+                    <div class="box-header"><h3>Rezultat</h3></div>
+                    <div id="conturi-rezultat"></div>
+                </div>
+            </div>
+        </div>
+
         <div class="tab-content owner-only" id="statistici">
             <div class="content-box" id="st-root"></div>
         </div>
@@ -602,9 +633,10 @@
     <div class="modal" id="parola-modal">
         <div class="modal-content modal-content--compact">
             <span class="close" data-parola-inchide>&times;</span>
-            <h2>Schimbă parola</h2>
+            <h2 id="parola-titlu">Schimbă parola</h2>
+            <p class="parola-obligatorie-text" id="parola-obligatorie-text" hidden>Ai intrat cu parola primită de la fondatoare. Alege-ți acum o parolă a ta, pe care s-o știi doar tu.</p>
             <form id="parola-form" novalidate>
-                <div class="form-group">
+                <div class="form-group" data-parola-veche>
                     <label for="parola-veche">Parola de acum</label>
                     <input type="password" id="parola-veche" autocomplete="current-password" required>
                 </div>
@@ -620,7 +652,7 @@
                 <label class="parola-arata"><input type="checkbox" id="parola-arata"> Arată parolele</label>
                 <p class="form-hint" id="parola-mesaj" role="status"></p>
                 <button type="submit" class="submit-btn">Schimbă parola</button>
-                <p class="user-profile-note parola-uitata">Ai uitat parola de acum? Ieși din cont și folosește „Ai uitat parola?” de pe pagina de intrare.</p>
+                <p class="user-profile-note parola-uitata">Ai uitat parola de acum? Cere-i unei fondatoare să ți-o reseteze.</p>
             </form>
         </div>
     </div>
@@ -693,7 +725,7 @@
         <p class="loading-text">Se încarcă...</p>
     </div>
 
-    <script src="js/supabase-api.js?v=25"></script>
+    <script src="js/supabase-api.js?v=26"></script>
     <script src="js/comun.js?v=28"></script>
     <script src="js/cont.js?v=25"></script>
     <script src="js/activitati.js?v=26"></script>
@@ -701,7 +733,7 @@
     <script src="js/checklist.js?v=25"></script>
     <script src="js/ore.js?v=30"></script>
     <script src="js/parcurs.js?v=27"></script>
-    <script src="js/fondatori.js?v=32"></script>
+    <script src="js/fondatori.js?v=33"></script>
     <script src="js/pornire.js?v=27"></script>
     <script src="js/cotizatie.js?v=25"></script>
     <script src="js/hackathon.js?v=27"></script>
@@ -713,8 +745,9 @@
     <script src="js/profil-elev.js?v=2"></script>
     <script src="js/insigne.js?v=3"></script>
     <script src="js/anunturi.js?v=2"></script>
-    <script src="js/navigare.js?v=3"></script>
-    <script src="js/profil.js?v=1"></script>
+    <script src="js/navigare.js?v=4"></script>
+    <script src="js/conturi.js?v=1"></script>
+    <script src="js/profil.js?v=2"></script>
     <script src="js/feedback.js?v=4"></script>
 </body>
 </html>

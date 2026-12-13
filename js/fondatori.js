@@ -356,6 +356,7 @@ function renderVolunteerStats() {
                     Checklist: <strong>${profilChecklistElev(email).pct}%</strong> completat
                 </div>
                 <button type="button" class="pe-deschide" data-profil-elev="${escapeHtml(email)}">Profilul elevului</button>` : ''}
+                ${String(v.Privilegii || '').trim().toLowerCase() !== 'owner' && email ? `<button type="button" class="vol-reseteaza" data-email="${escapeHtml(email)}" data-nume="${escapeHtml(v.NumeComplet || '')}" onclick="reseteazaParolaElev(this.dataset.email, this.dataset.nume)">Resetează parola</button>` : ''}
                 <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
                     Ore în așteptare: <strong>${pending.toFixed(1)}</strong>
                 </div>
