@@ -174,6 +174,38 @@ function deschideProfilElev(email) {
     profilIncarcaCereri(e);
 }
 
+// Fișa scurtă pentru facilitator: doar ce ține de activitățile lui.
+function deschideFisaFacilitator(email) {
+    if (typeof participantiiMei === 'undefined') return;
+    const e = String(email || '').trim().toLowerCase();
+    const randuri = participantiiMei.filter(r => String(r.email || '').toLowerCase() === e);
+    const host = document.getElementById('profil-elev-continut');
+    const modal = document.getElementById('profil-elev-modal');
+    if (!randuri.length || !host || !modal) return;
+    const p = randuri[0];
+    const azi = ziuaDeAzi();
+    const acts = randuri.slice().sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
+    const trecute = acts.filter(a => a.data && a.data < azi).length;
+    const tel = String(p.telefon || '').trim();
+
+    host.innerHTML = `
+        <header class="pe-cap">
+            <div class="pe-avatar" aria-hidden="true">${escapeHtml(getInitials(p.nume || e))}</div>
+            <div class="pe-cap-text">
+                <h2 class="pe-nume">${escapeHtml(p.nume || e)}</h2>
+                <div class="pe-mic">${tel ? `<a href="tel:${escapeHtml(tel.replace(/[^0-9+]/g, ''))}">${escapeHtml(tel)}</a>` : 'fără telefon'}</div>
+            </div>
+        </header>
+        <p class="pe-unde">${acts.length === 1 ? 'E prima activitate cu tine.' : `Înscris la ${acts.length} activități de-ale tale (${trecute} ${trecute === 1 ? 'trecută' : 'trecute'}).`}</p>
+        <ul class="pe-cereri">${acts.map(a => `
+            <li>
+                <span class="pe-cerere-nume">${escapeHtml(a.activitate || 'Activitate')}${a.data ? `<small>${escapeHtml(formatDate(a.data))}</small>` : ''}</span>
+                <span></span>
+                <span class="pe-stare${a.data && a.data < azi ? '' : ' pe-stare--asteapta'}">${a.data && a.data < azi ? 'trecută' : 'urmează'}</span>
+            </li>`).join('')}</ul>`;
+    modal.classList.add('active');
+}
+
 function inchideProfilElev() {
     document.getElementById('profil-elev-modal')?.classList.remove('active');
 }
@@ -230,6 +262,12 @@ function profilChecklistStatsHtml() {
 }
 
 document.addEventListener('click', (e) => {
+    const fisa = e.target.closest('[data-fac-elev]');
+    if (fisa) {
+        e.preventDefault();
+        deschideFisaFacilitator(fisa.dataset.facElev);
+        return;
+    }
     const deschide = e.target.closest('[data-profil-elev]');
     if (deschide) {
         e.preventDefault();

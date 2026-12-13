@@ -418,7 +418,7 @@ function renderActivitatileMele() {
                         <button type="button" class="fac-unealta" data-fac-tabel="${escapeHtml(String(a.id))}">Descarcă tabelul (Excel)</button>
                     </div>
                     <ul class="fac-pers">${a.oameni.map(o => `
-                        <li><span class="fac-pers-nume">${escapeHtml(o.nume || o.email || '')}</span>${linkTelefon(o.telefon)}</li>`).join('')}</ul>`
+                        <li>${o.email ? `<button type="button" class="fac-pers-nume fac-pers-link" data-fac-elev="${escapeHtml(String(o.email).toLowerCase())}">${escapeHtml(o.nume || o.email)}</button>` : `<span class="fac-pers-nume">${escapeHtml(o.nume || '')}</span>`}${linkTelefon(o.telefon)}</li>`).join('')}</ul>`
                 : '<div class="fac-gol">Nu s-a înscris nimeni încă.</div>'}` : ''}
         </div>`;
     };

@@ -3309,3 +3309,5 @@ button.ck-row { transition: background .35s ease, border-color .35s ease, transf
     .pe-ore strong { font-size: 1.15rem; }
     .pe-ore div { padding: 8px 10px; }
 }
+.fac-pers-link { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.fac-pers-link:hover { color: var(--brand-700); text-decoration-color: currentColor; }
