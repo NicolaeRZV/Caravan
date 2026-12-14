@@ -3379,3 +3379,22 @@ button.ck-row { transition: background .35s ease, border-color .35s ease, transf
     .notif-panou { position: fixed; top: 64px; left: 12px; right: 12px; width: auto; }
 }
 #notif-push-btn[hidden] { display: none; }
+
+/* ---------- Administrare → Voluntari: carduri scurte ---------- */
+.vol-card--scurt { align-items: flex-start; padding: 10px 14px; }
+.vol-card--scurt .payment-item-info { min-width: 0; flex: 1; }
+.vol-nume {
+    display: flex; align-items: center; gap: 10px; width: 100%;
+    padding: 2px 0; border: none; background: none; font: inherit; text-align: left; cursor: pointer; color: inherit;
+}
+.vol-nume:hover .vol-nume-sus { color: var(--brand-700); text-decoration: underline; }
+.vol-avatar {
+    flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--brand-50); color: var(--brand-700); font-weight: 700; font-size: 0.85rem;
+}
+.vol-nume-text { display: flex; flex-direction: column; min-width: 0; }
+.vol-nume-sus { font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; }
+.vol-nume-jos { font-size: 0.8rem; color: var(--muted); }
+.vol-total { flex: none; align-self: center; }
+.pe-admin .pe-linie { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.pe-admin .vol-reseteaza { margin-top: 6px; }

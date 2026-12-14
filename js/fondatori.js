@@ -299,7 +299,6 @@ function renderVolunteerStats() {
                 <button type="button" class="volunteer-rank-add-btn" onclick="bulkApproveVolunteerHours()">Aprobă ore</button>
                 <button type="button" class="volunteer-rank-add-btn vol-bulk-danger" onclick="bulkUnapproveVolunteerHours()">Dezaprobă ore</button>
             </div>
-            <p class="box-subtitle vol-bulk-hint">Bifezi mai mulți voluntari, apoi aceeași acțiune li se aplică tuturor. Adăugarea și scoaterea cer un număr de ore. Aprobarea și dezaprobarea folosesc orele deja înregistrate.</p>
         </div>
     ` : '';
 
@@ -311,7 +310,7 @@ function renderVolunteerStats() {
             .filter(p => (p.VolunteerEmail || '').toLowerCase() === email && (p.Status || '').toLowerCase() === 'pending');
 
         const pendingHtml = pendingItems.length === 0
-            ? `<div style="margin-top: 6px; font-size: 0.8rem; color: var(--gray);">Nicio activitate în așteptare</div>`
+            ? ''
             : `
                 <div style="margin-top: 8px;">
                     <div class="vol-pending-head">
@@ -339,43 +338,23 @@ function renderVolunteerStats() {
                 <input type="checkbox" class="vol-row-check" data-vol-id="${escapeHtml(volKey)}"${checked} onchange="toggleVolunteerSelected(this.dataset.volId, this.checked)" aria-label="Selectează ${escapeHtml(v.NumeComplet || v.Email || 'voluntar')}">
             </label>
         ` : '';
+        const rang = String(v.Privilegii || '').trim() || 'Voluntar';
+        const totalOre = Number(v.OreVoluntariat || 0) + Number(v.OreAprobateV2 || 0);
+        const asteapta = pending + Number(v.OreNeaprobateV2 || 0);
         return `
-        <div class="payment-item vol-card${pendingItems.length ? ' payment-item--has-pending' : ''}">
+        <div class="payment-item vol-card vol-card--scurt${pendingItems.length ? ' payment-item--has-pending' : ''}">
             ${checkHtml}
             <div class="payment-item-info">
-                <div class="payment-item-description">${escapeHtml(v.NumeComplet || v.Email || 'Necunoscut')}${pendingItems.length ? ` <span class="vol-pending-badge">${pendingItems.length} de confirmat</span>` : ''}</div>
-                <div class="payment-item-date">${escapeHtml(v.Email || '')}</div>
-                <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
-                    Telefon: <strong>${escapeHtml(v.Telefon || '—')}</strong>
-                </div>
-                <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
-                    Disponibilitate: <strong>${escapeHtml(v.Disponibilitate || '—')}</strong>
-                </div>
-                ${profilEsteElev(v) ? `
-                <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
-                    Checklist: <strong>${profilChecklistElev(email).pct}%</strong> completat
-                </div>
-                <button type="button" class="pe-deschide" data-profil-elev="${escapeHtml(email)}">Profilul elevului</button>` : ''}
-                ${String(v.Privilegii || '').trim().toLowerCase() !== 'owner' && email ? `<button type="button" class="vol-reseteaza" data-email="${escapeHtml(email)}" data-nume="${escapeHtml(v.NumeComplet || '')}" onclick="reseteazaParolaElev(this.dataset.email, this.dataset.nume)">Resetează parola</button>` : ''}
-                <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
-                    Ore în așteptare: <strong>${pending.toFixed(1)}</strong>
-                </div>
-                <div style="margin-top: 4px; font-size: 0.8rem; color: var(--gray);">
-                    Voluntariat Intern/Extern: <strong>${Number(v.OreAprobateV2 || 0).toFixed(1)}</strong> aprobate · <strong>${Number(v.OreNeaprobateV2 || 0).toFixed(1)}</strong> în așteptare
-                </div>
+                <button type="button" class="vol-nume" data-profil-elev="${escapeHtml(email)}" title="Deschide profilul">
+                    <span class="vol-avatar" aria-hidden="true">${escapeHtml(getInitials(v.NumeComplet || v.Email || '?'))}</span>
+                    <span class="vol-nume-text">
+                        <span class="vol-nume-sus">${escapeHtml(v.NumeComplet || v.Email || 'Necunoscut')}${pendingItems.length ? ` <span class="vol-pending-badge">${pendingItems.length} de confirmat</span>` : ''}</span>
+                        <span class="vol-nume-jos">${escapeHtml(rang)}${asteapta > 0 ? ` · ${formatHours(asteapta)} h în așteptare` : ''}</span>
+                    </span>
+                </button>
                 ${pendingHtml}
-                <div style="margin-top: 6px; display: flex; align-items: center; gap: 8px;">
-                    <span style="font-size: 0.85rem; color: var(--gray);">Rang:</span>
-                    <select class="volunteer-rank-select" onchange="changeVolunteerRank(${v.id}, this.value)">
-                        ${buildRankOptionsHtml(v.Privilegii || '')}
-                    </select>
-                </div>
-                ${persoanaAreDepartament(v.Privilegii) ? volunteerDeptBoxHtml(v) : ''}
             </div>
-            <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px;">
-                <span class="payment-item-amount">${Number(v.OreVoluntariat || 0).toFixed(1)} h</span>
-                <span style="font-size: 0.8rem; color: var(--gray);">Ultima plată: —</span>
-            </div>
+            <span class="payment-item-amount vol-total" title="ore aprobate (activități + voluntariat)">${formatHours(totalOre)} h</span>
         </div>
     `;
     }).join('');

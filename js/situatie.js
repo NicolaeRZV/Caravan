@@ -530,24 +530,14 @@ async function initSituatie() {
         if (btn) comutaBifaChecklist(btn.dataset.bifa);
     });
 
-    const poateVedea = esteFacilitator() || isOwner;
+    // Fondatorii văd checklistul elevilor în Statistici și în profilul fiecăruia, nu aici.
+    const poateVedea = esteFacilitator();
     document.querySelectorAll('.facilitator-only').forEach(el => {
         el.style.display = poateVedea ? '' : 'none';
     });
     if (esteFacilitator()) {
         await incarcaParticipantiiMei();
         renderActivitatileMele();
-    }
-    if (isOwner) {
-        document.getElementById('participanti-cauta')?.addEventListener('input', renderParticipanti);
-        document.getElementById('participanti-lista')?.addEventListener('click', (e) => {
-            const btn = e.target.closest('[data-part]');
-            if (!btn) return;
-            participantDeschis = participantDeschis === btn.dataset.part ? null : btn.dataset.part;
-            renderParticipanti();
-        });
-        await incarcaParticipanti();
-        renderParticipanti();
     }
     if (poateVedea) {
         aplicaSectiuneaFac();

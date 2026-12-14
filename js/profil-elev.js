@@ -161,14 +161,26 @@ function deschideProfilElev(email) {
             ${cotHtml}
         </section>
 
-        <section class="pe-sectiune">
+        ${profilEsteElev(v) ? `<section class="pe-sectiune">
             <h3>Checklist <span class="pe-h-nr">${ck.gata} din ${ck.total}</span></h3>
             ${ckHtml}
-        </section>
+        </section>` : ''}
 
         <section class="pe-sectiune">
             <h3>Ultimele cereri de ore</h3>
             <div id="pe-cereri"><p class="pe-gol">Se încarcă…</p></div>
+        </section>
+
+        <section class="pe-sectiune pe-admin">
+            <h3>Administrare</h3>
+            <div class="pe-linie">
+                <span class="pe-mic">Rang</span>
+                <select class="volunteer-rank-select" data-email="${escapeHtml(e)}" onchange="Promise.resolve(changeVolunteerRank(${v.id}, this.value)).then(() => deschideProfilElev(this.dataset.email))">
+                    ${typeof buildRankOptionsHtml === 'function' ? buildRankOptionsHtml(v.Privilegii || '') : ''}
+                </select>
+            </div>
+            ${typeof persoanaAreDepartament === 'function' && persoanaAreDepartament(v.Privilegii) && typeof volunteerDeptBoxHtml === 'function' ? volunteerDeptBoxHtml(v) : ''}
+            ${String(v.Privilegii || '').trim().toLowerCase() !== 'owner' ? `<button type="button" class="vol-reseteaza" data-email="${escapeHtml(e)}" data-nume="${escapeHtml(v.NumeComplet || '')}" onclick="reseteazaParolaElev(this.dataset.email, this.dataset.nume)">Resetează parola</button>` : ''}
         </section>`;
     modal.classList.add('active');
     profilIncarcaCereri(e);
