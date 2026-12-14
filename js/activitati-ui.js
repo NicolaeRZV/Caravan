@@ -337,6 +337,7 @@ function openActivityModal(type) {
         activityOrganiserSelectedEmail = myEmail;
     }
 
+    if (typeof pregatesteFormularulActivitatii === 'function') pregatesteFormularulActivitatii();
     modal.classList.add('active');
 }
 
@@ -382,14 +383,7 @@ function openEditActivityModal(id) {
     document.querySelectorAll('.activity-dept-checkbox').forEach(cb => { cb.checked = depts.has(cb.value); });
     updateActivityDeptDropdownLabel();
 
-    const special = document.getElementById('activity-is-checklist-special');
-    const search = document.getElementById('activity-checklist-search');
-    if (special && search && activity.specialChecklistName) {
-        special.checked = true;
-        search.disabled = false;
-        search.value = activity.specialChecklistName;
-        setVal('activity-checklist-value', activity.specialChecklistName);
-    }
+    if (typeof pregatesteFormularulActivitatii === 'function') pregatesteFormularulActivitatii(activity);
 }
 window.openEditActivityModal = openEditActivityModal;
 

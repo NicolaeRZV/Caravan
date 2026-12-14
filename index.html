@@ -505,7 +505,7 @@
         <div class="modal-content">
             <span class="close">&times;</span>
             <h2 id="modal-title">Adaugă activitate</h2>
-            <form id="activity-form">
+            <form id="activity-form" novalidate>
                 <div class="form-group">
                     <label for="activity-name">Numele activității</label>
                     <input type="text" id="activity-name" required>
@@ -559,35 +559,36 @@
                     <div id="activity-participants-selected" style="margin-top: 10px;"></div>
                 </div>
                 <div class="form-group">
-                    <label for="activity-date">Data</label>
-                    <input type="date" id="activity-date" required>
+                    <label for="activity-date-ro">Data</label>
+                    <div class="data-ro">
+                        <input type="text" id="activity-date-ro" inputmode="numeric" placeholder="zz.ll.aaaa" maxlength="10" autocomplete="off">
+                        <button type="button" class="data-ro-cal" id="activity-date-cal" aria-label="Alege din calendar">📅</button>
+                        <input type="date" id="activity-date" class="data-ro-nativ" tabindex="-1" aria-hidden="true">
+                    </div>
+                    <p class="form-hint" id="activity-date-text"></p>
+                </div>
+                <div class="form-group">
+                    <label for="activity-ora-start">Intervalul orar</label>
+                    <div class="interval-orar">
+                        <input type="text" id="activity-ora-start" inputmode="numeric" placeholder="10:00" maxlength="5" autocomplete="off" aria-label="Ora de început">
+                        <span aria-hidden="true">până la</span>
+                        <input type="text" id="activity-ora-final" inputmode="numeric" placeholder="12:00" maxlength="5" autocomplete="off" aria-label="Ora de final">
+                    </div>
+                    <input type="hidden" id="activity-time-interval" value="">
                 </div>
                 <div class="form-group">
                     <label for="activity-hours">Număr de ore</label>
-                    <input type="number" id="activity-hours" step="0.5" min="0" required>
+                    <input type="number" id="activity-hours" step="0.5" min="0.5" max="24" inputmode="decimal">
+                    <p class="form-hint">Se completează singur din intervalul orar. Îl poți schimba.</p>
                 </div>
                 <div class="form-group">
-                    <label for="activity-time-interval">Intervalul orar</label>
-                    <input type="text" id="activity-time-interval" placeholder="ex.: 10:00 - 12:00">
+                    <label for="activity-checklist-select">Sarcina din checklist <small>(opțional)</small></label>
+                    <select id="activity-checklist-select">
+                        <option value="">Nu e legată de checklist</option>
+                    </select>
+                    <input type="hidden" id="activity-checklist-value" value="">
                 </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="activity-is-checklist-special">
-                            Legată de o sarcină din checklist
-                        </label>
-                        <input type="checkbox" id="activity-is-checklist-special">
-                    </div>
-                    <div class="form-group checklist-search-wrapper">
-                        <label for="activity-checklist-search">
-                            Sarcina din checklist
-                        </label>
-                        <div class="checklist-combobox">
-                            <input type="text" id="activity-checklist-search" placeholder="Caută sarcina..." disabled autocomplete="off">
-                            <input type="hidden" id="activity-checklist-value" value="">
-                            <div class="checklist-dropdown" id="activity-checklist-dropdown" role="listbox"></div>
-                        </div>
-                    </div>
-                </div>
+                <p class="form-hint form-hint--eroare" id="activity-form-eroare" role="alert"></p>
                 <button type="submit" class="submit-btn" id="activity-submit-btn">Adaugă activitatea</button>
             </form>
         </div>
@@ -749,8 +750,9 @@
     <script src="js/supabase-api.js?v=26"></script>
     <script src="js/comun.js?v=28"></script>
     <script src="js/cont.js?v=25"></script>
-    <script src="js/activitati.js?v=26"></script>
-    <script src="js/activitati-ui.js?v=30"></script>
+    <script src="js/activitati.js?v=27"></script>
+    <script src="js/activitati-ui.js?v=31"></script>
+    <script src="js/formular-activitate.js?v=1"></script>
     <script src="js/checklist.js?v=25"></script>
     <script src="js/ore.js?v=30"></script>
     <script src="js/parcurs.js?v=28"></script>

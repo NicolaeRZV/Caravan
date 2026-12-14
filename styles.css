@@ -3380,6 +3380,22 @@ button.ck-row { transition: background .35s ease, border-color .35s ease, transf
 }
 #notif-push-btn[hidden] { display: none; }
 
+/* ---------- Formular activitate: data și ora ---------- */
+.data-ro { position: relative; display: flex; gap: 8px; align-items: stretch; }
+.data-ro input[type="text"] { flex: 1; min-width: 0; }
+.data-ro-cal {
+    flex: none; width: 52px; border: 1px solid var(--line); border-radius: 12px;
+    background: var(--surface); font-size: 1.3rem; cursor: pointer;
+}
+.data-ro-cal:hover { background: var(--line-2); }
+.data-ro-nativ { position: absolute; right: 0; bottom: 0; width: 52px; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+.interval-orar { display: flex; align-items: center; gap: 10px; }
+.interval-orar input { flex: 1; min-width: 0; text-align: center; font-variant-numeric: tabular-nums; }
+.interval-orar span { color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
+#activity-date-text { margin-top: 4px; color: var(--brand-700); font-weight: 600; }
+#activity-checklist-select { width: 100%; }
+#activity-form-eroare:empty { display: none; }
+
 /* ---------- Administrare → Voluntari: carduri scurte ---------- */
 .vol-card--scurt { align-items: flex-start; padding: 10px 14px; }
 .vol-card--scurt .payment-item-info { min-width: 0; flex: 1; }

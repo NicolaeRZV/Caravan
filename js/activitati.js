@@ -155,6 +155,21 @@ async function resolveVolunteerEmail(identifier) {
     }
 }
 
+// Ultimul răspuns de la Supabase când salvarea a eșuat, spus pe înțeles în formular.
+let ultimaEroareActivitate = '';
+function explicaEroareaActivitatii() {
+    const t = String(ultimaEroareActivitate || '');
+    ultimaEroareActivitate = '';
+    if (/row-level security|42501|permission denied/i.test(t)) {
+        const m = t.match(/"message"\s*:\s*"([^"]+)"/);
+        return m && !/row-level security/i.test(m[1]) ? m[1] : 'Nu ai voie să pui activități în departamentul ales.';
+    }
+    if (/JWT|401/i.test(t)) return 'Sesiunea a expirat. Ieși din cont și intră din nou.';
+    if (/date|time|invalid input/i.test(t)) return 'Verifică data și orele.';
+    const m = t.match(/"message"\s*:\s*"([^"]+)"/);
+    return m ? 'Motiv: ' + m[1] : 'Verifică internetul și încearcă din nou.';
+}
+
 async function syncActivityToSupabase(type, activity) {
     try {
         const payload = {
@@ -210,6 +225,7 @@ async function syncActivityToSupabase(type, activity) {
             if (!res.ok) {
                 const text2 = await res.text();
                 console.error('Supabase insert failed', res.status, text, text2);
+                ultimaEroareActivitate = text2 || text;
                 return null;
             }
         } else if (activityInchargeColumnAvailable == null) {
@@ -342,7 +358,8 @@ async function updateActivityInSupabase(id, activity) {
             }
         }
         if (!res.ok) {
-            console.error('Activity update failed', res.status, await res.text());
+            ultimaEroareActivitate = await res.text();
+            console.error('Activity update failed', res.status, ultimaEroareActivitate);
             return false;
         }
         const rows = await res.json().catch(() => []);
@@ -359,7 +376,11 @@ async function addActivity(type) {
         return;
     }
     
-    const name = document.getElementById('activity-name').value;
+    const greseala = typeof valideazaFormularulActivitatii === 'function' ? valideazaFormularulActivitatii() : '';
+    if (greseala) { arataEroareaActivitatii(greseala); return; }
+    if (typeof arataEroareaActivitatii === 'function') arataEroareaActivitatii('');
+
+    const name = document.getElementById('activity-name').value.trim();
     const description = document.getElementById('activity-description').value;
     const date = document.getElementById('activity-date').value;
     const hours = parseFloat(document.getElementById('activity-hours').value);
@@ -378,13 +399,9 @@ async function addActivity(type) {
     if (organiserEmail) initialParticipantSet.add(organiserEmail);
     const participantsText = Array.from(initialParticipantSet).join(', ');
 
-    const specialCheckbox = document.getElementById('activity-is-checklist-special');
     const checklistValueInput = document.getElementById('activity-checklist-value');
-    const isChecklistSpecial = specialCheckbox ? !!specialCheckbox.checked : false;
-    const selectedChecklistName =
-        isChecklistSpecial && checklistValueInput && checklistValueInput.value
-            ? checklistValueInput.value.trim()
-            : '';
+    const selectedChecklistName = (checklistValueInput?.value || '').trim();
+    const isChecklistSpecial = !!selectedChecklistName;
 
     const selectedDepts = Array.from(document.querySelectorAll('.activity-dept-checkbox:checked'))
         .map(cb => cb.value)
@@ -393,14 +410,16 @@ async function addActivity(type) {
     if (!isOwner) {
         const allowed = departmentsICanOrganize();
         if (!selectedDepts.some(d => allowed.includes(d))) {
-            alert(`Poți pune activități doar în departamentele unde ești șef: ${allowed.join(', ')}.`);
+            arataEroareaActivitatii(allowed.length
+                ? `Alege departamentul. Poți pune activități doar unde ești șef: ${allowed.join(', ')}.`
+                : 'Poți pune activități doar dacă ești șef de departament. Roagă fondatoarele să te treacă la un departament.');
             return;
         }
     }
 
     const finalOrganiser = organiser || incharge;
     if (!finalOrganiser) {
-        alert('Alege un organizator (sau un responsabil).');
+        arataEroareaActivitatii('Alege un organizator din listă (scrie numele și apasă pe el).');
         return;
     }
 
@@ -428,7 +447,7 @@ async function addActivity(type) {
         try {
             const ok = await updateActivityInSupabase(id, activity);
             if (!ok) {
-                alert('Modificările nu au putut fi salvate. Verifică datele (de ex. orele) și încearcă din nou.');
+                arataEroareaActivitatii('Modificările nu au putut fi salvate. ' + explicaEroareaActivitatii());
                 return;
             }
             await loadActivitiesFromSupabase();
@@ -456,7 +475,7 @@ async function addActivity(type) {
             renderAll();
             closeModal();
         } else {
-            alert('Activitatea nu a putut fi adăugată. Încearcă din nou.');
+            arataEroareaActivitatii('Activitatea nu a putut fi adăugată. ' + explicaEroareaActivitatii());
         }
     } finally {
         hideLoading();
