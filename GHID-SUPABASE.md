@@ -348,6 +348,12 @@ Ce intră în joc:
 
 Singurul pas manual: **Edge Functions → Secrets → Add new secret**, numele `VAPID_PRIVATE_KEY`, valoarea primită de la Claude → **Save**. Fără ea, clopoțelul merge, dar pe telefon nu pleacă nimic.
 
+## Reparație – adăugarea activităților (deja făcut, 14 dec. 2026)
+
+Coloana **FacilitatorEmail** din tabelul Activitati fusese ștearsă sau redenumită din dashboard (în locul ei a apărut „FacilitatorTelefon”). Fără ea, nicio activitate nouă nu se putea adăuga. Fișierul [supabase/reparatie-facilitator-email.sql](supabase/reparatie-facilitator-email.sql) o pune la loc.
+
+**Nu șterge și nu redenumi coloanele din Table Editor**: regulile de securitate depind de ele.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
