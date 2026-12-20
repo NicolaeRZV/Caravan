@@ -3414,3 +3414,100 @@ button.ck-row { transition: background .35s ease, border-color .35s ease, transf
 .vol-total { flex: none; align-self: center; }
 .pe-admin .pe-linie { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .pe-admin .vol-reseteaza { margin-top: 6px; }
+
+/* Rezumat compact și programul de pe prima pagină */
+#sumar-scurt, .rezumat--minimizat #sumar-scurt:not(:empty) + .rezumat-titlu,
+nav.tabs .fara-prezente { display: none; }
+
+.rezumat--minimizat #sumar-scurt:not(:empty) {
+    display: block;
+    flex: 1;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+.rezumat--minimizat .rezumat-toggle {
+    background: linear-gradient(110deg, #075637, #087442);
+    color: white;
+    padding: 16px 18px;
+    border: 0;
+    border-radius: 16px;
+}
+.rezumat--minimizat .rezumat-actiune {
+    color: white;
+    align-self: flex-start;
+    font-size: .8rem;
+}
+.sumar-linie, .program-actiuni, .program-data {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.sumar-bara {
+    display: block;
+    height: 7px;
+    background: #ffffff40;
+    border-radius: 8px;
+    margin: 10px 0 6px;
+}
+.sumar-bara span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--sun);
+}
+.sumar-ore { font-size: .8rem; font-weight: 500; }
+#program-urmator:not([hidden]) {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    text-align: left;
+    background: white;
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--sun);
+    border-radius: 14px;
+    margin: 0 0 16px;
+    padding: 12px 16px;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: .86rem;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+#program-urmator:hover { background: var(--sun-50); }
+#program-urmator small { font-size: .8rem; color: var(--brand-700); font-weight: 600; }
+#program-urmator strong { display: block; color: var(--ink); font-size: 1.05rem; }
+#program-urmator span:last-child { font-size: 1.6rem; color: var(--brand-700); }
+#current-activities-list .activity-card {
+    border-top-width: 3px;
+    padding: 14px 16px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+#current-activities-list .activity-card-body-clickable { flex: 1; }
+.program-data {
+    justify-content: flex-start;
+    color: var(--brand-700);
+    font-size: .85rem;
+    font-weight: 650;
+    margin: 0 28px 4px 0;
+}
+#join-quick-confirm-btn[hidden] { display: none; }
+.program-data span { color: var(--ink-2); }
+.program-actiuni {
+    margin-top: auto;
+    padding-top: 10px;
+    color: var(--ink-2);
+    font-size: .86rem;
+    font-weight: 600;
+}
+.program-actiuni .activity-join-cta { margin: 0 0 0 auto; padding: 9px 16px; }
+#detalii-inscriere { white-space: pre-line; overflow-wrap: anywhere; margin-bottom: 12px; }
+@media (max-width: 720px) {
+    .rezumat--minimizat .rezumat-toggle { padding: 14px; margin-bottom: 12px; }
+    #program-urmator:not([hidden]) { margin-bottom: 12px; }
+    #current-activities-list { gap: 12px; }
+    nav.tabs .tab-btn.filtru-grup { white-space: normal; line-height: 1.2; }
+}

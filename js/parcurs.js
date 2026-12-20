@@ -195,12 +195,19 @@ function renderJourney() {
     const host = document.getElementById('journey');
     if (!host) return;
 
+    const sumar = document.getElementById('sumar-scurt');
     if (isFacilitator) {
+        const numar = currentActivities.filter(a => isMyFacilitatedActivity(a) && !feedbackActivitateTrecuta(a)).length;
+        sumar.textContent = numar === 1 ? 'Organizezi o activitate' : `Activități de organizat · ${numar}`;
         renderFacilitatorOverview(host);
         return;
     }
 
     if (isOwner) {
+        const persoane = (allVolunteers || []).filter(v => Number(v.OreNeaprobate) > 0 || Number(v.OreNeaprobateV2) > 0);
+        sumar.textContent = allVolunteers?.length
+            ? `Voluntari cu ore în așteptare · ${persoane.length}`
+            : 'Situația asociației';
         renderOwnerOverview(host);
         return;
     }
@@ -224,6 +231,10 @@ function renderJourney() {
     const hackathonUnlocked = eligibility.ok;
     const finished = total >= JOURNEY_GOAL_TOTAL;
     const realTotal = act + vol;
+    sumar.innerHTML = `
+        <span class="sumar-linie">Parcursul meu <strong>${formatHours(realTotal)}${realTotal < JOURNEY_GOAL_TOTAL ? ' / ' + JOURNEY_GOAL_TOTAL : ''} ore</strong></span>
+        <span class="sumar-bara"><span style="width:${pct(total)}"></span></span>
+        <span class="sumar-ore">Activități ${formatHours(act)} · Voluntariat ${formatHours(vol)}${pending ? ' · ' + formatHours(pending) + ' în așteptare' : ''}</span>`;
     const session = getNextHackathonSession();
     const hackHours = typeof hackathonOreMele !== 'undefined' ? Number(hackathonOreMele || 0) : 0;
     const certificate = typeof certificatulMeu !== 'undefined' ? certificatulMeu : null;
