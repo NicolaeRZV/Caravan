@@ -652,6 +652,77 @@ function dataProgram(activity) {
     });
 }
 
+const calendarProgram = document.getElementById('calendar-program');
+const butonCalendar = document.getElementById('arata-calendar');
+const filtruDepartament = document.getElementById('filtru-departament');
+const zileProgram = document.getElementById('zile-program');
+let luniProgram;
+let ziSelectata = '';
+
+for (const nume of DEPARTAMENT_OPTIONS) {
+    filtruDepartament.add(new Option(nume, nume));
+}
+filtruDepartament.addEventListener('change', renderCurrentActivities);
+
+function comutaCalendar(deschis) {
+    calendarProgram.hidden = !deschis;
+    butonCalendar.setAttribute('aria-expanded', String(deschis));
+    ziSelectata = '';
+    luniProgram = new Date(ziuaDeAzi() + 'T12:00:00');
+    luniProgram.setDate(luniProgram.getDate() - (luniProgram.getDay() + 6) % 7);
+    renderCurrentActivities();
+}
+
+butonCalendar.addEventListener('click', () => comutaCalendar(calendarProgram.hidden));
+document.getElementById('reseteaza-program').addEventListener('click', () => {
+    filtruDepartament.value = '';
+    comutaCalendar(false);
+    butonCalendar.focus();
+});
+
+calendarProgram.addEventListener('click', event => {
+    const buton = event.target.closest('button');
+    if (!buton) return;
+    if (buton.dataset.pas) {
+        luniProgram.setDate(luniProgram.getDate() + 7 * Number(buton.dataset.pas));
+    }
+    const zi = buton.dataset.zi || '';
+    ziSelectata = ziSelectata === zi ? '' : zi;
+    renderCurrentActivities();
+    if (zi) zileProgram.querySelector(`[data-zi="${zi}"]`).focus({ preventScroll: true });
+});
+
+function filtreazaProgram(program) {
+    const departament = filtruDepartament.value;
+    let lista = departament ? program.filter(a => a.departments?.includes(departament)) : program;
+    if (!calendarProgram.hidden) {
+        const zile = Array.from({ length: 7 }, (_, i) => {
+            const data = new Date(luniProgram);
+            data.setDate(data.getDate() + i);
+            return { data, cheie: data.toLocaleDateString('sv-SE') };
+        });
+        const interval = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short', year: 'numeric' });
+        document.getElementById('interval-program').textContent = interval.formatRange(zile[0].data, zile[6].data);
+        const azi = ziuaDeAzi();
+        zileProgram.innerHTML = zile.map(({data, cheie}) => {
+            const numar = lista.filter(a => a.date.slice(0, 10) === cheie).length;
+            const eticheta = data.toLocaleDateString('ro-RO', { weekday: 'long', month: 'long', day: 'numeric' });
+            return `<button type="button" data-zi="${cheie}" aria-pressed="${ziSelectata === cheie}"
+                ${azi === cheie ? 'aria-current="date"' : ''}
+                aria-label="${eticheta}, ${numar} ${numar === 1 ? 'activitate' : 'activități'}">
+                ${data.toLocaleDateString('ro-RO', { weekday: 'short' }).replace('.', '')}
+                <strong>${data.getDate()}</strong><i class="${numar ? 'are-activitati' : ''}"></i>
+            </button>`;
+        }).join('');
+        const incluse = new Set(ziSelectata ? [ziSelectata] : zile.map(zi => zi.cheie));
+        lista = lista.filter(a => incluse.has(a.date.slice(0, 10)));
+    }
+    const rezultat = document.getElementById('numar-program');
+    rezultat.parentElement.hidden = calendarProgram.hidden && !departament;
+    rezultat.textContent = lista.length === 1 ? '1 activitate' : `${lista.length} activități`;
+    return lista;
+}
+
 function renderCurrentActivities() {
     const container = document.getElementById('current-activities-list');
 
@@ -675,12 +746,14 @@ function renderCurrentActivities() {
     const organizez = document.querySelector('[data-tab="my-activitys"]');
     organizez.classList.toggle('fara-prezente', !isOwner && !isFacilitator && !pendingPresenceApprovalsForIncharge.length && !organizez.classList.contains('active'));
 
-    if (currentActivities.length === 0) {
-        container.innerHTML = '<div class="empty-state"><p>Nu există activități încă.</p></div>';
+    const vizibile = filtreazaProgram(program);
+    if (!vizibile.length) {
+        const mesaj = currentActivities.length ? 'Nicio activitate pentru filtrele alese.' : 'Nu există activități încă.';
+        container.innerHTML = `<div class="empty-state"><p>${mesaj}</p></div>`;
         return;
     }
 
-    container.innerHTML = program.map(activity => `
+    container.innerHTML = vizibile.map(activity => `
         <div class="${getActivityCardClassName(activity)}">
             ${canManageActivity(activity) ? `<button type="button" class="delete-btn" onclick="event.stopPropagation(); deleteActivity('current', ${activity.supabase_id || activity.id})" title="Șterge">×</button>` : ''}
             ${isMyFacilitatedActivity(activity) ? '<span class="activity-mine-badge">Activitatea ta</span>' : ''}

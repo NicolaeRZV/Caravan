@@ -11,7 +11,7 @@ Bifează sarcinile pe măsură ce sunt terminate. Dacă vrei să alegi ce lucră
 - [ ] **P01 · Regula certificatului.** Confirmați cu fondatoarele împărțirea orelor pentru certificat și condiția de finalizare a hackathonului. Aplicați aceeași regulă la mesajele elevului, lista fondatoarelor, emitere și statistici. Acum totalul de 120 poate declanșa mesajul prea devreme. Păstrați modelul de certificat al asociației.
 - [ ] **P02 · Verificarea orelor.** Testați aprobarea, respingerea, corecțiile, orele în așteptare și calculul orelor de hackathon la activități. Elevii continuă să adune ore după 120. Testați înscrierea la hackathon de la pragul actual de 90 de ore, inclusiv 20 de voluntariat, și peste 120 de ore. Confirmați pragul cu fondatoarele, deoarece documentul vechi menționează aproximativ 100.
 - [ ] **P03 · Prima pagină pe telefon.** Reduceți rezumatul verde la o bară scurtă și o propoziție despre următorul pas. Arătați imediat următoarea activitate la care elevul e înscris și începutul listei de activități. Mutați progresul detaliat în Parcurs. La 390 px lățime, prima activitate cere acum derulare.
-- [ ] **P04 · Orele mele.** Folosiți un cerc lizibil pentru total, două bare pentru activități și voluntariat și un rând separat pentru orele în așteptare. Folosiți formatul românesc „68 ore”. Adăugați istoric grupat pe luni și, opțional, grafic lunar.
+- [x] **P04 · Orele mele.** Folosiți un cerc lizibil pentru total, două bare pentru activități și voluntariat și un rând separat pentru orele în așteptare. Folosiți formatul românesc „68 ore”. Istoricul este grupat pe luni. Graficul lunar rămâne opțional.
 - [ ] **P05 · Panou pentru fondatoare.** Afișați cererile de ore, cotizațiile de verificat, certificatele eligibile și activitățile de azi. Fiecare indicator deschide lista respectivă. Păstrați statisticile generale și distribuția pe departamente în Administrare.
 - [ ] **P06 · Pagina facilitatorului.** Puneți sus următoarea activitate, cu acces la participanți, prezență, contact și feedback. Afișați istoricul separat și ascundeți „Organizez” pentru rolurile care nu îl folosesc.
 - [ ] **P07 · Cardurile activităților.** Evidențiați data, intervalul, locația și înscrierea. Folosiți etichete „Astăzi” și „Mâine”, descriere la apăsare și accente discrete pe departamente. Identitatea rămâne verde și galben AUSF. Exemple de accente sunt albastru pentru STEAM, portocaliu pentru DIY și mov pentru Minte sănătoasă.
@@ -19,7 +19,7 @@ Bifează sarcinile pe măsură ce sunt terminate. Dacă vrei să alegi ce lucră
 
 ## Activități și organizare
 
-- [ ] **P09 · Calendar săptămânal și filtre.** Filtrați după zi și departament. Păstrați o listă ușor de folosit pe mobil.
+- [x] **P09 · Calendar săptămânal și filtre.** Filtrați după zi și departament. Păstrați o listă ușor de folosit pe mobil.
 - [ ] **P10 · Capacitate și listă de așteptare.** Afișați locurile disponibile și anunțați următoarea persoană când se eliberează un loc. Testați două înscrieri simultane la ultimul loc.
 - [ ] **P11 · Activități suprapuse.** Avertizați elevul când are deja o înscriere în același interval.
 - [ ] **P12 · Calendar personal.** Adăugați opțiunea de salvare în Apple Calendar și Google Calendar.

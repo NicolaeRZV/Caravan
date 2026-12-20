@@ -362,28 +362,41 @@ function esteAbsenta(row) {
 }
 
 function hourRequestDate(row) {
-    if (row.DataActivitate) return formatShortDate(row.DataActivitate);
+    if (row.DataActivitate) return row.DataActivitate;
     const act = (typeof currentActivities !== 'undefined' ? currentActivities : [])
         .find(a => String(a.id) === String(row.ActivityId));
-    return act?.date ? formatShortDate(act.date) : '';
+    return act?.date || '';
 }
 
 function renderHourRequestGroup(title, rows) {
     const approved = rows.filter(r => r.Status === 'Approved').reduce((s, r) => s + Number(r.Hours || 0), 0);
     const pending = rows.filter(r => r.Status === 'Pending').reduce((s, r) => s + Number(r.Hours || 0), 0);
     const absente = rows.filter(esteAbsenta).length;
-    const items = rows.length
-        ? rows.map(r => {
+    const sorted = rows.map(row => {
+        const iso = String(hourRequestDate(row)).slice(0, 10);
+        return { row, iso: formatShortDate(iso) ? iso : '' };
+    }).sort((a, b) => b.iso.localeCompare(a.iso));
+
+    const items = sorted.length
+        ? sorted.map(({row: r, iso}, index) => {
+            const month = iso.slice(0, 7);
+            let heading = '';
+            if (!index || month !== sorted[index - 1].iso.slice(0, 7)) {
+                const label = month ? new Date(iso + 'T12:00:00').toLocaleDateString('ro-RO', {
+                    month: 'long', year: 'numeric'
+                }) : 'Fără dată';
+                heading = `<h4 class="ore-luna">${escapeHtml(label)}</h4>`;
+            }
             const isVol = isVolunteeringEntry(r);
             const name = isVol
                 ? (String(r.ActivityName || '').replace(/^Voluntariat (Intern|Extern)\s*·?\s*/, '').trim()
                     || (/^Voluntariat Intern/.test(r.ActivityName || '') ? 'Voluntariat intern' : 'Voluntariat extern'))
                 : (r.ActivityName || 'Activitate');
             const kind = isVol ? (/^Voluntariat Intern/.test(r.ActivityName || '') ? 'Intern' : 'Extern') : '';
-            const date = hourRequestDate(r);
+            const date = formatShortDate(iso);
             const meta = [kind, date].filter(Boolean).join(' · ');
             if (esteAbsenta(r)) {
-                return `
+                return `${heading}
                 <div class="hours-item hours-item--absent">
                     <span class="hours-item-name">${escapeHtml(name)}<small class="hours-item-meta">${escapeHtml([date, 'organizatorul a marcat că nu ai venit'].filter(Boolean).join(' · '))}</small></span>
                     <span class="hours-item-value">−2 ore <span class="vol-status vol-status--absent">Nu ai venit</span></span>
@@ -392,7 +405,7 @@ function renderHourRequestGroup(title, rows) {
             const status = r.Status === 'Approved'
                 ? '<span class="vol-status vol-status--approved">Aprobat</span>'
                 : '<span class="vol-status vol-status--pending">În așteptare</span>';
-            return `
+            return `${heading}
                 <div class="hours-item">
                     <span class="hours-item-name">${escapeHtml(name)}${meta ? `<small class="hours-item-meta">${escapeHtml(meta)}</small>` : ''}</span>
                     <span class="hours-item-value">${formatHours(Number(r.Hours || 0))} ore ${status}</span>
@@ -451,84 +464,41 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
     const host = document.getElementById('hours-circles');
     if (!host) return;
 
-    const normalMax = JOURNEY_GOAL_ACTIVITIES;
-    const v2Max = 20;
-    const pendingMax = 100;
+    const activitati = Math.max(0, normalApproved);
+    const voluntariat = Math.max(0, v2Approved);
+    const total = activitati + voluntariat;
+    const progres = Math.min(100, total / JOURNEY_GOAL_TOTAL * 100);
 
-    const safeNormal = Math.max(0, Number(normalApproved || 0));
-    const safeV2 = Math.max(0, Number(v2Approved || 0));
-    const safePending = Math.max(0, Number(pendingTotal || 0));
-
-    if (!host.dataset.initialized) {
-        host.dataset.initialized = '1';
-        host.innerHTML = `
-            <div class="hours-circles">
-                <div class="hours-circles-visual" style="position: relative;">
-                    <svg class="hours-circles-svg" viewBox="0 0 120 120" aria-label="Rezumat ore">
-                        <circle class="hours-circles-ring-track" cx="60" cy="60" r="46" stroke-width="10"></circle>
-                        <circle class="hours-circles-ring-track" cx="60" cy="60" r="36" stroke-width="10"></circle>
-                        <circle class="hours-circles-ring-track" cx="60" cy="60" r="26" stroke-width="10"></circle>
-                        <circle id="ring-normal" class="hours-circles-ring" cx="60" cy="60" r="46" stroke-width="10" stroke="#22c55e"></circle>
-                        <circle id="ring-v2" class="hours-circles-ring" cx="60" cy="60" r="36" stroke-width="10" stroke="#3b82f6"></circle>
-                        <circle id="ring-pending" class="hours-circles-ring" cx="60" cy="60" r="26" stroke-width="10" stroke="#f59e0b"></circle>
-                    </svg>
-                    <div class="hours-circles-center">
-                        <div class="hours-circles-center-value" id="circle-center-total">0.0h</div>
-                        <div class="hours-circles-center-sub">
-                            în așteptare: <span id="circle-center-pending" style="color: var(--dark-gray);">0.0h</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="hours-circles-legend">
-                    <div class="hours-circles-legend-item">
-                        <div class="hours-circles-legend-left">
-                            <span class="hours-circles-dot" style="background:#22c55e;"></span>
-                            <div class="hours-circles-legend-title">Activități (aprobate)</div>
-                        </div>
-                        <div class="hours-circles-legend-meta" id="legend-normal">0 / 100</div>
-                    </div>
-                    <div class="hours-circles-legend-item">
-                        <div class="hours-circles-legend-left">
-                            <span class="hours-circles-dot" style="background:#3b82f6;"></span>
-                            <div class="hours-circles-legend-title">Voluntariat (aprobat)</div>
-                        </div>
-                        <div class="hours-circles-legend-meta" id="legend-v2">0 / 20</div>
-                    </div>
-                    <div class="hours-circles-legend-item">
-                        <div class="hours-circles-legend-left">
-                            <span class="hours-circles-dot" style="background:#f59e0b;"></span>
-                            <div class="hours-circles-legend-title">În așteptare</div>
-                        </div>
-                        <div class="hours-circles-legend-meta" id="legend-pending">0</div>
-                    </div>
-                </div>
+    function bara(titlu, ore, obiectiv, culoare) {
+        return `<div>
+            <div class="ore-rand">${titlu}<strong>${formatHours(ore)} / ${obiectiv} ore</strong></div>
+            <div class="ore-bara" aria-hidden="true">
+                <span style="width:${Math.min(100, ore / obiectiv * 100)}%;background:var(${culoare})"></span>
             </div>
-        `;
+        </div>`;
     }
 
-    const setRing = (elId, r, value, max) => {
-        const el = document.getElementById(elId);
-        if (!el) return;
-        const circumference = 2 * Math.PI * r;
-        const pct = max > 0 ? Math.max(0, Math.min(1, value / max)) : 0;
-        el.style.strokeDasharray = `${circumference.toFixed(2)} ${circumference.toFixed(2)}`;
-        el.style.strokeDashoffset = `${(circumference * (1 - pct)).toFixed(2)}`;
-    };
-
-    setRing('ring-normal', 46, Math.min(safeNormal, normalMax), normalMax);
-    setRing('ring-v2', 36, Math.min(safeV2, v2Max), v2Max);
-    setRing('ring-pending', 26, Math.min(safePending, pendingMax), pendingMax);
-
-    const center = document.getElementById('circle-center-total');
-    if (center) center.textContent = `${(safeNormal + safeV2).toFixed(1)}h`;
-    const centerPending = document.getElementById('circle-center-pending');
-    if (centerPending) centerPending.textContent = `${safePending.toFixed(1)}h`;
-    const ln = document.getElementById('legend-normal');
-    const lv2 = document.getElementById('legend-v2');
-    const lp = document.getElementById('legend-pending');
-    if (ln) ln.textContent = `${safeNormal.toFixed(1)} / ${normalMax}`;
-    if (lv2) lv2.textContent = `${safeV2.toFixed(1)} / ${v2Max}`;
-    if (lp) lp.textContent = `${safePending.toFixed(1)} h`;
+    host.innerHTML = `
+        <div class="hours-circles">
+            <div class="hours-circles-visual">
+                <svg class="hours-circles-svg" viewBox="0 0 120 120" aria-hidden="true">
+                    <circle class="hours-circles-ring-track" cx="60" cy="60" r="52" stroke-width="8"></circle>
+                    <circle class="hours-circles-ring" cx="60" cy="60" r="52" stroke-width="8"
+                        stroke="var(--brand)" pathLength="100" stroke-dasharray="${progres} 100"
+                        opacity="${progres ? 1 : 0}"></circle>
+                </svg>
+                <div class="hours-circles-center">
+                    <strong>${formatHours(total)}</strong>
+                    <span>ore aprobate</span>
+                    <span>Obiectiv · ${JOURNEY_GOAL_TOTAL} ore</span>
+                </div>
+            </div>
+            <div class="ore-categorii">
+                ${bara('Activități', activitati, JOURNEY_GOAL_ACTIVITIES, '--c-activitati')}
+                ${bara('Voluntariat', voluntariat, JOURNEY_GOAL_VOLUNTEERING, '--c-voluntariat')}
+                <div class="ore-rand ore-asteptare">În așteptare<strong>${formatHours(pendingTotal)} ${pendingTotal === 1 ? 'oră' : 'ore'}</strong></div>
+            </div>
+        </div>`;
 }
 
 async function loadCurrentVolunteerHoursFromSupabase() {

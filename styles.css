@@ -1084,8 +1084,9 @@ nav.tabs::-webkit-scrollbar { display: none; }
 }
 
 .hours-circles-visual {
-    width: 190px;
-    height: 190px;
+    position: relative;
+    width: 166px;
+    height: 166px;
     flex-shrink: 0;
     margin: 0 auto;
 }
@@ -1107,10 +1108,6 @@ nav.tabs::-webkit-scrollbar { display: none; }
     transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-#ring-normal { stroke: var(--c-activitati); }
-#ring-v2 { stroke: var(--c-voluntariat); }
-#ring-pending { stroke: var(--c-pending); }
-
 .hours-circles-center {
     position: absolute;
     inset: 0;
@@ -1118,62 +1115,23 @@ nav.tabs::-webkit-scrollbar { display: none; }
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    text-align: center;
-}
-
-.hours-circles-center-value {
-    font-size: 1.5rem;
-    font-weight: 800;
-    color: var(--ink);
-}
-
-.hours-circles-center-sub {
-    font-size: 0.75rem;
-    color: var(--muted);
-}
-
-.hours-circles-legend {
-    flex: 1 1 260px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.hours-circles-legend-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 12px;
-    border-radius: var(--radius);
-    background: var(--line-2);
-}
-
-.hours-circles-legend-left {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.hours-circles-dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    flex-shrink: 0;
-}
-
-.hours-circles-legend-title {
-    font-size: 0.88rem;
-    font-weight: 600;
     color: var(--ink-2);
+    font-size: .82rem;
 }
-
-.hours-circles-legend-meta {
-    font-size: 0.88rem;
-    font-weight: 700;
-    color: var(--ink);
+.hours-circles-center strong { font-size: 1.8rem; line-height: 1.2; color: var(--ink); }
+.hours-circles-center span:last-child { font-size: .74rem; margin-top: 5px; }
+.ore-categorii { flex: 1 1 260px; display: grid; gap: 18px; }
+.ore-rand {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: .92rem;
     font-variant-numeric: tabular-nums;
 }
+.ore-bara { margin-top: 7px; border-radius: 8px; background: var(--line-2); }
+.ore-bara span { display: block; height: 8px; border-radius: inherit; }
+.ore-asteptare { background: var(--sun-50); padding: 10px 12px; border-radius: 10px; }
 
 .hours-item,
 .payment-item {
@@ -3511,3 +3469,51 @@ nav.tabs .fara-prezente { display: none; }
     #current-activities-list { gap: 12px; }
     nav.tabs .tab-btn.filtru-grup { white-space: normal; line-height: 1.2; }
 }
+
+#filtre-program { margin-bottom: 14px; }
+.program-filtre, .calendar-cap, .program-rezultate:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+#filtre-program button, #filtru-departament {
+    cursor: pointer;
+    min-height: 44px;
+    font: inherit;
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    border-radius: 12px;
+    background: transparent;
+    border: 0;
+}
+#filtre-program #arata-calendar, #filtru-departament {
+    border: 1px solid var(--line);
+    background: white;
+    padding: 0 12px;
+}
+#filtru-departament { min-width: 0; max-width: 100%; }
+#filtre-program #arata-calendar[aria-expanded="true"],
+#filtre-program button:hover { color: var(--brand-700); background: var(--brand-100); }
+#calendar-program {
+    margin-top: 10px;
+    padding: 0 8px 8px;
+    background: white;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+}
+#filtre-program [data-pas] { font-size: 1.45rem; width: 44px; }
+#zile-program { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+#zile-program button { display: grid; justify-items: center; padding: 6px 0; gap: 3px; font-size: .77rem; }
+#zile-program strong { font-size: 1rem; }
+#zile-program i { width: 6px; height: 6px; border-radius: 50%; }
+#zile-program .are-activitati { background: var(--brand); }
+#zile-program [aria-current] { box-shadow: inset 0 0 0 1px var(--brand); }
+#zile-program [aria-pressed="true"] { background: var(--brand-700); color: white; }
+#zile-program [aria-pressed="true"] .are-activitati { background: var(--sun); }
+#numar-program { font-size: .87rem; color: var(--ink-2); }
+#filtre-program #reseteaza-program { color: var(--brand-700); padding: 0 6px; }
+
+.ore-luna { font-size: .88rem; color: var(--brand-700); margin: 12px 0 4px; }
+.ore-luna::first-letter { text-transform: uppercase; }

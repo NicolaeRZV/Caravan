@@ -6,7 +6,7 @@
     <script>document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});</script>
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=55">
+    <link rel="stylesheet" href="styles.css?v=56">
     <meta name="theme-color" content="#0b8a43">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -141,6 +141,26 @@
                 <section class="anunturi" id="anunturi" aria-label="Anunțuri de la fondatoare" hidden></section>
                 <div class="section-header">
                     <h2>Activități disponibile</h2>
+                </div>
+                <div id="filtre-program">
+                    <div class="program-filtre">
+                        <button type="button" id="arata-calendar" aria-expanded="false" aria-controls="calendar-program">Calendar</button>
+                        <select id="filtru-departament" aria-label="Departament">
+                            <option value="">Toate departamentele</option>
+                        </select>
+                    </div>
+                    <div id="calendar-program" hidden>
+                        <div class="calendar-cap">
+                            <button type="button" data-pas="-1" aria-label="Săptămâna anterioară">‹</button>
+                            <button type="button" id="interval-program" aria-label="Arată toată săptămâna"></button>
+                            <button type="button" data-pas="1" aria-label="Săptămâna următoare">›</button>
+                        </div>
+                        <div id="zile-program"></div>
+                    </div>
+                    <div class="program-rezultate" hidden>
+                        <span id="numar-program" role="status"></span>
+                        <button type="button" id="reseteaza-program">Șterge filtrele</button>
+                    </div>
                 </div>
                 <div class="activities-container">
                     <div class="activities-grid" id="current-activities-list">
@@ -753,10 +773,10 @@
     <script src="js/comun.js?v=28"></script>
     <script src="js/cont.js?v=25"></script>
     <script src="js/activitati.js?v=27"></script>
-    <script src="js/activitati-ui.js?v=32"></script>
+    <script src="js/activitati-ui.js?v=33"></script>
     <script src="js/formular-activitate.js?v=1"></script>
     <script src="js/checklist.js?v=25"></script>
-    <script src="js/ore.js?v=30"></script>
+    <script src="js/ore.js?v=31"></script>
     <script src="js/parcurs.js?v=29"></script>
     <script src="js/fondatori.js?v=34"></script>
     <script src="js/pornire.js?v=27"></script>
