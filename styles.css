@@ -1340,11 +1340,14 @@ nav.tabs { margin-bottom: 18px; }
 }
 
 .auth-logo {
-    display: block;
-    width: 100%;
-    max-width: 260px;
-    height: auto;
-    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: -8px 0 16px;
+    color: var(--brand-700);
+    font-size: 1.18rem;
+    font-weight: 750;
+    letter-spacing: -.025em;
 }
 
 .auth-card .section-header {
@@ -2969,8 +2972,8 @@ nav.tabs .fara-prezente { display: none; }
 #program-urmator span:last-child { font-size: 1.6rem; color: var(--brand-700); }
 #current-activities-list .activity-card {
     border: 1px solid var(--line);
-    border-radius: 10px;
-    box-shadow: none;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
     transform: none;
     padding: 14px 16px;
     min-width: 0;
@@ -3135,7 +3138,7 @@ nav.tabs .fara-prezente { display: none; }
 #acasa .rezumat-toggle {
     position: relative;
     overflow: hidden;
-    border-radius: 12px;
+    border-radius: var(--radius-lg);
     background: var(--brand-700);
     color: white;
     padding: 0;
@@ -3147,8 +3150,8 @@ nav.tabs .fara-prezente { display: none; }
 #acasa #sumar-scurt { display: block; width: 100%; font-weight: 500; }
 .impact-peisaj {
     display: block;
-    padding: var(--inset);
-    padding-bottom: 0;
+    padding: var(--inset) var(--inset) 10px;
+    background: url(icons/rasarit.svg) no-repeat right bottom / auto 94%;
 }
 .impact-label {
     display: block;
@@ -3160,14 +3163,14 @@ nav.tabs .fara-prezente { display: none; }
 }
 .impact-total {
     display: block;
-    font-size: 2rem;
+    font-size: clamp(2.35rem, 4vw, 3rem);
     font-weight: 760;
     font-variant-numeric: tabular-nums;
     letter-spacing: -.05em;
     margin: 0 0 3px;
     line-height: 1.04;
 }
-.impact-obiectiv { display: block; padding: 15px var(--inset) 18px; background: var(--brand-700); }
+.impact-obiectiv { display: block; padding: 14px var(--inset) 16px; background: #063e34; }
 #acasa .sumar-bara { margin-bottom: 10px; height: 8px; }
 #acasa .sumar-ore { color: #d2e8de; padding-right: 95px; display: block; font-size: .83rem; }
 #acasa .rezumat-actiune { position: absolute; bottom: 17px; right: var(--inset); color: white; font-size: .84rem; }
@@ -3276,6 +3279,8 @@ button.activity-participants { background: transparent; text-align: left; border
 .hours-circles-center span:last-child { margin: 0; }
 .ore-categorii { padding: var(--inset); gap: 16px; }
 .ore-bara { background: #e7eee9; }
+.insigne-rand { display: grid; grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); gap: 14px 10px; }
+.insigna-mica { width: auto; }
 .insigne-box { margin-top: 0; border-radius: var(--radius-lg); padding: var(--inset); }
 .insigne-cap h3 { font-size: 1.15rem; }
 .insigna-mica-icon { background: var(--sun-50); border-color: #efcf6a; color: var(--ink); }
@@ -3299,7 +3304,6 @@ button.activity-participants { background: transparent; text-align: left; border
 .cont-dropdown, .notif-panel { border-radius: 18px; }
 .auth-body { background: var(--brand-700) url(icons/rasarit.svg) no-repeat right bottom / min(60vw, 720px) auto; }
 .auth-card { box-shadow: var(--shadow-lg); border: 0; padding: clamp(20px,4vw,36px); }
-.auth-logo { max-width: 200px; margin-bottom: 22px; }
 .auth-card .submit-btn { background: var(--sun); color: var(--ink); }
 .auth-card .submit-btn:hover { background: #ffdc61; }
 button, a, input, select, textarea, label, [role=button] { touch-action: manipulation; }
@@ -3315,6 +3319,7 @@ button, a, input, select, textarea, label, [role=button] { touch-action: manipul
     }
 }
 @media (max-width: 720px) {
+    .user-rank { display: none; }
     .acasa-grid { grid-template-columns: minmax(0,1fr); gap: 16px; }
     .page-heading { margin: 10px 0 18px; }
     #today { max-width: 40%; font-size: .84rem; line-height: 1.35; }
@@ -3328,10 +3333,11 @@ button, a, input, select, textarea, label, [role=button] { touch-action: manipul
 }
 @media (max-width: 365px) {
     .app-main { padding-inline: 10px; }
+    .impact-peisaj { background-size: 49% auto; }
     .tab-btn, .fac-sectiune, nav.tabs .tab-btn.filtru-grup { font-size: .8rem; }
     .ck-chip { padding-inline: 7px; }
     #today { display: none; }
-    .user-rank { display: none; }
+
 }
 @media (prefers-reduced-motion: reduce) {
     .tab-content.active, .modal-content { animation: none; }

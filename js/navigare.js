@@ -39,7 +39,7 @@
         const nume = document.getElementById('user-name').textContent.trim();
         const titluri = {
             acasa: nume && !nume.includes('@') ? `Bună, ${nume.split(/\s+/)[0]}!` : 'Bun venit!',
-            activitati: 'Activități',
+            activitati: isOwner && tab === 'my-activities' ? 'Notițele mele' : 'Activități',
             ore: 'Orele mele',
             parcurs: isOwner ? 'Hackathon și certificate' : 'Parcursul meu',
             cotizatie: isOwner ? 'Cotizații' : 'Cotizația mea',
@@ -50,7 +50,6 @@
         azi.hidden = grup !== 'acasa';
         azi.dateTime = ziuaDeAzi();
         azi.textContent = new Date().toLocaleDateString('ro-RO', {weekday:'long', day:'numeric', month:'long'});
-        document.getElementById('page-heading').hidden = grup === 'activitati' && tab === 'my-activities' && isOwner;
 
         document.querySelectorAll('.nav-grup').forEach(g => {
             const are = permise.some(b => GRUP[b.getAttribute('data-tab')] === g.dataset.grup);
@@ -95,8 +94,7 @@
             : (permise.find(b => b.getAttribute('data-tab') === ultimul[grup]) || permise[0]);
         if (tinta) tinta.click();
         if (grup === 'ore') document.querySelector('[data-ore-sectiune="ore"]').click();
-        actualizeaza();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!tinta) actualizeaza();
     }
 
     // ---------- Profilul meu (disponibilitate, departament) ----------
@@ -118,7 +116,6 @@
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.nav-grup').forEach(g =>
             g.addEventListener('click', () => deschideGrup(g.dataset.grup)));
-        subTaburi().forEach(b => b.addEventListener('click', () => programeaza()));
 
         document.addEventListener('click', (e) => {
             if (e.target.closest('[data-profil-deschide]')) deschideProfil();

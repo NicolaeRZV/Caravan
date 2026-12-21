@@ -217,13 +217,11 @@ function renderActivitatileMele() {
     activitatileMeleGrupe = grupe;
     const gol = facSectiune === 'trecute'
         ? '<div class="empty-state"><p>Nu ai activități trecute încă.</p></div>'
-        : `<div class="empty-state"><p>Nu ai activități viitoare. ${canCreateActivities() ? 'Le creezi din tab-ul Activități → „Adaugă activitate”.' : 'Activitățile le pune în calendar șeful departamentului.'}</p></div>`;
+        : '<div class="empty-state"><p>Nu ai activități viitoare.</p></div>';
     const lista = facSectiune === 'trecute' ? trecute : viitoare;
-    host.innerHTML = `
-        <p class="fac-sectiune-text">${facSectiune === 'trecute'
-            ? 'Ultimele activități pe care le-ai condus.'
-            : 'Apasă pe o activitate ca să vezi cine vine. Telefoanele sunt doar pentru organizare.'}</p>
-        ${lista.length ? lista.map(a => card(a, facSectiune === 'trecute')).join('') : gol}`;
+    host.innerHTML = lista.length
+        ? `<p class="fac-sectiune-text">Folosește numerele de telefon doar pentru organizare.</p>${lista.map(a => card(a, facSectiune === 'trecute')).join('')}`
+        : gol;
     aplicaSectiuneaFac();
 }
 

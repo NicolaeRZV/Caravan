@@ -772,6 +772,7 @@ function renderCurrentActivities() {
         const viitoare = program.filter(a => !trecute.has(a) && a !== urmatoarea).slice(0, 3);
         lista.replaceChildren();
         lista.hidden = !viitoare.length && !!urmatoarea;
+        document.querySelector('.acasa-cap h2').textContent = lista.hidden ? 'Activități' : 'În curând';
         if (!viitoare.length && !urmatoarea) lista.textContent = 'Nu sunt activități programate.';
         for (const a of viitoare) {
             const item = document.createElement('button');
@@ -808,7 +809,7 @@ function renderCurrentActivities() {
             ${activity.organiser ? `<div class="activity-organiser">${iconita('persoana')}${escapeHtml(activity.organiser)}</div>` : ''}
             <div class="program-actiuni">
             ${activity.hours ? `<span>${formatHours(activity.hours)} ${activity.hours === 1 ? 'oră' : 'ore'}</span>` : ''}
-            ${isJoinedActivity(activity)
+            ${trecute.has(activity) ? '<span class="activity-join-cta activity-join-cta--joined">Detalii</span>' : isJoinedActivity(activity)
                 ? '<span class="activity-join-cta activity-join-cta--joined">Ești înscris</span>'
                 : '<span class="activity-join-cta">Înscrie-te</span>'}
             </div>
