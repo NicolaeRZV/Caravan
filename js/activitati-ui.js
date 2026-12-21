@@ -488,7 +488,7 @@ async function confirmJoinActivity() {
 }
 
 function openQuickJoinModal(activityId) {
-    const activity = currentActivities.find(a => a.supabase_id === activityId);
+    const activity = [...currentActivities, ...myActivities].find(a => (a.supabase_id || a.id) === activityId);
     if (!activity) return;
     quickJoinActivityRef = activity;
     document.getElementById('detalii-inscriere').textContent = [
@@ -759,32 +759,35 @@ function tabelActivitati(lista, inscrieri = false) {
         const admin = !inscrieri && canManageActivity(a);
         const trecut = feedbackActivitateTrecuta(a);
         const inscris = inscrieri || isJoinedActivity(a);
-        const actiune = trecut ? 'Detalii' : inscris ? 'Înscris' : 'Înscrie-te';
+        const actiune = inscris ? 'Înscris ✓' : 'Înscrie-mă';
         const info = [...(a.departments || []), a.organiser, isMyFacilitatedActivity(a) ? 'Organizezi' : '']
             .filter(Boolean).join(' · ');
         const nr = a.participantsCount || 0;
         const feedback = inscrieri ? feedbackButonHtml(a) : feedbackRezumatHtml(a);
-        return `<tr>
-            <td class="agenda-data">${dataProgram(a)}<small>${escapeHtml(a.timeInterval)}</small></td>
-            <td class="agenda-nume"><strong>${escapeHtml(a.name)}</strong>
-                ${info ? `<small>${escapeHtml(info)}</small>` : ''}
-                ${eticheteChecklist(a)}${feedback}
-            </td>
-            <td class="agenda-loc">${escapeHtml(a.location || '—')}${a.hours ? `<small>${textOre(a.hours)}</small>` : ''}</td>
-            <td class="agenda-grup"><button type="button" onclick="showParticipants(${id})"
-                aria-label="Vezi participanții la ${escapeHtml(a.name)}">${iconita('grup')} ${nr}</button></td>
-            <td class="agenda-actiuni">
-                <button type="button" class="agenda-detalii${!trecut && !inscris ? ' agenda-inscrie' : ''}"
-                    onclick="openQuickJoinModal(${id})">${actiune}</button>
+        return `<article class="agenda-item">
+            <details>
+                <summary>
+                    <span class="agenda-data">${dataProgram(a)}${a.timeInterval ? `<small>${escapeHtml(a.timeInterval)}</small>` : ''}</span>
+                    <strong class="agenda-nume">${escapeHtml(a.name)} <span class="agenda-chevron" aria-hidden="true">⌄</span></strong>
+                </summary>
+                <div class="agenda-continut">
+                    ${a.description ? `<p>${escapeHtml(a.description)}</p>` : ''}
+                    ${a.location ? `<p>${escapeHtml(a.location)}${a.hours ? ` · ${textOre(a.hours)}` : ''}</p>` : a.hours ? `<p>${textOre(a.hours)}</p>` : ''}
+                    ${info ? `<p class="agenda-meta">${escapeHtml(info)}</p>` : ''}
+                    ${eticheteChecklist(a)}${feedback}
+                    <div class="agenda-actiuni">
+                        <button type="button" onclick="showParticipants(${id})">${nr} ${nr === 1 ? 'participant' : 'participanți'}</button>
                 ${inscrieri ? `<button type="button" onclick="deleteActivity('my', ${a.my_activity_id || a.id})">Renunță</button>` : ''}
                 ${admin ? `<button type="button" onclick="openEditActivityModal(${id})">Modifică</button>
                     <button type="button" onclick="deleteActivity('current', ${id})">Șterge</button>` : ''}
-            </td>
-        </tr>`;
+                    </div>
+                </div>
+            </details>
+            ${!trecut ? `<button type="button" class="agenda-principal${!inscris ? ' agenda-inscrie' : ''}"
+                aria-label="${escapeHtml(actiune + ' · ' + a.name)}" onclick="openQuickJoinModal(${id})">${actiune}</button>` : ''}
+        </article>`;
     });
-    return `<table class="agenda" aria-label="${inscrieri ? 'Înscrierile mele' : 'Activități'}">
-        <thead><tr><th>Data și ora</th><th>Activitate</th><th>Loc și durată</th><th>Participanți</th><th>Acțiuni</th></tr></thead>
-        <tbody>${randuri.join('')}</tbody></table>`;
+    return `<div class="agenda" aria-label="${inscrieri ? 'Înscrierile mele' : 'Activități'}">${randuri.join('')}</div>`;
 }
 
 

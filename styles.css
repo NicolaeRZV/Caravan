@@ -3416,22 +3416,32 @@ button, a, input, select, textarea, label, [role=button] { touch-action: manipul
 #current-activities-list, #my-activities-list { display: block; }
 .agenda {
     width: 100%;
-    border-collapse: collapse;
     background: white;
     text-align: left;
     font-size: .92rem;
     color: var(--ink-2);
-    table-layout: fixed;
 }
-.agenda th, .agenda td { padding: 14px 12px; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
-.agenda th { color: var(--muted); font-size: .82rem; font-weight: 600; background: var(--bg); }
-.agenda th:nth-child(2) { width: 30%; }
-.agenda th:nth-child(4) { width: 14%; }
-.agenda th:last-child, .agenda-actiuni { text-align: right; }
+.agenda-item { position: relative; border-bottom: 1px solid var(--line); }
+.agenda summary {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    align-items: center;
+    gap: 8px 16px;
+    min-height: 76px;
+    padding: 14px 130px 14px 12px;
+    cursor: pointer;
+    list-style: none;
+    overflow-wrap: anywhere;
+}
+.agenda summary::-webkit-details-marker { display: none; }
+.agenda summary:hover { background: var(--brand-50); }
+.agenda-chevron { display: inline-block; color: var(--muted); font-size: .85rem; }
+.agenda details[open] .agenda-chevron { transform: rotate(180deg); }
+.agenda-data { color: var(--muted); font-size: .84rem; }
 .agenda strong { color: var(--ink); font-size: 1rem; font-weight: 650; }
 .agenda small { display: block; color: var(--muted); font-size: .84rem; margin-top: 3px; }
 .agenda button { cursor: pointer; }
-.agenda-grup button, .agenda-actiuni button {
+.agenda-principal, .agenda-actiuni button {
     background: transparent;
     border: 0;
     color: var(--brand-700);
@@ -3441,29 +3451,23 @@ button, a, input, select, textarea, label, [role=button] { touch-action: manipul
     min-height: 40px;
     padding: 5px 8px;
 }
-.agenda-grup svg { vertical-align: middle; }
-.agenda-actiuni .agenda-inscrie { border-radius: 8px; padding: 8px 13px; background: var(--brand-700); color: white; }
+.agenda-principal { position: absolute; top: 18px; right: 12px; }
+.agenda .agenda-inscrie { border-radius: 8px; padding: 8px 13px; background: var(--brand-700); color: white; }
+.agenda-continut { padding: 0 12px 16px; overflow-wrap: anywhere; }
+.agenda-continut p { margin: 0 0 8px; white-space: pre-line; }
+.agenda-meta { color: var(--muted); font-size: .85rem; }
+.agenda-actiuni { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; }
+.agenda-actiuni button { padding-inline: 0; }
 .agenda button:hover { text-decoration: underline; }
 .agenda .activity-special-badge { display: block; white-space: normal; font-size: .8rem; }
 @media (max-width: 800px) {
-    .agenda, .agenda tbody { display: block; }
-    .agenda thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
-    .agenda tr {
-        display: grid;
-        grid-template-columns: minmax(0,1fr) auto;
-        grid-template-areas: "data grup" "nume nume" "loc actiuni";
-        align-items: center;
-        padding: 10px 12px 14px;
-        border-bottom: 1px solid var(--line);
-        gap: 4px 8px;
+    .agenda summary {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 4px;
+        padding: 14px 118px 14px 10px;
     }
-    .agenda td { padding: 0; border: 0; }
-    .agenda-data { grid-area: data; font-size: .83rem; }
-    .agenda-data small { display: inline; margin-left: 6px; }
-    .agenda-grup { grid-area: grup; text-align: right; }
-    .agenda-nume { grid-area: nume; }
-    .agenda-loc { grid-area: loc; font-size: .86rem; }
-    .agenda-actiuni { grid-area: actiuni; max-width: 145px; }
+    .agenda-data small { display: inline; margin-left: 6px; font-size: inherit; }
+    .agenda-principal { right: 10px; font-size: .82rem; }
 }
 
 #acasa .rezumat-toggle:has(.acasa-ore-aprobate) { flex-wrap: wrap; }
