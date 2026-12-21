@@ -11,7 +11,7 @@
         const rez = document.getElementById('rezumat');
         if (!rez) return;
         const minimizat = localStorage.getItem(CHEIE) !== '0';
-        rez.hidden = tabActiv() !== PRIMA_PAGINA;
+        rez.hidden = tabActiv() !== (rez.closest('#acasa') ? 'acasa' : PRIMA_PAGINA);
         rez.classList.toggle('rezumat--minimizat', minimizat);
         const btn = document.getElementById('rezumat-toggle');
         const act = document.getElementById('rezumat-actiune');

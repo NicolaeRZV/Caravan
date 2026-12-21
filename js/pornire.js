@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const user = requireAuth();
     if (!user) return;
 
-    await setupAuthUI(user);
+    const profil = await setupAuthUI(user);
 
     // Cererile care nu depind una de alta pleacă în paralel.
     const porneste = (nume) => (typeof window[nume] === 'function' ? window[nume]() : null);
@@ -11,8 +11,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         porneste('initNotite'),
         porneste('initAnunturi'),
         (async () => {
-            await Promise.all([loadData(), loadPendingPresenceApprovalsForCurrentUser()]);
+            await Promise.all([loadData(profil), loadPendingPresenceApprovalsForCurrentUser()]);
             setupTabs();
+            initAcasa(user);
             setupForms();
             renderAll();
             setDefaultDate();
@@ -201,7 +202,6 @@ function setupForms() {
 
 function renderAll() {
     renderJourney();
-    if (typeof renderSituatie === 'function') renderSituatie();
     renderQuickVolunteerHours();
     renderCurrentActivities();
     renderMyActivities();

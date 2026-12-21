@@ -81,7 +81,7 @@ async function hkIncarca() {
     const email = hkEmail();
     const [sesiuni, mele, toate, certificate] = await Promise.all([
         hkGet(`${HK_TABLE_SESIUNI}?select=*&order=data_start.desc`),
-        hkGet(`${HK_TABLE_INSCRIERI}?select=*&email=eq.${encodeURIComponent(email)}&order=creat_la.desc`),
+        isOwner ? [] : hkGet(`${HK_TABLE_INSCRIERI}?select=*&email=eq.${encodeURIComponent(email)}&order=creat_la.desc`),
         isOwner ? hkGet(`${HK_TABLE_INSCRIERI}?select=*&order=creat_la.asc`) : null,
         isOwner
             ? hkGet(`${HK_TABLE_CERTIFICATE}?select=*&order=data_emiterii.desc`)
@@ -423,11 +423,10 @@ function hkRenderFondatori() {
 }
 
 function hkRenderTot() {
-    hkRenderElev();
+    if (!isOwner) hkRenderElev();
     hkRenderFondatori();
     if (typeof renderJourney === 'function') renderJourney();
     if (typeof renderInsigne === 'function') renderInsigne();
-    if (typeof renderSituatie === 'function') renderSituatie();
 }
 
 async function hkReincarca() {

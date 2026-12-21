@@ -231,8 +231,19 @@ function renderJourney() {
     const hackathonUnlocked = eligibility.ok;
     const finished = total >= JOURNEY_GOAL_TOTAL;
     const realTotal = act + vol;
+    const progres = total / JOURNEY_GOAL_TOTAL;
     sumar.innerHTML = `
-        <span class="sumar-linie">Parcursul meu <strong>${formatHours(realTotal)}${realTotal < JOURNEY_GOAL_TOTAL ? ' / ' + JOURNEY_GOAL_TOTAL : ''} ore</strong></span>
+        <svg class="rasarit" viewBox="0 0 200 150" aria-hidden="true">
+            <g transform="translate(134 ${113 - progres * 48})" fill="#ffda54" stroke="#ffda54" stroke-width="4" stroke-linecap="round">
+                <circle r="39"/>
+                ${Array.from({length: 16}, (_, i) => `<path transform="rotate(${i * 22.5})" d="M0 -51v-8"/>`).join('')}
+            </g>
+            <path fill="#218465" d="M0 138Q90 62 200 97V150H0Z"/>
+            <path fill="#11644e" d="M0 150Q102 149 200 82V150Z"/>
+        </svg>
+        <span class="impact-label">Impactul tău</span>
+        <strong class="impact-total">${formatHours(realTotal)} <span>${realTotal === 1 ? 'oră aprobată' : 'ore aprobate'}</span></strong>
+        <span class="sumar-linie">Obiectiv <strong>${formatHours(total)} / ${JOURNEY_GOAL_TOTAL} ore</strong></span>
         <span class="sumar-bara"><span style="width:${pct(total)}"></span></span>
         <span class="sumar-ore">Activități ${formatHours(act)} · Voluntariat ${formatHours(vol)}${pending ? ' · ' + formatHours(pending) + ' în așteptare' : ''}</span>`;
     const session = getNextHackathonSession();

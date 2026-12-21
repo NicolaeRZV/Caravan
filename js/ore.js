@@ -25,24 +25,17 @@ function renderQuickVolunteerHours() {
     host.innerHTML = `
         <div class="history-box volunteer-box">
             <div class="box-header">
-                <h3>Am făcut voluntariat</h3>
-                <p class="box-subtitle">Alege unde ai fost și câte ore ai făcut. Fondatorii aprobă orele. Poți trimite de mai multe ori.</p>
+                <h3>Adaugă ore de voluntariat</h3>
+                <p class="box-subtitle">Orele se adaugă la progres după aprobare.</p>
             </div>
             <form id="quick-vol-form" novalidate>
                 <div class="form-group">
-                    <label>Locul</label>
-                    <div class="place-options" role="radiogroup" aria-label="Locul de voluntariat">
-                        ${VOLUNTEER_PLACES.map((place, i) => `
-                            <label class="place-option">
-                                <input type="radio" name="quick-vol-place" value="${escapeHtml(place)}" ${i === 0 ? 'checked' : ''}>
-                                <span>${escapeHtml(place)}</span>
-                            </label>
-                        `).join('')}
-                        <label class="place-option">
-                            <input type="radio" name="quick-vol-place" value="${VOLUNTEER_PLACE_OTHER}">
-                            <span>Altele…</span>
-                        </label>
-                    </div>
+                    <label for="quick-vol-place">Locul</label>
+                    <select id="quick-vol-place" name="quick-vol-place" required>
+                        <option value="">Alege locul</option>
+                        ${VOLUNTEER_PLACES.map(place => `<option>${escapeHtml(place)}</option>`).join('')}
+                        <option value="${VOLUNTEER_PLACE_OTHER}">Alt loc…</option>
+                    </select>
                 </div>
                 <div class="form-group" id="quick-vol-other-wrap" hidden>
                     <label for="quick-vol-other">Unde ai făcut voluntariat?</label>
@@ -52,6 +45,10 @@ function renderQuickVolunteerHours() {
                     <div class="form-group">
                         <label for="quick-vol-date">Data voluntariatului</label>
                         <input id="quick-vol-date" type="date" required>
+                        <div class="date-rapide">
+                            <button type="button" data-zile="0">Azi</button>
+                            <button type="button" data-zile="1">Ieri</button>
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="quick-vol-type">Tip</label>
@@ -62,10 +59,14 @@ function renderQuickVolunteerHours() {
                     </div>
                     <div class="form-group">
                         <label for="quick-vol-hours">Ore</label>
-                        <input id="quick-vol-hours" type="number" step="0.5" min="0.5" max="24" placeholder="ex.: 2" inputmode="decimal">
+                        <div class="pas-ore">
+                            <button type="button" data-pas-ore="-1" aria-label="Scade o jumătate de oră">−</button>
+                            <input id="quick-vol-hours" type="number" step="0.5" min="0.5" max="24" value="1" inputmode="decimal">
+                            <button type="button" data-pas-ore="1" aria-label="Adaugă o jumătate de oră">+</button>
+                        </div>
                     </div>
                 </div>
-                <button type="submit" class="submit-btn" id="quick-vol-submit" style="max-width: 280px;">
+                <button type="submit" class="submit-btn" id="quick-vol-submit">
                     <span>Trimite spre aprobare</span>
                 </button>
                 <div id="quick-vol-hint" class="form-hint" role="status"></div>
@@ -80,13 +81,29 @@ function renderQuickVolunteerHours() {
     `;
 
     const dateInput = document.getElementById('quick-vol-date');
-    if (dateInput) {
-        const today = new Date();
-        const iso = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-        dateInput.max = iso;
-        dateInput.value = iso;
+    dateInput.max = dateInput.value = ziuaDeAzi();
+    const zile = host.querySelectorAll('[data-zile]');
+    function marcheazaData() {
+        for (const b of zile) b.setAttribute('aria-pressed', b.dataset.data === dateInput.value);
     }
-    loadMyVolunteeringHistory();
+    for (const b of zile) {
+        const d = new Date(dateInput.max + 'T12:00:00');
+        d.setDate(d.getDate() - Number(b.dataset.zile));
+        b.dataset.data = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        b.onclick = () => {
+            dateInput.value = b.dataset.data;
+            marcheazaData();
+        };
+    }
+    dateInput.addEventListener('input', marcheazaData);
+    marcheazaData();
+    const ore = host.querySelector('#quick-vol-hours');
+    host.querySelectorAll('[data-pas-ore]').forEach(b => {
+        b.onclick = () => Number(b.dataset.pasOre) > 0 ? ore.stepUp() : ore.stepDown();
+    });
+    if (document.getElementById('total-hours').dataset.oreArata === 'voluntariat') {
+        loadMyVolunteeringHistory();
+    }
 
     const form = document.getElementById('quick-vol-form');
     const otherWrap = document.getElementById('quick-vol-other-wrap');
@@ -94,11 +111,11 @@ function renderQuickVolunteerHours() {
     const hint = document.getElementById('quick-vol-hint');
     if (!form) return;
 
-    const selectedPlace = () => (form.querySelector('input[name="quick-vol-place"]:checked') || {}).value || '';
+    const placeInput = document.getElementById('quick-vol-place');
 
     form.addEventListener('change', (e) => {
         if (e.target.name !== 'quick-vol-place') return;
-        const isOther = selectedPlace() === VOLUNTEER_PLACE_OTHER;
+        const isOther = placeInput.value === VOLUNTEER_PLACE_OTHER;
         otherWrap.hidden = !isOther;
         if (isOther) otherInput.focus();
     });
@@ -108,7 +125,7 @@ function renderQuickVolunteerHours() {
         const type = (document.getElementById('quick-vol-type')?.value || '').trim();
         const hours = Number(document.getElementById('quick-vol-hours')?.value || 0);
         const dateIso = (dateInput?.value || '').trim();
-        let place = selectedPlace();
+        let place = placeInput.value;
         hint.classList.remove('form-hint--error', 'form-hint--ok');
 
         if (place === VOLUNTEER_PLACE_OTHER) {
@@ -120,7 +137,13 @@ function renderQuickVolunteerHours() {
                 return;
             }
         }
-        if (!type || !place) return;
+        if (!place) {
+            hint.textContent = 'Alege locul în care ai făcut voluntariat.';
+            hint.classList.add('form-hint--error');
+            placeInput.focus();
+            return;
+        }
+        if (!type) return;
         if (!dateIso) {
             hint.textContent = 'Alege data la care ai făcut voluntariat.';
             hint.classList.add('form-hint--error');
@@ -162,30 +185,33 @@ const PARTICIPATION_STATUS_LABELS = {
 
 async function loadMyVolunteeringHistory() {
     const list = document.getElementById('vol-history-list');
-    if (!list) return;
+    if (!list || list.dataset.incarcat) return;
     const user = getCurrentUser();
     const email = (user && user.email) ? user.email.trim().toLowerCase() : '';
     if (!email) return;
 
+    list.dataset.incarcat = '1';
     let rows = [];
     try {
         const res = await supaFetch(
             `${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*&VolunteerEmail=eq.${encodeURIComponent(email)}&ActivityId=is.null&order=id.desc&limit=50`,
             { method: 'GET', headers: { 'Content-Type': 'application/json' } }
         );
-        if (res.ok) rows = (await res.json()).filter(isVolunteeringEntry);
+        if (!res.ok) throw new Error(String(res.status));
+        rows = (await res.json()).filter(isVolunteeringEntry);
     } catch (err) {
-        console.error('Error loading volunteering history', err);
-    }
-
-    const target = document.getElementById('vol-history-list');
-    if (!target) return;
-    if (!rows.length) {
-        target.innerHTML = '<div class="vol-history-empty">Nu ai trimis încă ore de voluntariat.</div>';
+        delete list.dataset.incarcat;
+        list.textContent = 'Istoricul nu s-a încărcat. Redeschide secțiunea pentru a reîncerca.';
         return;
     }
 
-    target.innerHTML = rows.map(row => {
+    if (!list.isConnected) return;
+    if (!rows.length) {
+        list.innerHTML = '<div class="vol-history-empty">Nu ai trimis încă ore de voluntariat.</div>';
+        return;
+    }
+
+    list.innerHTML = rows.map(row => {
         const parts = String(row.ActivityName || '').split(' · ');
         const type = (parts[0] || '').replace('Voluntariat ', '');
         const place = parts[1] || 'Loc nespecificat';
@@ -334,25 +360,31 @@ async function markVolunteerNoShow(participationId) {
 }
 
 let myHourRequests = null;
-let myHourRequestsLoading = false;
+let versiuneOre = 0;
+let versiuneInCurs = null;
 
 async function loadMyHourRequests() {
     const email = (getCurrentUser()?.email || '').trim().toLowerCase();
-    if (!email || myHourRequestsLoading) return;
-    myHourRequestsLoading = true;
+    const versiune = versiuneOre;
+    if (!email || versiuneInCurs === versiune) return;
+    versiuneInCurs = versiune;
     try {
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*&VolunteerEmail=eq.${encodeURIComponent(email)}&Status=in.(Approved,Pending,Declined)&order=id.desc&limit=500`, {
             method: 'GET',
             headers: { 'Content-Type': 'application/json' },
         });
-        myHourRequests = res.ok
-            ? (await res.json()).filter(r => r.Status !== 'Declined' || esteAbsenta(r))
-            : [];
-    } catch (e) {
-        console.error('Detalii ore: încărcare eșuată', e);
-        myHourRequests = [];
+        if (!res.ok) throw new Error(String(res.status));
+        const rows = await res.json();
+        if (versiune !== versiuneOre) return;
+        myHourRequests = rows.filter(r => r.Status !== 'Declined' || esteAbsenta(r));
+    } catch (err) {
+        if (versiune === versiuneOre) {
+            document.getElementById('hours-breakdown').textContent =
+                'Detaliile nu s-au încărcat. Redeschide secțiunea pentru a reîncerca.';
+        }
+        return;
     } finally {
-        myHourRequestsLoading = false;
+        if (versiuneInCurs === versiune) versiuneInCurs = null;
     }
     renderTotalHours();
 }
@@ -447,7 +479,7 @@ function renderTotalHours() {
 
     if (myHourRequests === null) {
         breakdown.innerHTML = '<div class="empty-state"><p>Se încarcă orele…</p></div>';
-        loadMyHourRequests();
+        if (document.getElementById('total-hours').dataset.oreArata === 'detalii') loadMyHourRequests();
         return;
     }
     if (myHourRequests.length === 0) {
@@ -501,13 +533,21 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
         </div>`;
 }
 
-async function loadCurrentVolunteerHoursFromSupabase() {
+function aplicaOreProfil(row) {
     myHourRequests = null;
+    versiuneOre++;
+    currentVolunteerHoursApproved = Number(row?.OreVoluntariat || 0);
+    currentVolunteerHoursPending = Number(row?.OreNeaprobate || 0);
+    currentVolunteerHoursPendingV2 = Number(row?.OreNeaprobateV2 || 0);
+    currentVolunteerHoursApprovedV2 = Number(row?.OreAprobateV2 || 0);
+}
+
+async function loadCurrentVolunteerHoursFromSupabase() {
     const user = getCurrentUser();
     const email = (user && user.email) ? user.email.trim() : '';
     if (!email) return;
     try {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=id,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -516,10 +556,7 @@ async function loadCurrentVolunteerHoursFromSupabase() {
         if (!res.ok) return;
         const rows = await res.json();
         const row = rows && rows[0] ? rows[0] : null;
-        currentVolunteerHoursApproved = Number(row?.OreVoluntariat || 0);
-        currentVolunteerHoursPending = Number(row?.OreNeaprobate || 0);
-        currentVolunteerHoursPendingV2 = Number(row?.OreNeaprobateV2 || 0);
-        currentVolunteerHoursApprovedV2 = Number(row?.OreAprobateV2 || 0);
+        aplicaOreProfil(row);
     } catch (err) {
         console.error('Error loading current volunteer hours', err);
     }

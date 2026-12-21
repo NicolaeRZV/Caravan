@@ -1,11 +1,11 @@
-async function loadData() {
+async function loadData(profil) {
     const savedJoinedIds = localStorage.getItem('ausf_joinedActivityIds');
     if (savedJoinedIds) joinedActivityIds = JSON.parse(savedJoinedIds);
 
     await Promise.all([
         loadActivitiesFromSupabase(),
         loadChecklistFromSupabase(),
-        loadCurrentVolunteerHoursFromSupabase()
+        profil === undefined ? loadCurrentVolunteerHoursFromSupabase() : aplicaOreProfil(profil)
     ]);
 
     if (isOwner) {

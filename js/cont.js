@@ -26,7 +26,7 @@ async function citesteProfilul() {
     const email = (user && user.email) ? user.email.trim() : '';
     if (!email) return null;
     try {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=Disponibilitate,Departament,DepartamenteSef,Privilegii`, { method: 'GET' });
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_VOLUNTEER_TABLE}?Email=eq.${encodeURIComponent(email)}&select=Disponibilitate,Departament,DepartamenteSef,Privilegii,OreVoluntariat,OreNeaprobate,OreNeaprobateV2,OreAprobateV2`, { method: 'GET' });
         if (!res.ok) return undefined;
         const rows = await res.json();
         return rows && rows[0] ? rows[0] : null;
@@ -84,6 +84,7 @@ async function setupAuthUI(user) {
 
     setupProfilePanel();
     await loadMyVolunteerProfile(profil);
+    return profil;
 }
 
 let profilePanelInitialized = false;

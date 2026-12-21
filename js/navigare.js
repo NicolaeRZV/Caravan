@@ -7,11 +7,12 @@
 
 (function () {
     const GRUP = {
+        'acasa': 'acasa',
         'conturi': 'admin',
         'current-activities': 'activitati',
         'my-activities': 'activitati',
         'my-activitys': 'activitati',
-        'total-hours': 'parcurs',
+        'total-hours': 'ore',
         'checklist': 'parcurs',
         'hackathon': 'parcurs',
         'payments': 'cotizatie',
@@ -85,6 +86,7 @@
             ? permise[0]
             : (permise.find(b => b.getAttribute('data-tab') === ultimul[grup]) || permise[0]);
         if (tinta) tinta.click();
+        if (grup === 'ore') document.querySelector('[data-ore-sectiune="ore"]').click();
         actualizeaza();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -126,6 +128,26 @@
         actualizeaza();
     });
 
+    window.initAcasa = function (user) {
+        if (isOwner || isFacilitator) return;
+        const nume = getUserDisplayName(user);
+        document.getElementById('salut-elev').textContent = nume && !nume.includes('@')
+            ? `Bună, ${nume.split(/\s+/)[0]}!` : 'Bun venit!';
+        document.getElementById('acasa-progres').prepend(document.getElementById('rezumat'));
+        document.getElementById('acasa-program').prepend(document.getElementById('program-urmator'));
+        document.getElementById('acasa').append(document.getElementById('anunturi'));
+        document.getElementById('adauga-ore').onclick = () => {
+            deschideGrup('ore');
+            document.querySelector('[data-ore-sectiune="voluntariat"]').click();
+        };
+        document.getElementById('vezi-program').onclick = () => deschideGrup('activitati');
+        const acasa = document.querySelector('[data-tab="acasa"]');
+        acasa.style.display = '';
+        if (document.querySelector('[data-tab="current-activities"].active')) acasa.click();
+        actualizeaza();
+        actualizeazaRezumat();
+    };
+
     window.actualizeazaNavigarea = actualizeaza;
 })();
 
@@ -135,6 +157,8 @@ document.getElementById('ore-sectiuni')?.addEventListener('click', (e) => {
     if (!b) return;
     const sectiune = b.dataset.oreSectiune;
     document.getElementById('total-hours').dataset.oreArata = sectiune;
+    if (sectiune === 'voluntariat') loadMyVolunteeringHistory();
+    if (sectiune === 'detalii') renderTotalHours();
     b.parentElement.querySelectorAll('[data-ore-sectiune]').forEach(x => {
         const activ = x === b;
         x.classList.toggle('activ', activ);

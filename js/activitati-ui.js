@@ -743,6 +743,25 @@ function renderCurrentActivities() {
             <strong>${escapeHtml(urmatoarea.name)}</strong>${escapeHtml(oraLoc)}</span><span aria-hidden="true">›</span>`;
         buton.onclick = () => goToTab(isFacilitator ? 'participanti' : 'my-activities');
     }
+    if (!isOwner && !isFacilitator) {
+        const lista = document.getElementById('acasa-lista');
+        const viitoare = program.filter(a => !trecute.has(a) && a !== urmatoarea).slice(0, 3);
+        lista.replaceChildren();
+        if (!viitoare.length) lista.textContent = 'Momentan nu sunt alte activități programate.';
+        for (const a of viitoare) {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'acasa-eveniment';
+            const data = new Date(a.date.slice(0, 10) + 'T12:00:00');
+            const detalii = [a.timeInterval, a.location, isJoinedActivity(a) ? 'Înscris' : ''].filter(Boolean);
+            item.innerHTML = `
+                <span class="acasa-data"><b>${data.getDate()}</b>${RO_MONTHS[data.getMonth()]?.slice(0, 3) || ''}</span>
+                <span><strong>${escapeHtml(a.name)}</strong>${escapeHtml(detalii.join(' · '))}</span>
+                <span aria-hidden="true">›</span>`;
+            item.onclick = () => openQuickJoinModal(a.supabase_id);
+            lista.append(item);
+        }
+    }
     const organizez = document.querySelector('[data-tab="my-activitys"]');
     organizez.classList.toggle('fara-prezente', !isOwner && !isFacilitator && !pendingPresenceApprovalsForIncharge.length && !organizez.classList.contains('active'));
 

@@ -1,8 +1,3 @@
-let situatieParticipari = [];
-let situatieParticipariIncarcate = false;
-let participantiLista = [];
-let participantiIndisponibil = false;
-let participantDeschis = null;
 let checklistBifareInCurs = false;
 let participantiiMei = [];
 let participantiiMeiIndisponibil = false;
@@ -14,123 +9,6 @@ function esteFacilitator() {
 function emailulMeu() {
     const user = getCurrentUser();
     return (user && user.email) ? user.email.trim().toLowerCase() : '';
-}
-
-async function incarcaSituatieParticipari() {
-    const email = emailulMeu();
-    if (!email || isOwner) return;
-    try {
-        const res = await supaFetch(
-            `${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*&VolunteerEmail=eq.${encodeURIComponent(email)}&Status=eq.Approved&order=id.desc&limit=500`,
-            { method: 'GET', headers: { 'Content-Type': 'application/json' } }
-        );
-        if (res.ok) {
-            situatieParticipari = await res.json();
-            situatieParticipariIncarcate = true;
-        }
-    } catch (err) {
-        console.error('Error loading approved participations', err);
-    }
-}
-
-function situatieDataRand(row) {
-    if (row[PARTICIPATION_DATE_COLUMN]) return row[PARTICIPATION_DATE_COLUMN];
-    const act = row.ActivityId != null
-        ? (currentActivities || []).find(a => String(a.supabase_id ?? a.id) === String(row.ActivityId))
-        : null;
-    if (act && act.date) return act.date;
-    return row.created_at || null;
-}
-
-function situatieRanduri() {
-    const randuri = (situatieParticipari || []).map(row => {
-        const voluntariat = typeof isVolunteeringEntry === 'function' && isVolunteeringEntry(row);
-        const nume = String(row.ActivityName || 'Activitate').split(' · ').slice(0, 2).join(' · ');
-        return {
-            nume,
-            tip: voluntariat ? 'Voluntariat' : 'Activitate',
-            data: situatieDataRand(row),
-            ore: Number(row.Hours || 0)
-        };
-    });
-    if (typeof hkInscrierileMele !== 'undefined') {
-        (hkInscrierileMele || []).filter(i => i.status === 'Finalizat' && Number(i.ore_aprobate) > 0).forEach(i => {
-            const sesiune = (typeof hkSesiuni !== 'undefined' ? hkSesiuni : []).find(s => s.id === i.hackathon_id);
-            randuri.push({
-                nume: sesiune ? sesiune.nume : 'Hackathon',
-                tip: 'Hackathon',
-                data: i.finalizat_la || (sesiune && sesiune.data_sfarsit) || null,
-                ore: Number(i.ore_aprobate)
-            });
-        });
-    }
-    randuri.sort((a, b) => String(b.data || '').localeCompare(String(a.data || '')));
-    return randuri;
-}
-
-function situatieCotizatie() {
-    if (typeof cotSituatie !== 'function') return null;
-    if (typeof cotizatieIndisponibila !== 'undefined' && cotizatieIndisponibila) return null;
-    const s = cotSituatie(typeof cotizatiiMele !== 'undefined' ? cotizatiiMele : []);
-    const clasa = s.tip === 'lazi' ? 'ok' : (s.tip === 'restant' ? 'rau' : 'neutru');
-    let text = cotSituatieText(s);
-    if (s.tip === 'niciuna') text = 'Nicio plată confirmată încă';
-    return { clasa, text, inVerificare: s.inVerificare };
-}
-
-function renderSituatie() {
-    const host = document.getElementById('situatie');
-    if (!host) return;
-    if (isOwner) { host.innerHTML = ''; return; }
-
-    const act = Math.max(0, Number(currentVolunteerHoursApproved || 0));
-    const vol = Math.max(0, Number(currentVolunteerHoursApprovedV2 || 0));
-    const pending = Math.max(0, Number(currentVolunteerHoursPending || 0) + Number(currentVolunteerHoursPendingV2 || 0));
-    const total = act + vol;
-    const cot = situatieCotizatie();
-    const randuri = situatieRanduri();
-    const extins = host.dataset.extins === '1';
-    const vizibile = extins ? randuri : randuri.slice(0, 5);
-
-    const lista = !situatieParticipariIncarcate
-        ? '<div class="sit-gol">Se încarcă participările…</div>'
-        : (randuri.length === 0
-            ? '<div class="sit-gol">Nu ai încă ore aprobate. Înscrie-te la o activitate ca să începi!</div>'
-            : `<ul class="sit-lista">${vizibile.map(r => `
-                <li>
-                    <span class="sit-tip sit-tip-${r.tip.toLowerCase()}">${r.tip}</span>
-                    <span class="sit-nume">${escapeHtml(r.nume)}</span>
-                    <span class="sit-data">${r.data ? escapeHtml(formatShortDate(r.data)) : '—'}</span>
-                    <span class="sit-ore">${formatHours(r.ore)} h</span>
-                </li>`).join('')}</ul>
-               ${randuri.length > 5 ? `<button type="button" class="sit-mai-mult" data-sit="extinde">${extins ? 'Arată mai puține' : `Arată toate (${randuri.length})`}</button>` : ''}`);
-
-    host.innerHTML = `
-        <div class="sit-head">
-            <h2>Situația mea</h2>
-        </div>
-        <div class="sit-cifre">
-            <div class="sit-cifra">
-                <span class="sit-val">${formatHours(total)}</span>
-                <span class="sit-et">ore aprobate</span>
-                <span class="sit-det">${formatHours(act)} activități · ${formatHours(vol)} voluntariat</span>
-            </div>
-            <div class="sit-cifra">
-                <span class="sit-val">${formatHours(pending)}</span>
-                <span class="sit-et">ore în așteptare</span>
-                <span class="sit-det">se adaugă după aprobare</span>
-            </div>
-            <button type="button" class="sit-cifra sit-cot sit-cot-${cot ? cot.clasa : 'neutru'}" data-sit="cotizatie">
-                <span class="sit-val">${cot ? (cot.clasa === 'ok' ? 'La zi' : (cot.clasa === 'rau' ? 'Restanță' : '—')) : '—'}</span>
-                <span class="sit-et">cotizația</span>
-                <span class="sit-det">${cot ? escapeHtml(cot.text) + (cot.inVerificare ? ' · o plată în verificare' : '') : 'Indisponibilă momentan'}</span>
-            </button>
-        </div>
-        <div class="sit-sub">
-            <h3>Orele la care am participat</h3>
-            ${lista}
-        </div>
-    `;
 }
 
 function listaDinText(text) {
@@ -227,84 +105,6 @@ async function comutaBifaChecklist(id) {
     }
 }
 
-async function incarcaParticipanti() {
-    try {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/rpc/ausf_participanti_lista`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: '{}'
-        });
-        if (!res.ok) {
-            const text = await res.text();
-            if (res.status === 404 || /PGRST202|Could not find the function/i.test(text)) participantiIndisponibil = true;
-            console.error('Participants list failed', res.status, text);
-            participantiLista = [];
-            return;
-        }
-        participantiIndisponibil = false;
-        participantiLista = (await res.json())
-            .filter(p => (p.privilegii || '').trim() !== 'Owner')
-            .sort((a, b) => (a.nume || a.email || '').localeCompare(b.nume || b.email || '', 'ro'));
-    } catch (err) {
-        console.error('Participants list failed', err);
-        participantiLista = [];
-    }
-}
-
-function stareChecklistPentru(email) {
-    const e = (email || '').toLowerCase();
-    return (checklistActivities || []).map(item => {
-        const gata = (item.finishedList || []).some(x => x.toLowerCase() === e);
-        const inLucru = !gata && (item.inProgressList || []).some(x => x.toLowerCase() === e);
-        return { nume: item.name, gata, inLucru, necesita2: item.required2 };
-    });
-}
-
-function renderParticipanti() {
-    const host = document.getElementById('participanti-lista');
-    if (!host) return;
-    if (participantiIndisponibil) {
-        host.innerHTML = '<div class="empty-state"><p>Lista va apărea după ce fondatorii activează funcția în Supabase (pasul 10 din ghid).</p></div>';
-        return;
-    }
-    const q = (document.getElementById('participanti-cauta')?.value || '').trim().toLowerCase();
-    const total = (checklistActivities || []).length;
-    const lista = participantiLista.filter(p =>
-        !q || (p.nume || '').toLowerCase().includes(q) || (p.email || '').toLowerCase().includes(q));
-
-    if (!lista.length) {
-        host.innerHTML = `<div class="empty-state"><p>${q ? 'Niciun participant găsit.' : 'Nu există participanți încă.'}</p></div>`;
-        return;
-    }
-
-    host.innerHTML = lista.map(p => {
-        const stare = stareChecklistPentru(p.email);
-        const gata = stare.filter(s => s.gata).length;
-        const deschis = participantDeschis === (p.email || '').toLowerCase();
-        const pct = total ? Math.round(gata / total * 100) : 0;
-        return `
-            <div class="part-card${deschis ? ' deschis' : ''}">
-                <button type="button" class="part-head" data-part="${escapeHtml((p.email || '').toLowerCase())}" aria-expanded="${deschis}">
-                    <span class="part-avatar">${escapeHtml(getInitials(p.nume || p.email || '?'))}</span>
-                    <span class="part-info">
-                        <span class="part-nume">${escapeHtml(p.nume || p.email || '')}</span>
-                        <span class="part-rang">${escapeHtml(p.privilegii || 'Voluntar')}</span>
-                    </span>
-                    <span class="part-progres">
-                        <span class="part-bar"><span style="width:${pct}%"></span></span>
-                        <span class="part-nr">${gata}/${total}</span>
-                    </span>
-                </button>
-                ${deschis ? `<ul class="part-sarcini">${stare.map(s => `
-                    <li class="${s.gata ? 'gata' : (s.inLucru ? 'in-lucru' : '')}">
-                        <i class="part-bifa${s.gata ? ' part-bifa--gata' : (s.inLucru ? ' part-bifa--jumatate' : '')}" aria-label="${s.gata ? 'terminat' : (s.inLucru ? '1 din 2' : 'nebifat')}"></i>
-                        <span>${escapeHtml(s.nume || '')}</span>
-                        ${s.necesita2 ? `<span class="checklist-badge">${s.inLucru ? '1/2' : '2×'}</span>` : ''}
-                    </li>`).join('') || '<li>Checklistul este gol.</li>'}</ul>` : ''}
-            </div>`;
-    }).join('');
-}
-
 async function incarcaParticipantiiMei() {
     try {
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/rpc/ausf_participantii_mei`, {
@@ -343,21 +143,13 @@ function linkTelefon(tel) {
     return `<a class="fac-tel" href="tel:${escapeHtml(cifre)}">${iconita('telefon')}${escapeHtml(t)}</a>`;
 }
 
-// Secțiunea aleasă în tab-ul Participanți: „viitoare”, „trecute” sau „checklist”.
+// Secțiunea aleasă în tab-ul Participanți: „viitoare” sau „trecute”.
 let facSectiune = 'viitoare';
 let facDeschise = null; // id-urile activităților deschise (null = încă nealese)
 
 function aplicaSectiuneaFac() {
     const bara = document.getElementById('fac-sectiuni');
     const acts = document.getElementById('fac-activitati');
-    const check = document.getElementById('fac-checklist');
-    if (!esteFacilitator()) {
-        // fondatorii văd aici doar checklistul elevilor
-        if (bara) bara.hidden = true;
-        if (acts) acts.hidden = true;
-        if (check) check.hidden = false;
-        return;
-    }
     if (bara) {
         bara.hidden = false;
         bara.querySelectorAll('[data-fac-sectiune]').forEach(b => {
@@ -367,7 +159,6 @@ function aplicaSectiuneaFac() {
         });
     }
     if (acts) acts.hidden = false;
-    if (check) check.hidden = !isOwner; // checklistul elevilor îl văd doar fondatorii
 }
 
 function renderActivitatileMele() {
@@ -493,8 +284,7 @@ async function initSituatie() {
         const b = e.target.closest('[data-fac-sectiune]');
         if (!b) return;
         facSectiune = b.dataset.facSectiune;
-        if (facSectiune === 'checklist') aplicaSectiuneaFac();
-        else renderActivitatileMele();
+        renderActivitatileMele();
     });
     document.getElementById('fac-activitati')?.addEventListener('click', (e) => {
         const cap = e.target.closest('[data-fac-deschide]');
@@ -514,17 +304,6 @@ async function initSituatie() {
         if (copiaza) copiazaTelefoanele(copiaza, a);
         else descarcaTabelulActivitatii(a);
     });
-    const sit = document.getElementById('situatie');
-    sit?.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-sit]');
-        if (!btn) return;
-        if (btn.dataset.sit === 'extinde') {
-            sit.dataset.extins = sit.dataset.extins === '1' ? '0' : '1';
-            renderSituatie();
-        }
-        if (btn.dataset.sit === 'cotizatie') goToTab('payments');
-    });
-
     document.getElementById('checklist-list')?.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-bifa]');
         if (btn) comutaBifaChecklist(btn.dataset.bifa);
@@ -535,18 +314,8 @@ async function initSituatie() {
     document.querySelectorAll('.facilitator-only').forEach(el => {
         el.style.display = poateVedea ? '' : 'none';
     });
-    if (esteFacilitator()) {
+    if (poateVedea) {
         await incarcaParticipantiiMei();
         renderActivitatileMele();
-    }
-    if (poateVedea) {
-        aplicaSectiuneaFac();
-        const capText = document.getElementById('fac-cap-text');
-        if (capText && !esteFacilitator()) capText.textContent = 'Ce a bifat fiecare elev în checklist.';
-    }
-
-    if (!isOwner) {
-        await incarcaSituatieParticipari();
-        renderSituatie();
     }
 }
