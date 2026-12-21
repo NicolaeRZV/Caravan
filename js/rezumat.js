@@ -28,7 +28,6 @@
                 actualizeaza();
             });
         }
-        document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => setTimeout(actualizeaza, 0)));
         actualizeaza();
     });
 

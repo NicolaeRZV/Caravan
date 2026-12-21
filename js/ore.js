@@ -26,7 +26,7 @@ function renderQuickVolunteerHours() {
         <div class="history-box volunteer-box">
             <div class="box-header">
                 <h3>Adaugă ore de voluntariat</h3>
-                <p class="box-subtitle">Orele se adaugă la progres după aprobare.</p>
+
             </div>
             <form id="quick-vol-form" novalidate>
                 <div class="form-group">
@@ -499,7 +499,8 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
     const activitati = Math.max(0, normalApproved);
     const voluntariat = Math.max(0, v2Approved);
     const total = activitati + voluntariat;
-    const progres = Math.min(100, total / JOURNEY_GOAL_TOTAL * 100);
+    const obiectiv = progresObiectiv(activitati, voluntariat);
+    const progres = obiectiv / JOURNEY_GOAL_TOTAL * 100;
 
     function bara(titlu, ore, obiectiv, culoare) {
         return `<div>
@@ -512,23 +513,29 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
 
     host.innerHTML = `
         <div class="hours-circles">
-            <div class="hours-circles-visual">
+            <div class="bilant">
+                <div>
+                    <div class="impact-label">Ore aprobate</div>
+                    <strong class="impact-total">${formatHours(total)}</strong>
+                    <span>${textOre(pendingTotal)} în așteptare</span>
+                </div>
+                <div class="hours-circles-visual">
                 <svg class="hours-circles-svg" viewBox="0 0 120 120" aria-hidden="true">
                     <circle class="hours-circles-ring-track" cx="60" cy="60" r="52" stroke-width="8"></circle>
                     <circle class="hours-circles-ring" cx="60" cy="60" r="52" stroke-width="8"
-                        stroke="var(--brand)" pathLength="100" stroke-dasharray="${progres} 100"
+                        stroke="var(--sun)" pathLength="100" stroke-dasharray="${progres} 100"
                         opacity="${progres ? 1 : 0}"></circle>
                 </svg>
                 <div class="hours-circles-center">
-                    <strong>${formatHours(total)}</strong>
-                    <span>ore aprobate</span>
-                    <span>Obiectiv · ${JOURNEY_GOAL_TOTAL} ore</span>
+                    <strong>${formatHours(obiectiv)}</strong>
+                    <span>din ${JOURNEY_GOAL_TOTAL} ore</span>
+                </div>
                 </div>
             </div>
             <div class="ore-categorii">
                 ${bara('Activități', activitati, JOURNEY_GOAL_ACTIVITIES, '--c-activitati')}
                 ${bara('Voluntariat', voluntariat, JOURNEY_GOAL_VOLUNTEERING, '--c-voluntariat')}
-                <div class="ore-rand ore-asteptare">În așteptare<strong>${formatHours(pendingTotal)} ${pendingTotal === 1 ? 'oră' : 'ore'}</strong></div>
+
             </div>
         </div>`;
 }

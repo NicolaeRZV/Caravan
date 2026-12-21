@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         (async () => {
             await Promise.all([loadData(profil), loadPendingPresenceApprovalsForCurrentUser()]);
             setupTabs();
-            initAcasa(user);
+            initAcasa();
             setupForms();
             renderAll();
             setDefaultDate();
@@ -61,11 +61,9 @@ function setupTabs() {
             if (targetEl) targetEl.classList.add('active');
             syncAria(button);
 
-            try {
-                button.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-            } catch (e) {
-                button.scrollIntoView();
-            }
+            actualizeazaNavigarea();
+            actualizeazaRezumat();
+            window.scrollTo({ top: 0, behavior: 'instant' });
         });
 
         button.addEventListener('keydown', (e) => {

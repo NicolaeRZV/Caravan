@@ -464,13 +464,13 @@ function cotRenderSituatie() {
     const el = document.getElementById('cotizatie-status');
     if (!el) return;
     if (cotizatieIndisponibila) {
-        el.className = 'cotizatie-status cotizatie-status--niciuna';
-        el.innerHTML = '<strong>Cotizația nu este încă activată.</strong> Un fondator trebuie să ruleze fișierul supabase/cotizatii.sql (vezi GHID-SUPABASE.md).';
+        el.className = 'cotizatie-status not-owner cotizatie-status--niciuna';
+        el.innerHTML = '<strong>Cotizația nu este încă activată.</strong> ';
         return;
     }
     const s = cotSituatie(cotizatiiMele);
-    el.className = `cotizatie-status cotizatie-status--${s.tip}`;
-    el.innerHTML = `<div><strong>${escapeHtml(cotSituatieText(s))}</strong>
+    el.className = `cotizatie-status not-owner cotizatie-status--${s.tip}`;
+    el.innerHTML = `<div><span class="impact-label">300 lei · 3 luni</span><strong>${escapeHtml(cotSituatieText(s))}</strong>
         ${s.inVerificare ? '<div class="cotizatie-status-sub">Ai o plată în verificare.</div>' : ''}</div>`;
 }
 

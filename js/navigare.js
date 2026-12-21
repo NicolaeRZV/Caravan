@@ -1,10 +1,3 @@
-// =====================================================================
-//  Navigarea pe grupuri
-//  • jos (pe telefon) sau sus (pe calculator): 3–4 butoane mari;
-//  • sub ele, butoanele mici ale grupului ales (vechile tab-uri).
-//  Vechile tab-uri rămân sursa adevărului: goToTab(...) merge ca înainte.
-// =====================================================================
-
 (function () {
     const GRUP = {
         'acasa': 'acasa',
@@ -43,6 +36,21 @@
         const tab = activ ? activ.getAttribute('data-tab') : 'current-activities';
         const grup = GRUP[tab] || 'activitati';
         ultimul[grup] = tab;
+        const nume = document.getElementById('user-name').textContent.trim();
+        const titluri = {
+            acasa: nume && !nume.includes('@') ? `Bună, ${nume.split(/\s+/)[0]}!` : 'Bun venit!',
+            activitati: 'Activități',
+            ore: 'Orele mele',
+            parcurs: isOwner ? 'Hackathon și certificate' : 'Parcursul meu',
+            cotizatie: isOwner ? 'Cotizații' : 'Cotizația mea',
+            admin: isOwner ? 'Administrare' : 'Participanți'
+        };
+        document.getElementById('page-title').textContent = titluri[grup];
+        const azi = document.getElementById('today');
+        azi.hidden = grup !== 'acasa';
+        azi.dateTime = ziuaDeAzi();
+        azi.textContent = new Date().toLocaleDateString('ro-RO', {weekday:'long', day:'numeric', month:'long'});
+        document.getElementById('page-heading').hidden = grup === 'activitati' && tab === 'my-activities' && isOwner;
 
         document.querySelectorAll('.nav-grup').forEach(g => {
             const are = permise.some(b => GRUP[b.getAttribute('data-tab')] === g.dataset.grup);
@@ -128,11 +136,8 @@
         actualizeaza();
     });
 
-    window.initAcasa = function (user) {
+    window.initAcasa = function () {
         if (isOwner || isFacilitator) return;
-        const nume = getUserDisplayName(user);
-        document.getElementById('salut-elev').textContent = nume && !nume.includes('@')
-            ? `Bună, ${nume.split(/\s+/)[0]}!` : 'Bun venit!';
         document.getElementById('acasa-progres').prepend(document.getElementById('rezumat'));
         document.getElementById('acasa-program').prepend(document.getElementById('program-urmator'));
         document.getElementById('acasa').append(document.getElementById('anunturi'));
@@ -140,7 +145,10 @@
             deschideGrup('ore');
             document.querySelector('[data-ore-sectiune="voluntariat"]').click();
         };
-        document.getElementById('vezi-program').onclick = () => deschideGrup('activitati');
+        document.getElementById('vezi-program').onclick = () => {
+            deschideGrup('activitati');
+            reseteazaProgram();
+        };
         const acasa = document.querySelector('[data-tab="acasa"]');
         acasa.style.display = '';
         if (document.querySelector('[data-tab="current-activities"].active')) acasa.click();
@@ -151,7 +159,6 @@
     window.actualizeazaNavigarea = actualizeaza;
 })();
 
-// Parcurs → Orele mele: trei secțiuni (Ore / Voluntariat / Detalii), una vizibilă odată.
 document.getElementById('ore-sectiuni')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-ore-sectiune]');
     if (!b) return;

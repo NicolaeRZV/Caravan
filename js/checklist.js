@@ -259,29 +259,19 @@ let checklistFiltru = 'toate';
 
 const CHECKLIST_BIFA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-function checklistMesaj(gata, total) {
-    if (!total) return '';
-    if (gata === 0) return 'Începe cu ce ai făcut deja: bifează prima sarcină.';
-    if (gata === total) return 'Ai bifat tot checklistul. Felicitări!';
-    const rest = total - gata;
-    if (gata / total >= 0.5) return `Mai mult de jumătate! Mai ai ${rest} ${rest === 1 ? 'sarcină' : 'sarcini'}.`;
-    return `Mai ai ${rest} ${rest === 1 ? 'sarcină' : 'sarcini'} de bifat.`;
-}
-
-function checklistHeroHtml(gata, total, eticheta, mesaj) {
+function checklistHeroHtml(gata, total) {
     const pct = total ? Math.round(gata / total * 100) : 0;
     return `
-        <div class="ck-hero">
-            <div class="ck-hero-text">
-                <div class="ck-hero-title"><span class="ck-marker">Checklist AUSF</span></div>
-                <div class="ck-hero-sub">Școala pentru Viață</div>
-                ${mesaj ? `<p class="ck-hero-msg">${mesaj}</p>` : ''}
+        <div class="ck-hero bilant">
+            <div>
+                <div class="impact-label">Școala pentru Viață</div>
+                <strong class="impact-total">${gata} <small>/ ${total}</small></strong>
+                <span>${gata === total ? 'Checklist complet' : 'Sarcini bifate'}</span>
             </div>
-            <div class="ck-ring" style="--p:${pct}" role="img" aria-label="${gata} din ${total} ${eticheta}">
-                <div class="ck-ring-in"><strong>${gata}</strong><span>din ${total}</span></div>
+            <div class="ck-ring" style="--p:${pct}" role="img" aria-label="${pct}% completat">
+                <div class="ck-ring-in"><strong>${pct}%</strong></div>
             </div>
-        </div>
-        <div class="ck-bar" aria-hidden="true"><span style="width:${pct}%"></span></div>`;
+        </div>`;
 }
 
 function renderChecklist() {
@@ -300,7 +290,7 @@ function renderChecklist() {
 
     const items = checklistActivities || [];
     if (items.length === 0) {
-        container.innerHTML = '<div class="empty-state"><p>Checklistul este gol.</p></div>';
+        container.innerHTML = '<div class="empty-state"><p>Nu ai încă sarcini în checklist.</p></div>';
         return;
     }
 
@@ -333,7 +323,7 @@ function renderChecklist() {
     // Facilitatorii au terminat deja programul: văd lista, toată bifată.
     if (isFacilitator) {
         container.innerHTML = `
-            ${checklistHeroHtml(items.length, items.length, 'sarcini', 'Ca facilitator ai trecut deja prin checklist. Așa arată el pentru elevi.')}
+            ${checklistHeroHtml(items.length, items.length)}
             <ol class="ck-list">${items.map(item => `
                 <li class="ck-row ck-row--done">
                     <span class="ck-box">${CHECKLIST_BIFA_SVG}</span>
@@ -352,7 +342,7 @@ function renderChecklist() {
         `<button type="button" class="ck-chip${checklistFiltru === k ? ' is-on' : ''}" data-ck-filtru="${k}" aria-pressed="${checklistFiltru === k}">${text} <span>${n}</span></button>`;
 
     container.innerHTML = `
-        ${checklistHeroHtml(gata, items.length, 'sarcini bifate', checklistMesaj(gata, items.length))}
+        ${checklistHeroHtml(gata, items.length)}
         <div class="ck-chips" role="group" aria-label="Arată">
             ${chip('toate', 'Toate', items.length)}${chip('defacut', 'De făcut', deFacut)}${chip('bifate', 'Bifate', gata)}
         </div>

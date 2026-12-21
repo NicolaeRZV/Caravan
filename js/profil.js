@@ -151,6 +151,7 @@
 
             // antetul și restul paginii folosesc numele nou
             $('user-name').textContent = nume;
+            actualizeazaNavigarea();
             $('user-avatar').textContent = getInitials(nume);
             const cine = $('profil-cine');
             if (cine) cine.textContent = [nume, getCurrentUser()?.email].filter(Boolean).join(' · ');

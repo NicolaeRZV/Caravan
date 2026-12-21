@@ -247,6 +247,7 @@ function hkRenderElev() {
     const statusCard = `
         <div class="hk-hero ${poate || terminat ? 'hk-hero--ok' : ''}">
             <div>
+                <div class="impact-label">Hackathon</div>
                 <div class="hk-hero-title">${titlu}</div>
                 <div class="hk-hero-sub">${detalii}</div>
             </div>
@@ -308,7 +309,7 @@ function hkRenderElev() {
             <div class="hk-cert">
                 <div class="hk-cert-body">
                     <div class="hk-cert-title">Ai strâns ${HK_ORE_CERTIFICAT} de ore</div>
-                    <div class="hk-cert-sub">Fondatoarele îți pregătesc certificatul.</div>
+                    <div class="hk-cert-sub">Certificatul va apărea aici după emitere.</div>
                 </div>
             </div>`;
     }

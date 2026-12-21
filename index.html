@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=58">
-    <meta name="theme-color" content="#0b8a43">
+    <link rel="stylesheet" href="styles.css?v=61">
+    <meta name="theme-color" content="#07473b">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -122,10 +122,14 @@
             <button type="button" class="nav-grup" data-grup="admin" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg><span><span class="rez-elev">Participanți</span><span class="rez-owner">Administrare</span></span></button>
         </nav>
 
+        <div class="page-heading" id="page-heading">
+            <h1 id="page-title">Activități</h1>
+            <time id="today" hidden></time>
+        </div>
         <nav class="tabs" role="tablist" aria-label="Secțiuni">
             <button class="tab-btn filtru-grup" data-tab="acasa" style="display:none">Acasă</button>
             <button class="tab-btn filtru-grup active" data-tab="current-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Toate</span></button>
-            <button class="tab-btn filtru-grup" data-tab="my-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span><span class="rez-elev">Înscrierile mele</span><span class="rez-owner">Notițe</span></span></button>
+            <button class="tab-btn filtru-grup" data-tab="my-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span><span class="rez-elev">Înscrieri</span><span class="rez-owner">Notițe</span></span></button>
             <button class="tab-btn filtru-grup" data-tab="my-activitys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14l2 2 4-4"/></svg><span>Organizez</span></button>
             <button class="tab-btn filtru-grup not-owner" data-tab="total-hours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Ore</span></button>
             <button class="tab-btn filtru-grup not-owner not-facilitator" data-tab="checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M3 20l2 2 3-3M12 6h9M12 13h9M12 20h9"/></svg><span>Checklist</span></button>
@@ -138,7 +142,6 @@
         </nav>
 
         <section class="tab-content" id="acasa">
-            <h1 id="salut-elev"></h1>
             <div class="acasa-grid">
                 <div id="acasa-progres">
                     <button type="button" id="adauga-ore">
@@ -147,7 +150,7 @@
                     </button>
                 </div>
                 <div id="acasa-program">
-                    <div class="acasa-cap"><h2>În curând</h2><button type="button" id="vezi-program">Vezi toate →</button></div>
+                    <div class="acasa-cap"><h2>În curând</h2><button type="button" id="vezi-program">Vezi toate</button></div>
                     <div id="acasa-lista"></div>
                 </div>
             </div>
@@ -156,9 +159,6 @@
         <div class="tab-content active" id="current-activities">
             <div class="content-box">
                 <section class="anunturi" id="anunturi" aria-label="Anunțuri de la fondatoare" hidden></section>
-                <div class="section-header">
-                    <h2>Activități disponibile</h2>
-                </div>
                 <div id="filtre-program">
                     <div class="program-filtre">
                         <button type="button" id="arata-calendar" aria-expanded="false" aria-controls="calendar-program">Calendar</button>
@@ -194,10 +194,6 @@
 
         <div class="tab-content" id="my-activities">
             <div class="content-box">
-                <div class="section-header not-owner">
-                    <h2>Activitățile la care particip</h2>
-                    <p class="section-subtitle">Activitățile la care te-ai înscris</p>
-                </div>
                 <div class="section-header owner-only">
                     <h2>Notițele mele</h2>
                     <p class="section-subtitle">Idei, observații și lucruri de reținut. Le vezi doar tu.</p>
@@ -233,7 +229,6 @@
         <div class="tab-content" id="my-activitys">
             <div class="content-box">
                 <div class="section-header">
-                    <h2>Activități organizate de mine</h2>
                     <p class="section-subtitle">Confirmă prezența sau marchează „nu a venit” (−2 ore aprobate)</p>
                 </div>
                 <div class="history-box">
@@ -248,10 +243,6 @@
 
         <div class="tab-content not-owner not-facilitator" id="checklist">
             <div class="content-box">
-                <div class="section-header">
-                    <h2>Checklist</h2>
-                    <p class="section-subtitle not-owner">Ce ai învățat și ce ai făcut în Școala pentru Viață. Apasă pe o sarcină ca s-o bifezi sau s-o debifezi. La final, fondatorii verifică checklistul.</p>
-                </div>
                 <div class="history-box">
                     <div class="history-content" id="checklist-list">
                     </div>
@@ -261,15 +252,11 @@
 
         <div class="tab-content not-owner" id="total-hours" data-ore-arata="ore">
             <div class="content-box">
-                <div class="section-header personal-progress ore-cap">
-                    <h2>Orele mele</h2>
-                    <button type="button" class="profil-link" data-profil-deschide>Profilul meu</button>
-                </div>
 
                 <div class="fac-sectiuni ore-sectiuni personal-progress" id="ore-sectiuni" role="tablist" aria-label="Secțiuni ore">
                     <button type="button" role="tab" class="fac-sectiune activ" data-ore-sectiune="ore" aria-selected="true">Progres</button>
                     <button type="button" role="tab" class="fac-sectiune" data-ore-sectiune="voluntariat" aria-selected="false">Adaugă ore</button>
-                    <button type="button" role="tab" class="fac-sectiune" data-ore-sectiune="detalii" aria-selected="false">Detalii</button>
+                    <button type="button" role="tab" class="fac-sectiune" data-ore-sectiune="detalii" aria-selected="false">Istoric</button>
                 </div>
 
                 <div id="quick-volunteer-hours" class="not-owner personal-progress ore-parte" data-ore-parte="voluntariat"></div>
@@ -278,7 +265,7 @@
                 <div id="insigne" class="insigne-box personal-progress ore-parte" data-ore-parte="ore"></div>
                 <div class="breakdown-box personal-progress ore-parte" data-ore-parte="detalii">
                     <div class="box-header">
-                        <h3>Detalii ore</h3>
+                        <h3>Istoricul orelor</h3>
                     </div>
                     <div class="breakdown-content" id="hours-breakdown">
                     </div>
@@ -288,9 +275,6 @@
 
         <div class="tab-content not-facilitator" id="hackathon">
             <div class="content-box">
-                <div class="section-header">
-                    <h2>Hackathon și certificat</h2>
-                                    </div>
                 <div id="hk-elev" class="content-box not-owner">
                     <div class="vol-history-empty">Se încarcă…</div>
                 </div>
@@ -346,17 +330,13 @@
 
         <div class="tab-content" id="payments">
             <div class="content-box">
-                <div class="section-header">
-                    <h2>Cotizație</h2>
-                    <p class="section-subtitle not-owner">300 de lei la 3 luni. Plătește cu cardul aici sau prin transfer, apoi încarcă dovada.</p>
-                </div>
 
                 <div class="cotizatie-status not-owner" id="cotizatie-status">
                 </div>
 
                 <div class="form-box not-owner cot-card-box" id="cot-card-box" hidden>
                     <div class="box-header">
-                        <h3>Plătește cu cardul</h3>
+                        <h3>Plată cu cardul</h3>
                         <p class="box-subtitle">Card, Apple Pay sau Google Pay. Plata se confirmă imediat și primești chitanța pe email.</p>
                     </div>
                     <p class="cot-card-perioada" id="cot-card-perioada"></p>
@@ -370,7 +350,7 @@
 
                 <div class="form-box not-owner">
                     <div class="box-header">
-                        <h3>Am plătit prin transfer sau cash</h3>
+                        <h3>Plată prin transfer sau numerar</h3>
                     </div>
                     <form id="cotizatie-form">
                         <div class="form-row">
@@ -444,7 +424,6 @@
         <div class="tab-content facilitator-only" id="participanti" style="display:none">
             <div class="content-box">
                 <div class="section-header fac-cap">
-                    <h2>Participanți</h2>
                     <p class="section-subtitle" id="fac-cap-text">Cine vine la activitățile tale.</p>
                 </div>
                 <div class="fac-sectiuni" id="fac-sectiuni" role="tablist" aria-label="Secțiuni participanți" hidden>
@@ -782,27 +761,27 @@
     <script src="js/comun.js?v=28"></script>
     <script src="js/cont.js?v=26"></script>
     <script src="js/activitati.js?v=28"></script>
-    <script src="js/activitati-ui.js?v=34"></script>
+    <script src="js/activitati-ui.js?v=36"></script>
     <script src="js/formular-activitate.js?v=1"></script>
-    <script src="js/checklist.js?v=25"></script>
-    <script src="js/ore.js?v=33"></script>
-    <script src="js/parcurs.js?v=30"></script>
+    <script src="js/checklist.js?v=26"></script>
+    <script src="js/ore.js?v=34"></script>
+    <script src="js/parcurs.js?v=32"></script>
     <script src="js/fondatori.js?v=34"></script>
-    <script src="js/pornire.js?v=29"></script>
-    <script src="js/cotizatie.js?v=26"></script>
-    <script src="js/hackathon.js?v=29"></script>
+    <script src="js/pornire.js?v=30"></script>
+    <script src="js/cotizatie.js?v=27"></script>
+    <script src="js/hackathon.js?v=30"></script>
     <script src="js/notite.js?v=22"></script>
     <script src="js/statistici.js?v=29"></script>
     <script src="js/pwa.js?v=22"></script>
-    <script src="js/situatie.js?v=34"></script>
-    <script src="js/rezumat.js?v=3"></script>
+    <script src="js/situatie.js?v=35"></script>
+    <script src="js/rezumat.js?v=4"></script>
     <script src="js/profil-elev.js?v=5"></script>
     <script src="js/insigne.js?v=3"></script>
     <script src="js/anunturi.js?v=2"></script>
-    <script src="js/navigare.js?v=6"></script>
+    <script src="js/navigare.js?v=8"></script>
     <script src="js/notificari.js?v=2"></script>
     <script src="js/conturi.js?v=1"></script>
-    <script src="js/profil.js?v=2"></script>
+    <script src="js/profil.js?v=3"></script>
     <script src="js/feedback.js?v=4"></script>
 </body>
 </html>

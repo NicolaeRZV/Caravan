@@ -397,13 +397,14 @@ function openJoinActivityModal() {
     confirmBtn.style.display = 'none';
     if (availabilitySelect) availabilitySelect.value = '';
     
-    if (currentActivities.length === 0) {
+    const disponibile = currentActivities.filter(a => !isJoinedActivity(a));
+    if (!disponibile.length) {
         listContainer.innerHTML = '<div class="empty-state"><p>Nu există activități deschise momentan.</p></div>';
         modal.classList.add('active');
         return;
     }
     
-    listContainer.innerHTML = currentActivities.map(activity => `
+    listContainer.innerHTML = disponibile.map(activity => `
         <div class="${getActivityCardClassName(activity)} join-activity-pick-card" style="cursor: pointer; margin-bottom: 10px;" role="button" tabindex="0" data-activity-id="${activity.supabase_id}" onclick="selectActivityForJoin(${activity.supabase_id}, this)">
             ${renderActivityDepartmentBadgesHtml(activity)}
             <h3>${escapeHtml(activity.name)}</h3>
@@ -449,7 +450,7 @@ async function performJoinActivity(activity, availability) {
         .map(x => x.trim())
         .filter(Boolean)
         .map(x => x.toLowerCase());
-    if (email && existingList.includes(email)) {
+    if (isJoinedActivity(activity) || (email && existingList.includes(email))) {
         alert('Ești deja înscris la această activitate.');
         return false;
     }
@@ -495,6 +496,7 @@ function openQuickJoinModal(activityId) {
     quickJoinActivityRef = activity;
     document.getElementById('detalii-inscriere').textContent = [
         [formatDate(activity.date), activity.timeInterval, activity.location].filter(Boolean).join(' · '),
+        [activity.organiser, activity.hours ? textOre(activity.hours) : ''].filter(Boolean).join(' · '),
         activity.description
     ].filter(Boolean).join('\n');
     const nameEl = document.getElementById('join-quick-activity-name');
@@ -674,9 +676,13 @@ function comutaCalendar(deschis) {
 }
 
 butonCalendar.addEventListener('click', () => comutaCalendar(calendarProgram.hidden));
-document.getElementById('reseteaza-program').addEventListener('click', () => {
+function reseteazaProgram() {
     filtruDepartament.value = '';
     comutaCalendar(false);
+}
+
+document.getElementById('reseteaza-program').addEventListener('click', () => {
+    reseteazaProgram();
     butonCalendar.focus();
 });
 
@@ -723,6 +729,24 @@ function filtreazaProgram(program) {
     return lista;
 }
 
+function dataCard(a) {
+    const data = new Date(a.date.slice(0, 10) + 'T12:00:00');
+    if (Number.isNaN(data.getTime())) return '';
+    return `<time class="acasa-data" datetime="${escapeHtml(a.date.slice(0, 10))}">
+        <b>${data.getDate()}</b>${RO_MONTHS[data.getMonth()].slice(0, 3)}
+    </time>`;
+}
+
+function antetActivitate(a) {
+    const zi = dataProgram(a).split(',')[0];
+    const an = a.date.slice(0, 4);
+    const ora = [zi, an !== ziuaDeAzi().slice(0, 4) ? escapeHtml(an) : '', escapeHtml(a.timeInterval)].filter(Boolean);
+    return `<div class="eveniment-cap">
+        ${dataCard(a)}
+        <div><div class="program-data">${ora.join(' · ')}</div><h3>${escapeHtml(a.name)}</h3></div>
+    </div>`;
+}
+
 function renderCurrentActivities() {
     const container = document.getElementById('current-activities-list');
 
@@ -739,7 +763,7 @@ function renderCurrentActivities() {
     buton.hidden = !urmatoarea || isOwner;
     if (!buton.hidden) {
         const oraLoc = [urmatoarea.timeInterval, urmatoarea.location].filter(Boolean).join(' · ');
-        buton.innerHTML = `<span><small>${isFacilitator ? 'Organizezi' : 'Participi'} · ${dataProgram(urmatoarea)}</small>
+        buton.innerHTML = `${dataCard(urmatoarea)}<span><small>${isFacilitator ? 'Organizezi' : 'Participi'} · ${dataProgram(urmatoarea).split(',')[0]}</small>
             <strong>${escapeHtml(urmatoarea.name)}</strong>${escapeHtml(oraLoc)}</span><span aria-hidden="true">›</span>`;
         buton.onclick = () => goToTab(isFacilitator ? 'participanti' : 'my-activities');
     }
@@ -747,15 +771,15 @@ function renderCurrentActivities() {
         const lista = document.getElementById('acasa-lista');
         const viitoare = program.filter(a => !trecute.has(a) && a !== urmatoarea).slice(0, 3);
         lista.replaceChildren();
-        if (!viitoare.length) lista.textContent = 'Momentan nu sunt alte activități programate.';
+        lista.hidden = !viitoare.length && !!urmatoarea;
+        if (!viitoare.length && !urmatoarea) lista.textContent = 'Nu sunt activități programate.';
         for (const a of viitoare) {
             const item = document.createElement('button');
             item.type = 'button';
             item.className = 'acasa-eveniment';
-            const data = new Date(a.date.slice(0, 10) + 'T12:00:00');
             const detalii = [a.timeInterval, a.location, isJoinedActivity(a) ? 'Înscris' : ''].filter(Boolean);
             item.innerHTML = `
-                <span class="acasa-data"><b>${data.getDate()}</b>${RO_MONTHS[data.getMonth()]?.slice(0, 3) || ''}</span>
+                ${dataCard(a)}
                 <span><strong>${escapeHtml(a.name)}</strong>${escapeHtml(detalii.join(' · '))}</span>
                 <span aria-hidden="true">›</span>`;
             item.onclick = () => openQuickJoinModal(a.supabase_id);
@@ -777,13 +801,9 @@ function renderCurrentActivities() {
             ${canManageActivity(activity) ? `<button type="button" class="delete-btn" onclick="event.stopPropagation(); deleteActivity('current', ${activity.supabase_id || activity.id})" title="Șterge">×</button>` : ''}
             ${isMyFacilitatedActivity(activity) ? '<span class="activity-mine-badge">Activitatea ta</span>' : ''}
             <div class="activity-card-body-clickable" role="button" tabindex="0" onclick="openQuickJoinModal(${activity.supabase_id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openQuickJoinModal(${activity.supabase_id});}" >
-            <div class="program-data">${iconita('data')}${dataProgram(activity)}
-                ${activity.timeInterval ? `<span>${escapeHtml(activity.timeInterval)}</span>` : ''}
-            </div>
+            ${antetActivitate(activity)}
             ${renderActivityDepartmentBadgesHtml(activity)}
-            <h3>${escapeHtml(activity.name)}</h3>
             ${eticheteChecklist(activity)}
-            ${activity.description ? `<p>${escapeHtml(activity.description)}</p>` : ''}
             ${activity.location ? `<div class="activity-location">${iconita('loc')}${escapeHtml(activity.location)}</div>` : ''}
             ${activity.organiser ? `<div class="activity-organiser">${iconita('persoana')}${escapeHtml(activity.organiser)}</div>` : ''}
             <div class="program-actiuni">
@@ -793,9 +813,9 @@ function renderCurrentActivities() {
                 : '<span class="activity-join-cta">Înscrie-te</span>'}
             </div>
             </div>
-            <div class="activity-participants clickable" onclick="event.stopPropagation(); showParticipants(${activity.supabase_id || activity.id})" title="Vezi participanții">
+            <button type="button" class="activity-participants clickable" onclick="event.stopPropagation(); showParticipants(${activity.supabase_id || activity.id})" title="Vezi participanții">
                 ${iconita('grup')}${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
-            </div>
+            </button>
             ${typeof feedbackRezumatHtml === 'function' ? feedbackRezumatHtml(activity) : ''}
             ${canManageActivity(activity) ? `<button type="button" class="activity-edit-btn" onclick="event.stopPropagation(); openEditActivityModal(${activity.supabase_id || activity.id})">Modifică</button>` : ''}
         </div>
@@ -813,18 +833,17 @@ function renderMyActivities() {
     container.innerHTML = myActivities.map(activity => `
         <div class="${getActivityCardClassName(activity)}">
             <button class="delete-btn" onclick="deleteActivity('my', ${activity.my_activity_id || activity.id})" title="Renunță la activitate">×</button>
+            ${antetActivitate(activity)}
             ${renderActivityDepartmentBadgesHtml(activity)}
-            <h3>${escapeHtml(activity.name)}</h3>
             ${eticheteChecklist(activity)}
             ${activity.description ? `<p>${escapeHtml(activity.description)}</p>` : ''}
             ${activity.location ? `<div class="activity-location">${iconita('loc')}${escapeHtml(activity.location)}</div>` : ''}
             ${activity.organiser ? `<div class="activity-organiser">${iconita('persoana')}${escapeHtml(activity.organiser)}</div>` : ''}
-            <div class="activity-date">${iconita('data')}${formatDate(activity.date)}</div>
-            ${activity.timeInterval ? `<div class="activity-time">${iconita('ora')}${escapeHtml(activity.timeInterval)}</div>` : ''}
+
             <div class="activity-hours">${activity.hours || 0} ore</div>
-            <div class="activity-participants clickable" onclick="showParticipants(${activity.supabase_id || activity.my_activity_id || activity.id})" title="Vezi participanții">
+            <button type="button" class="activity-participants clickable" onclick="showParticipants(${activity.supabase_id || activity.my_activity_id || activity.id})" title="Vezi participanții">
                 ${iconita('grup')}${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
-            </div>
+            </button>
             ${typeof feedbackButonHtml === 'function' ? feedbackButonHtml(activity) : ''}
         </div>
     `).join('');

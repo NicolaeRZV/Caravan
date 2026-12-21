@@ -49,10 +49,7 @@ function formatHours(n) {
 function goToTab(tabId) {
     const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
     if (btn) btn.click();
-    const nav = document.querySelector('nav.tabs');
-    if (nav && window.innerWidth > 720) {
-        window.scrollTo({ top: nav.offsetTop - 80, behavior: 'smooth' });
-    }
+
 }
 window.goToTab = goToTab;
 
@@ -191,6 +188,14 @@ function renderFacilitatorOverview(host) {
     document.getElementById('journey-fac-part')?.addEventListener('click', () => goToTab('participanti'));
 }
 
+function progresObiectiv(act, vol) {
+    return Math.min(act, JOURNEY_GOAL_ACTIVITIES) + Math.min(vol, JOURNEY_GOAL_VOLUNTEERING);
+}
+
+function textOre(n) {
+    return `${formatHours(n)} ${n === 1 ? 'oră' : 'ore'}`;
+}
+
 function renderJourney() {
     const host = document.getElementById('journey');
     if (!host) return;
@@ -218,183 +223,36 @@ function renderJourney() {
     const vol = Math.max(0, Number(currentVolunteerHoursApprovedV2 || 0));
     const pending = Math.max(0, Number(currentVolunteerHoursPending || 0) + Number(currentVolunteerHoursPendingV2 || 0));
 
-    const actCounted = Math.min(act, JOURNEY_GOAL_ACTIVITIES);
-    const volCounted = Math.min(vol, JOURNEY_GOAL_VOLUNTEERING);
-    const total = actCounted + volCounted;
-    const pendingShown = Math.min(pending, JOURNEY_GOAL_TOTAL - total);
-    const pct = v => `${(v / JOURNEY_GOAL_TOTAL * 100).toFixed(2)}%`;
+    const total = progresObiectiv(act, vol);
+    const aprobate = act + vol;
+    const elig = getHackathonEligibility(act, vol);
+    const terminat = hackathonOreMele >= JOURNEY_HACKATHON_MIN_HOURS;
+    const certificat = certificatulMeu;
+    const poateParticipa = elig.ok && !terminat;
+    const etapa = terminat ? 'Hackathon finalizat' : poateParticipa ? 'Te poți înscrie'
+        : elig.missingVol ? `Mai ai nevoie de ${textOre(elig.missingVol)} de voluntariat`
+        : `Mai ai nevoie de ${textOre(elig.missingTotal)}`;
 
-    const actLeft = JOURNEY_GOAL_ACTIVITIES - actCounted;
-    const volLeft = JOURNEY_GOAL_VOLUNTEERING - volCounted;
-    const eligibility = getHackathonEligibility(act, vol);
-    const toHackathon = eligibility.missingTotal;
-    const hackathonUnlocked = eligibility.ok;
-    const finished = total >= JOURNEY_GOAL_TOTAL;
-    const realTotal = act + vol;
-    const progres = total / JOURNEY_GOAL_TOTAL;
     sumar.innerHTML = `
-        <svg class="rasarit" viewBox="0 0 200 150" aria-hidden="true">
-            <g transform="translate(134 ${113 - progres * 48})" fill="#ffda54" stroke="#ffda54" stroke-width="4" stroke-linecap="round">
-                <circle r="39"/>
-                ${Array.from({length: 16}, (_, i) => `<path transform="rotate(${i * 22.5})" d="M0 -51v-8"/>`).join('')}
-            </g>
-            <path fill="#218465" d="M0 138Q90 62 200 97V150H0Z"/>
-            <path fill="#11644e" d="M0 150Q102 149 200 82V150Z"/>
-        </svg>
-        <span class="impact-label">Impactul tău</span>
-        <strong class="impact-total">${formatHours(realTotal)} <span>${realTotal === 1 ? 'oră aprobată' : 'ore aprobate'}</span></strong>
-        <span class="sumar-linie">Obiectiv <strong>${formatHours(total)} / ${JOURNEY_GOAL_TOTAL} ore</strong></span>
-        <span class="sumar-bara"><span style="width:${pct(total)}"></span></span>
-        <span class="sumar-ore">Activități ${formatHours(act)} · Voluntariat ${formatHours(vol)}${pending ? ' · ' + formatHours(pending) + ' în așteptare' : ''}</span>`;
-    const session = getNextHackathonSession();
-    const hackHours = typeof hackathonOreMele !== 'undefined' ? Number(hackathonOreMele || 0) : 0;
-    const certificate = typeof certificatulMeu !== 'undefined' ? certificatulMeu : null;
-    const hackathonDone = hackHours >= JOURNEY_HACKATHON_MIN_HOURS;
-
-    const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
-    const lock = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-
-    const steps = [
-        {
-            title: 'Activități',
-            meta: actLeft <= 0 ? `${formatHours(act)} ore · gata!` : `${formatHours(act)} din ${JOURNEY_GOAL_ACTIVITIES} ore`,
-            state: actLeft <= 0 ? 'done' : 'current'
-        },
-        {
-            title: 'Voluntariat',
-            meta: volLeft <= 0 ? `${formatHours(vol)} ore · gata!` : `${formatHours(vol)} din ${JOURNEY_GOAL_VOLUNTEERING} ore`,
-            state: volLeft <= 0 ? 'done' : 'current'
-        },
-        {
-            title: 'Hackathon',
-            meta: hackathonDone
-                ? `${formatHours(hackHours)} ore · gata!`
-                : hackathonUnlocked
-                    ? `Poți intra · sesiunea: ${session.label}`
-                    : eligibility.missingTotal === 0
-                        ? `Îți mai trebuie ${formatHours(eligibility.missingVol)} ore de voluntariat`
-                        : `De la ${JOURNEY_HACKATHON_UNLOCK} de ore, din care ${JOURNEY_HACKATHON_MIN_VOLUNTEERING} de voluntariat`,
-            state: hackathonDone ? 'done' : hackathonUnlocked ? 'current' : 'locked'
-        },
-        {
-            title: 'Certificat',
-            meta: certificate
-                ? `Emis pe ${formatShortDate(certificate.data_emiterii)}`
-                : finished ? 'Fondatorii îl pregătesc' : `La ${JOURNEY_GOAL_TOTAL} de ore`,
-            state: certificate ? 'done' : finished ? 'current' : 'locked'
-        }
-    ];
-
-    const dupaCertificat = (hackathonUnlocked && !hackathonDone
-        ? ` Poți intra oricând la hackathon, și peste ${JOURNEY_GOAL_TOTAL} de ore: următoarea sesiune e <strong>${session.label}</strong>.`
-        : '') + ' Rămâi în asociație cât vrei: orele noi se adaugă în continuare.';
-
-    let next;
-    if (certificate) {
-        next = {
-            text: '<strong>Felicitări!</strong> Certificatul tău a fost emis.' + dupaCertificat,
-            button: hackathonUnlocked && !hackathonDone ? 'Mergi la hackathon' : 'Vezi activitățile',
-            tab: hackathonUnlocked && !hackathonDone ? 'hackathon' : 'current-activities'
-        };
-    } else if (finished) {
-        next = {
-            text: `<strong>Felicitări!</strong> Ai strâns cele ${JOURNEY_GOAL_TOTAL} de ore. Fondatorii îți pregătesc certificatul.` + dupaCertificat,
-            button: hackathonUnlocked && !hackathonDone ? 'Mergi la hackathon' : 'Vezi activitățile',
-            tab: hackathonUnlocked && !hackathonDone ? 'hackathon' : 'current-activities'
-        };
-    } else if (hackathonUnlocked) {
-        next = {
-            text: `<strong>Poți intra la hackathon!</strong> Următoarea sesiune: <strong>${session.label}</strong>. Hackathonul durează ${JOURNEY_HACKATHON_MIN_HOURS}–${JOURNEY_HACKATHON_MAX_HOURS} de ore, facilitezi activități pentru alți copii, iar orele se adaugă la activități.`
-                + (volLeft > 0 ? ` Nu uita de cele ${formatHours(volLeft)} ore de voluntariat.` : '')
-        };
-        next.button = 'Mergi la hackathon';
-        next.tab = 'hackathon';
-    } else {
-        const nearSessionNote = toHackathon <= 15
-            ? ` Următoarea sesiune de hackathon: ${session.label}.`
-            : '';
-        let hackText;
-        if (eligibility.missingTotal === 0) {
-            hackText = `<strong>Următorul pas:</strong> ai destule ore, dar ca să intri la hackathon îți mai trebuie <strong>${formatHours(eligibility.missingVol)} ore de voluntariat</strong> (minim ${JOURNEY_HACKATHON_MIN_VOLUNTEERING}).`;
-        } else {
-            hackText = `<strong>Următorul pas:</strong> mai ai ${formatHours(toHackathon)} ore până la ${JOURNEY_HACKATHON_UNLOCK}, de la care poți intra la hackathon`
-                + (eligibility.missingVol > 0
-                    ? `; din ele, minim ${formatHours(eligibility.missingVol)} trebuie să fie de voluntariat.`
-                    : '.');
-        }
-        next = {
-            text: hackText + nearSessionNote,
-            button: eligibility.missingTotal === 0 ? 'Adaugă voluntariat' : 'Vezi activitățile',
-            tab: 'current-activities'
-        };
-    }
-    if (pending > 0) {
-        next.text += ` <span style="opacity:.85">(${formatHours(pending)} ore așteaptă aprobarea.)</span>`;
-    }
-
-    const user = getCurrentUser();
-    const name = getUserDisplayName(user);
-
+        <span class="impact-peisaj">
+            <strong class="impact-total">${formatHours(aprobate)}</strong>
+            <span>${aprobate === 1 ? 'oră aprobată' : 'ore aprobate'}</span>
+        </span>
+        <span class="impact-obiectiv">
+            <span class="sumar-linie">Obiectiv <strong>${formatHours(total)} / ${JOURNEY_GOAL_TOTAL} ore</strong></span>
+            <span class="sumar-bara"><span style="width:${total / JOURNEY_GOAL_TOTAL * 100}%"></span></span>
+            <span class="sumar-ore">${pending ? textOre(pending) + ' în așteptare' : 'Nicio cerere în așteptare'}</span>
+        </span>`;
     host.innerHTML = `
-        <div class="journey-top">
-            <div>
-                <div class="journey-greeting">Salut${name && !name.includes('@') ? `, ${escapeHtml(name)}` : ''}!</div>
-                <h2 class="journey-title">Parcursul tău spre certificat</h2>
-            </div>
-            <div class="journey-total">
-                <div class="journey-total-value">${formatHours(realTotal)}<span>${realTotal >= JOURNEY_GOAL_TOTAL ? ' ore' : ` / ${JOURNEY_GOAL_TOTAL} ore`}</span></div>
-                <div class="journey-total-label">ore aprobate</div>
-            </div>
-        </div>
-
-        <div class="journey-bar-wrap">
-            <div class="journey-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${JOURNEY_GOAL_TOTAL}" aria-valuenow="${total}" aria-label="Ore aprobate din ${JOURNEY_GOAL_TOTAL}">
-                <div class="journey-hack-zone${hackathonUnlocked ? ' is-unlocked' : ''}" style="left:${pct(JOURNEY_HACKATHON_UNLOCK)}; width:${pct(JOURNEY_GOAL_TOTAL - JOURNEY_HACKATHON_UNLOCK)}"></div>
-                <div class="journey-seg journey-seg--act" style="width:${pct(actCounted)}"></div>
-                <div class="journey-seg journey-seg--vol" style="width:${pct(volCounted)}"></div>
-                <div class="journey-seg journey-seg--pending" style="width:${pct(pendingShown)}"></div>
-                <div class="journey-marker" style="left:${pct(JOURNEY_HACKATHON_UNLOCK)}" title="Hackathon"></div>
-            </div>
-            <div class="journey-scale" aria-hidden="true">
-                <span style="left:0">0</span>
-                <span style="left:${pct(JOURNEY_HACKATHON_UNLOCK)}">~${JOURNEY_HACKATHON_UNLOCK}<em> · Hackathon</em></span>
-                <span style="left:100%">${JOURNEY_GOAL_TOTAL}<em> · Certificat</em></span>
-            </div>
-        </div>
-
-        <div class="journey-legend">
-            <span><i style="background:#fff"></i>Activități</span>
-            <span><i style="background:var(--sun)"></i>Voluntariat</span>
-            <span><i style="background:rgba(255,255,255,.4)"></i>În așteptare</span>
-            <span><i style="background:transparent; outline:1.5px dashed rgba(255,255,255,.8); outline-offset:-1.5px"></i>Hackathon: de la ${JOURNEY_HACKATHON_UNLOCK} de ore, fără limită de sus (martie / septembrie)</span>
-        </div>
-
-        <ol class="journey-steps">
-            ${steps.map((st, i) => `
-                <li class="journey-step journey-step--${st.state}">
-                    <span class="journey-step-icon">${st.state === 'done' ? check : st.state === 'locked' ? lock : i + 1}</span>
-                    <div class="journey-step-body">
-                        <div class="journey-step-title">${st.title}</div>
-                        <div class="journey-step-meta">${st.meta}</div>
-                    </div>
-                </li>
-            `).join('')}
-        </ol>
-
-        <div class="journey-next">
-            <span>${next.text}</span>
-            ${next.button ? `<button type="button" class="journey-next-btn" id="journey-next-btn">${next.button}</button>` : ''}
-        </div>
-    `;
-
-    const btn = document.getElementById('journey-next-btn');
-    if (btn) {
-        btn.addEventListener('click', () => {
-            goToTab(next.tab);
-            if (next.focus) {
-                const el = document.getElementById(next.focus);
-                if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
-            }
-        });
-    }
+        <div class="pas"><strong>Activități</strong><span>${formatHours(act)} / ${JOURNEY_GOAL_ACTIVITIES} ore</span></div>
+        <div class="pas"><strong>Voluntariat</strong><span>${formatHours(vol)} / ${JOURNEY_GOAL_VOLUNTEERING} ore</span></div>
+        <button type="button" class="pas" data-pas="hackathon"><strong>Hackathon</strong><span>${etapa} ›</span></button>
+        ${certificat ? `<div class="pas"><strong>Certificat</strong><span>Emis pe ${escapeHtml(formatShortDate(certificat.data_emiterii))}</span></div>` : ''}
+        <button type="button" class="pas" data-pas="total-hours">Vezi toate orele <span aria-hidden="true">→</span></button>`;
+    host.querySelectorAll('[data-pas]').forEach(b => {
+        b.onclick = () => {
+            goToTab(b.dataset.pas);
+            if (b.dataset.pas === 'total-hours') document.querySelector('[data-ore-sectiune="ore"]').click();
+        };
+    });
 }
