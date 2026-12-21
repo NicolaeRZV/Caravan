@@ -3469,3 +3469,44 @@ button, a, input, select, textarea, label, [role=button] { touch-action: manipul
 #acasa .rezumat-toggle:has(.acasa-ore-aprobate) { flex-wrap: wrap; }
 #acasa .rezumat-toggle:has(.acasa-ore-aprobate) #sumar-scurt { flex: 0 0 100%; }
 #acasa .rezumat-toggle:has(.acasa-ore-aprobate) .rezumat-actiune { width: 100%; }
+
+/* Cardul de progres trebuie să rămână un bloc pe ecrane înguste.
+   Altfel, flex-ul moștenit din .rezumat-toggle împinge textul și acțiunea. */
+#acasa .rezumat-toggle:has(.acasa-ore-aprobate) {
+    display: block;
+    text-align: center;
+}
+#acasa .rezumat-toggle:has(.acasa-ore-aprobate) #sumar-scurt {
+    display: block;
+    width: 100%;
+    flex: none;
+}
+#acasa .acasa-ore-aprobate {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+}
+#acasa .impact-obiectiv {
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+}
+#acasa .impact-obiectiv .sumar-linie {
+    justify-content: space-between;
+}
+#acasa .rezumat-toggle:has(.acasa-ore-aprobate) .rezumat-actiune {
+    width: auto;
+    padding: 0 0 14px;
+    text-align: center;
+}
+@media (max-width: 720px) {
+    #acasa .rezumat-toggle:has(.acasa-ore-aprobate) {
+        border-radius: 14px;
+    }
+    #acasa .acasa-ore-aprobate {
+        padding: 18px 16px 0;
+    }
+    #acasa .impact-obiectiv {
+        padding: 10px 16px 14px;
+    }
+}

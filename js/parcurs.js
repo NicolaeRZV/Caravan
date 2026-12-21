@@ -239,11 +239,8 @@ function renderJourney() {
             <span>${aprobate === 1 ? 'oră aprobată' : 'ore aprobate'}</span>
         </span>
         <span class="impact-obiectiv">
-            <span class="sumar-linie">Obiectiv <strong>${formatHours(total)} / ${JOURNEY_GOAL_TOTAL} ore</strong></span>
-            <span class="acasa-prag" style="--prag:${JOURNEY_HACKATHON_UNLOCK / JOURNEY_GOAL_TOTAL * 100}%">
-                <span class="sumar-bara"><span style="width:${total / JOURNEY_GOAL_TOTAL * 100}%"></span></span>
-                <span class="acasa-prag-label" title="Sunt necesare și ${JOURNEY_HACKATHON_MIN_VOLUNTEERING} de ore de voluntariat">Hackathon · ${JOURNEY_HACKATHON_UNLOCK} h</span>
-            </span>
+            <span class="sumar-linie"><span>Progres</span> <strong>${formatHours(total)} / ${JOURNEY_GOAL_TOTAL} ore</strong></span>
+            <span class="sumar-bara"><span style="width:${Math.min(100, total / JOURNEY_GOAL_TOTAL * 100)}%"></span></span>
             ${pending ? `<span class="sumar-ore">${textOre(pending)} în așteptare</span>` : ''}
         </span>`;
     host.innerHTML = `

@@ -514,7 +514,8 @@ function cotRenderSituatie() {
     }
     const s = cotSituatie(cotizatiiMele);
     el.className = `cotizatie-status not-owner cotizatie-status--${s.tip}`;
-    el.innerHTML = `<div><span>100 lei / lună</span><strong>${escapeHtml(cotSituatieText(s))}</strong>
+    const situatieScurta = s.tip === 'lazi' ? 'La zi' : s.tip === 'restant' ? 'Restanță' : 'Nicio plată confirmată';
+    el.innerHTML = `<div><strong>${situatieScurta}</strong>
         ${s.inVerificare ? '<div class="cotizatie-status-sub">Ai o plată în verificare.</div>' : ''}</div>`;
 }
 
