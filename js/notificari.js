@@ -9,6 +9,7 @@
     const $ = (id) => document.getElementById(id);
     let lista = [];
     let incarcare = null;
+    let ultimaCitire = 0;
 
     const rest = (cale, opt = {}) => supaFetch(`${SUPABASE_URL}/rest/v1/${cale}`, {
         ...opt,
@@ -48,9 +49,10 @@
         if (incarcare) return incarcare;
         incarcare = (async () => {
             try {
-                const res = await rest('notificari?select=id,tip,titlu,text,tab,citita,creat_la&order=creat_la.desc&limit=30');
+                const res = await rest('notificari?select=id,titlu,text,tab,citita,creat_la&order=creat_la.desc&limit=30');
                 if (!res.ok) return;
                 lista = await res.json();
+                ultimaCitire = Date.now();
                 deseneaza();
             } catch (e) {
                 console.warn('Notificările nu s-au încărcat', e);
@@ -300,7 +302,10 @@
         }
 
         incarca();
-        setInterval(() => { if (document.visibilityState === 'visible') incarca(); }, 60000);
-        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') incarca(); });
+        function verificaNotificari() {
+            if (document.visibilityState === 'visible' && Date.now() - ultimaCitire >= 10000) incarca();
+        }
+        setInterval(verificaNotificari, 60000);
+        document.addEventListener('visibilitychange', verificaNotificari);
     });
 })();
