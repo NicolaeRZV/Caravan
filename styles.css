@@ -3482,8 +3482,15 @@ button, a, input, select, textarea, label, [role=button] { touch-action: manipul
     flex: none;
 }
 #acasa .acasa-ore-aprobate {
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
     width: 100%;
     box-sizing: border-box;
+    text-align: center;
+}
+#acasa .acasa-ore-aprobate > * {
+    justify-self: center;
     text-align: center;
 }
 #acasa .impact-obiectiv {

@@ -1,4 +1,4 @@
-const CACHE = 'ausf-v4';
+const CACHE = 'ausf-v5';
 const ESENTIALE = [
   './', './index.html', './login.html', './reset.html',
   './logo.jpg', './manifest.webmanifest',
