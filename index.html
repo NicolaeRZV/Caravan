@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=63">
+    <link rel="stylesheet" href="styles.css?v=65">
     <meta name="theme-color" content="#07473b">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -336,56 +336,56 @@
                 <div class="cot-pagina not-owner">
                 <div class="cot-formular">
                     <div class="cot-sume">
-                        <label for="cotizatie-suma">Suma cotizației</label>
+                        <label for="cotizatie-suma">Sumă</label>
                         <div class="cot-alegere">
                             <button type="button" data-suma="100">100 lei</button>
                             <button type="button" data-suma="200">200 lei</button>
                             <button type="button" data-suma="300">300 lei</button>
-                            <select id="cotizatie-suma" aria-label="Toate sumele"></select>
+                            <select id="cotizatie-suma" aria-label="Altă sumă"></select>
                         </div>
                     </div>
                 <div class="form-box not-owner cot-card-box" id="cot-card-box" hidden>
                     <div class="box-header">
                         <h3>Plată cu cardul</h3>
-                        <p class="box-subtitle">Card, Apple Pay sau Google Pay. Plata se confirmă imediat și primești chitanța pe email.</p>
+                        <p class="box-subtitle">Card, Apple Pay sau Google Pay.</p>
                     </div>
                     <p class="cot-card-perioada" id="cot-card-perioada"></p>
                     <p class="form-message" id="cot-card-mesaj" role="status"></p>
                     <button type="button" class="submit-btn" id="cot-card-plateste">
                         <span id="cot-card-plateste-text">Plătește 300 lei cu cardul</span>
                     </button>
-                    <button type="button" class="cot-card-parinte" id="cot-card-parinte">Trimite linkul de plată unui părinte</button>
+                    <button type="button" class="cot-card-parinte" id="cot-card-parinte">Trimite linkul unui părinte</button>
                     <div class="cot-card-link" id="cot-card-link"></div>
                 </div>
 
                 <div class="form-box not-owner">
                     <div class="box-header">
-                        <h3>Plată prin transfer sau numerar</h3>
+                        <h3>Transfer sau numerar</h3>
                     </div>
                     <form id="cotizatie-form">
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="cotizatie-perioada">Perioada acoperită</label>
+                                <label for="cotizatie-perioada">Perioadă</label>
                                 <select id="cotizatie-perioada" required></select>
                             </div>
                             <div class="form-group">
-                                <label for="cotizatie-data">Data plății</label>
+                                <label for="cotizatie-data">Data</label>
                                 <input type="date" id="cotizatie-data" required>
                             </div>
                         </div>
                         <div class="form-row cot-dovada">
                             <div class="form-group">
-                                <label for="cotizatie-dovada">Dovada (poză sau PDF, max. 5 MB)</label>
+                                <label for="cotizatie-dovada">Dovadă de plată · poză sau PDF, max. 5 MB</label>
                                 <input type="file" id="cotizatie-dovada" accept="image/*,application/pdf" required>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label for="cotizatie-nota">Observații (opțional)</label>
-                            <input type="text" id="cotizatie-nota" maxlength="300" placeholder="ex.: plătit de părinte, din alt cont">
+                            <label for="cotizatie-nota">Observații opționale</label>
+                            <input type="text" id="cotizatie-nota" maxlength="300" placeholder="Adaugă o observație">
                         </div>
                         <p class="form-message" id="cotizatie-mesaj" role="status"></p>
                         <button type="submit" class="submit-btn">
-                            <span>Trimite spre confirmare</span>
+                            <span>Trimite dovada</span>
                         </button>
                     </form>
                 </div>
@@ -393,7 +393,7 @@
                 </div>
                 <div class="history-box not-owner cot-istoric">
                     <div class="box-header">
-                        <h3>Istoricul plăților</h3>
+                        <h3>Plățile mele</h3>
                     </div>
                     <div class="history-content" id="payment-list"></div>
                 </div>

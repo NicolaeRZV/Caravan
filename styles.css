@@ -3151,9 +3151,10 @@ nav.tabs .fara-prezente { display: none; }
 .acasa-ore-aprobate {
     display: flex;
     align-items: baseline;
+    justify-content: center;
     flex-wrap: wrap;
     gap: 4px 8px;
-    padding: 18px calc(var(--inset) + 84px) 0 var(--inset);
+    padding: 20px var(--inset) 0;
     color: #d2e8de;
 }
 .acasa-ore-aprobate .impact-total {
@@ -3185,7 +3186,7 @@ nav.tabs .fara-prezente { display: none; }
 .acasa-prag-label { display: table; position: relative; left: var(--prag); transform: translateX(-50%); margin-top: 6px; color: #d2e8de; font-size: .75rem; }
 #acasa .sumar-ore { color: #d2e8de; margin-top: 8px; display: block; font-size: .83rem; }
 #acasa .rezumat-actiune { position: absolute; bottom: 17px; right: var(--inset); color: white; font-size: .84rem; }
-#acasa .rezumat-toggle:has(.acasa-ore-aprobate) .rezumat-actiune { top: 20px; bottom: auto; }
+#acasa .rezumat-toggle:has(.acasa-ore-aprobate) .rezumat-actiune { position: static; display: block; padding: 0 var(--inset) 14px; text-align: center; }
 #acasa .journey { margin: 0 0 12px; background: white; color: var(--ink); padding: 4px var(--inset); box-shadow: var(--shadow-sm); border: 1px solid var(--line); }
 #acasa .journey::before { display: none; }
 .pas { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; font-size: .9rem; }
@@ -3464,3 +3465,7 @@ button, a, input, select, textarea, label, [role=button] { touch-action: manipul
     .agenda-loc { grid-area: loc; font-size: .86rem; }
     .agenda-actiuni { grid-area: actiuni; max-width: 145px; }
 }
+
+#acasa .rezumat-toggle:has(.acasa-ore-aprobate) { flex-wrap: wrap; }
+#acasa .rezumat-toggle:has(.acasa-ore-aprobate) #sumar-scurt { flex: 0 0 100%; }
+#acasa .rezumat-toggle:has(.acasa-ore-aprobate) .rezumat-actiune { width: 100%; }
