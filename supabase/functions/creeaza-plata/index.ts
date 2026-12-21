@@ -11,8 +11,7 @@ function cheieServer() {
   }
 }
 const SERVER_KEY = cheieServer();
-const SUMA_LEI = Number(Deno.env.get('COTIZATIE_SUMA') ?? '300');
-const LUNI = 3;
+const TARIF_LUNAR = 100;
 const ORIGINI = (Deno.env.get('APP_ORIGINS') ?? '')
   .split(',').map((s) => s.trim().replace(/\/$/, '')).filter(Boolean);
 
@@ -46,8 +45,9 @@ function numeLuna(data: string, cuAn: boolean) {
   return d.toLocaleDateString('ro-RO', cuAn ? { month: 'long', year: 'numeric', timeZone: 'UTC' } : { month: 'long', timeZone: 'UTC' });
 }
 
-function eticheta(start: string) {
-  const ultima = adaugaLuni(start, LUNI - 1);
+function eticheta(start: string, luni: number) {
+  if (luni === 1) return numeLuna(start, true);
+  const ultima = adaugaLuni(start, luni - 1);
   const acelasiAn = start.slice(0, 4) === ultima.slice(0, 4);
   return `${numeLuna(start, !acelasiAn)} – ${numeLuna(ultima, true)}`;
 }
@@ -125,7 +125,12 @@ Deno.serve(async (req) => {
   if (start > adaugaLuni(lunaCurenta(), 6)) {
     return raspuns(400, { cod: 'platit', eroare: 'Ai cotizația plătită pentru următoarele luni.' });
   }
-  const perioada = eticheta(start);
+  const suma = corp.suma === undefined ? 300 : corp.suma;
+  if (typeof suma !== 'number' || suma < TARIF_LUNAR || suma > 12 * TARIF_LUNAR || suma % TARIF_LUNAR !== 0) {
+    return raspuns(400, { eroare: 'Alege între 100 și 1200 lei, în multipli de 100 lei.' });
+  }
+  const luni = suma / TARIF_LUNAR;
+  const perioada = eticheta(start, luni);
 
   const p = new URLSearchParams();
   p.set('mode', 'payment');
@@ -134,15 +139,15 @@ Deno.serve(async (req) => {
   p.set('client_reference_id', user.id);
   p.set('line_items[0][quantity]', '1');
   p.set('line_items[0][price_data][currency]', 'ron');
-  p.set('line_items[0][price_data][unit_amount]', String(Math.round(SUMA_LEI * 100)));
-  p.set('line_items[0][price_data][product_data][name]', `Cotizație AUSF – ${LUNI} luni`);
+  p.set('line_items[0][price_data][unit_amount]', String(suma * 100));
+  p.set('line_items[0][price_data][product_data][name]', `Cotizație AUSF – ${luni === 1 ? '1 lună' : luni + ' luni'}`);
   p.set('line_items[0][price_data][product_data][description]', `Perioada: ${perioada}`);
   p.set('payment_intent_data[description]', `Cotizație AUSF ${perioada} – ${email}`);
   p.set('payment_intent_data[metadata][email]', email);
   p.set('metadata[aplicatie]', 'ausf-cotizatie');
   p.set('metadata[email]', email);
   p.set('metadata[user_id]', user.id);
-  p.set('metadata[luni]', String(LUNI));
+  p.set('metadata[luni]', String(luni));
   p.set('success_url', pentruParinte
     ? `${inapoi.folder}plata-ok.html`
     : `${inapoi.pagina}?plata=ok&sesiune={CHECKOUT_SESSION_ID}`);
@@ -164,5 +169,5 @@ Deno.serve(async (req) => {
     return raspuns(502, { eroare: 'Plata nu a putut fi pornită. Încearcă din nou.' });
   }
 
-  return raspuns(200, { url: sesiune.url, perioada, suma: SUMA_LEI, test: STRIPE_KEY.startsWith('sk_test_') });
+  return raspuns(200, { url: sesiune.url, perioada, suma, test: STRIPE_KEY.startsWith('sk_test_') });
 });

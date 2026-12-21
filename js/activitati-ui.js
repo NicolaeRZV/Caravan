@@ -397,7 +397,7 @@ function openJoinActivityModal() {
     confirmBtn.style.display = 'none';
     if (availabilitySelect) availabilitySelect.value = '';
     
-    const disponibile = currentActivities.filter(a => !isJoinedActivity(a));
+    const disponibile = currentActivities.filter(a => !isJoinedActivity(a) && !feedbackActivitateTrecuta(a));
     if (!disponibile.length) {
         listContainer.innerHTML = '<div class="empty-state"><p>Nu există activități deschise momentan.</p></div>';
         modal.classList.add('active');
@@ -460,7 +460,10 @@ async function performJoinActivity(activity, availability) {
         await upsertVolunteerFieldsForCurrentUser({ Disponibilitate: availTrimmed });
     }
     await addParticipantToActivitySupabase(activity);
-    await createPendingParticipationForCurrentUser(activity);
+    const oreInregistrate = await createPendingParticipationForCurrentUser(activity);
+    if (oreInregistrate === false) {
+        alert('Ești înscris, dar cererea pentru ore nu a fost confirmată. Anunță facilitatorul.');
+    }
     await markChecklistDoneForActivity(activity);
     await loadActivitiesFromSupabase();
     await loadCurrentVolunteerHoursFromSupabase();
@@ -481,13 +484,7 @@ async function confirmJoinActivity() {
         return;
     }
 
-    showLoading('Te înscriem...');
-    try {
-        const ok = await performJoinActivity(selectedActivityForJoin, availability);
-        if (ok) closeJoinModal();
-    } finally {
-        hideLoading();
-    }
+    await trimiteInscriere(selectedActivityForJoin, availability, closeJoinModal);
 }
 
 function openQuickJoinModal(activityId) {
@@ -503,11 +500,13 @@ function openQuickJoinModal(activityId) {
     if (nameEl) nameEl.textContent = activity.name || '';
     const modal = document.getElementById('join-activity-quick-modal');
     const inscris = isJoinedActivity(activity);
-    modal.querySelector('h2').textContent = inscris ? 'Detalii activitate' : 'Înscriere';
-    document.getElementById('join-quick-prompt').textContent = inscris
-        ? 'Ești deja înscris la această activitate.' : 'Vrei să te înscrii la această activitate?';
-    document.getElementById('join-quick-confirm-btn').hidden = inscris;
-    document.getElementById('join-quick-cancel-btn').textContent = inscris ? 'Închide' : 'Renunță';
+    const trecut = feedbackActivitateTrecuta(activity);
+    const detalii = trecut || inscris;
+    modal.querySelector('h2').textContent = detalii ? 'Detalii activitate' : 'Înscriere';
+    document.getElementById('join-quick-prompt').textContent = trecut ? 'Activitatea s-a încheiat.'
+        : inscris ? 'Ești deja înscris la această activitate.' : 'Vrei să te înscrii la această activitate?';
+    document.getElementById('join-quick-confirm-btn').hidden = detalii;
+    document.getElementById('join-quick-cancel-btn').textContent = detalii ? 'Închide' : 'Renunță';
     modal.classList.add('active');
 }
 
@@ -521,11 +520,28 @@ async function confirmQuickJoinActivity() {
     const activity = quickJoinActivityRef;
     if (!activity) return;
 
-    showLoading('Te înscriem...');
+    await trimiteInscriere(activity, null, closeQuickJoinModal);
+}
+
+let inscriereInCurs = false;
+
+async function trimiteInscriere(activity, availability, inchide) {
+    if (inscriereInCurs) return;
+    inscriereInCurs = true;
+    const butoane = [
+        document.getElementById('confirm-join-btn'),
+        document.getElementById('join-quick-confirm-btn')
+    ];
     try {
-        const ok = await performJoinActivity(activity, null);
-        if (ok) closeQuickJoinModal();
+        butoane.forEach(buton => { buton.disabled = true; });
+        showLoading('Te înscriem...');
+        if (await performJoinActivity(activity, availability)) inchide();
+    } catch (eroare) {
+        console.error('Înscriere', eroare);
+        alert('Nu am putut confirma înscrierea. Verifică lista Înscrieri.');
     } finally {
+        inscriereInCurs = false;
+        butoane.forEach(buton => { buton.disabled = false; });
         hideLoading();
     }
 }
@@ -737,15 +753,40 @@ function dataCard(a) {
     </time>`;
 }
 
-function antetActivitate(a) {
-    const zi = dataProgram(a).split(',')[0];
-    const an = a.date.slice(0, 4);
-    const ora = [zi, an !== ziuaDeAzi().slice(0, 4) ? escapeHtml(an) : '', escapeHtml(a.timeInterval)].filter(Boolean);
-    return `<div class="eveniment-cap">
-        ${dataCard(a)}
-        <div><div class="program-data">${ora.join(' · ')}</div><h3>${escapeHtml(a.name)}</h3></div>
-    </div>`;
+function tabelActivitati(lista, inscrieri = false) {
+    const randuri = lista.map(a => {
+        const id = a.supabase_id || a.id;
+        const admin = !inscrieri && canManageActivity(a);
+        const trecut = feedbackActivitateTrecuta(a);
+        const inscris = inscrieri || isJoinedActivity(a);
+        const actiune = trecut ? 'Detalii' : inscris ? 'Înscris' : 'Înscrie-te';
+        const info = [...(a.departments || []), a.organiser, isMyFacilitatedActivity(a) ? 'Organizezi' : '']
+            .filter(Boolean).join(' · ');
+        const nr = a.participantsCount || 0;
+        const feedback = inscrieri ? feedbackButonHtml(a) : feedbackRezumatHtml(a);
+        return `<tr>
+            <td class="agenda-data">${dataProgram(a)}<small>${escapeHtml(a.timeInterval)}</small></td>
+            <td class="agenda-nume"><strong>${escapeHtml(a.name)}</strong>
+                ${info ? `<small>${escapeHtml(info)}</small>` : ''}
+                ${eticheteChecklist(a)}${feedback}
+            </td>
+            <td class="agenda-loc">${escapeHtml(a.location || '—')}${a.hours ? `<small>${textOre(a.hours)}</small>` : ''}</td>
+            <td class="agenda-grup"><button type="button" onclick="showParticipants(${id})"
+                aria-label="Vezi participanții la ${escapeHtml(a.name)}">${iconita('grup')} ${nr}</button></td>
+            <td class="agenda-actiuni">
+                <button type="button" class="agenda-detalii${!trecut && !inscris ? ' agenda-inscrie' : ''}"
+                    onclick="openQuickJoinModal(${id})">${actiune}</button>
+                ${inscrieri ? `<button type="button" onclick="deleteActivity('my', ${a.my_activity_id || a.id})">Renunță</button>` : ''}
+                ${admin ? `<button type="button" onclick="openEditActivityModal(${id})">Modifică</button>
+                    <button type="button" onclick="deleteActivity('current', ${id})">Șterge</button>` : ''}
+            </td>
+        </tr>`;
+    });
+    return `<table class="agenda" aria-label="${inscrieri ? 'Înscrierile mele' : 'Activități'}">
+        <thead><tr><th>Data și ora</th><th>Activitate</th><th>Loc și durată</th><th>Participanți</th><th>Acțiuni</th></tr></thead>
+        <tbody>${randuri.join('')}</tbody></table>`;
 }
+
 
 function renderCurrentActivities() {
     const container = document.getElementById('current-activities-list');
@@ -797,30 +838,7 @@ function renderCurrentActivities() {
         return;
     }
 
-    container.innerHTML = vizibile.map(activity => `
-        <div class="${getActivityCardClassName(activity)}">
-            ${canManageActivity(activity) ? `<button type="button" class="delete-btn" onclick="event.stopPropagation(); deleteActivity('current', ${activity.supabase_id || activity.id})" title="Șterge">×</button>` : ''}
-            ${isMyFacilitatedActivity(activity) ? '<span class="activity-mine-badge">Activitatea ta</span>' : ''}
-            <div class="activity-card-body-clickable" role="button" tabindex="0" onclick="openQuickJoinModal(${activity.supabase_id})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openQuickJoinModal(${activity.supabase_id});}" >
-            ${antetActivitate(activity)}
-            ${renderActivityDepartmentBadgesHtml(activity)}
-            ${eticheteChecklist(activity)}
-            ${activity.location ? `<div class="activity-location">${iconita('loc')}${escapeHtml(activity.location)}</div>` : ''}
-            ${activity.organiser ? `<div class="activity-organiser">${iconita('persoana')}${escapeHtml(activity.organiser)}</div>` : ''}
-            <div class="program-actiuni">
-            ${activity.hours ? `<span>${formatHours(activity.hours)} ${activity.hours === 1 ? 'oră' : 'ore'}</span>` : ''}
-            ${trecute.has(activity) ? '<span class="activity-join-cta activity-join-cta--joined">Detalii</span>' : isJoinedActivity(activity)
-                ? '<span class="activity-join-cta activity-join-cta--joined">Ești înscris</span>'
-                : '<span class="activity-join-cta">Înscrie-te</span>'}
-            </div>
-            </div>
-            <button type="button" class="activity-participants clickable" onclick="event.stopPropagation(); showParticipants(${activity.supabase_id || activity.id})" title="Vezi participanții">
-                ${iconita('grup')}${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
-            </button>
-            ${typeof feedbackRezumatHtml === 'function' ? feedbackRezumatHtml(activity) : ''}
-            ${canManageActivity(activity) ? `<button type="button" class="activity-edit-btn" onclick="event.stopPropagation(); openEditActivityModal(${activity.supabase_id || activity.id})">Modifică</button>` : ''}
-        </div>
-    `).join('');
+    container.innerHTML = tabelActivitati(vizibile);
 }
 
 function renderMyActivities() {
@@ -831,22 +849,6 @@ function renderMyActivities() {
         return;
     }
 
-    container.innerHTML = myActivities.map(activity => `
-        <div class="${getActivityCardClassName(activity)}">
-            <button class="delete-btn" onclick="deleteActivity('my', ${activity.my_activity_id || activity.id})" title="Renunță la activitate">×</button>
-            ${antetActivitate(activity)}
-            ${renderActivityDepartmentBadgesHtml(activity)}
-            ${eticheteChecklist(activity)}
-            ${activity.description ? `<p>${escapeHtml(activity.description)}</p>` : ''}
-            ${activity.location ? `<div class="activity-location">${iconita('loc')}${escapeHtml(activity.location)}</div>` : ''}
-            ${activity.organiser ? `<div class="activity-organiser">${iconita('persoana')}${escapeHtml(activity.organiser)}</div>` : ''}
-
-            <div class="activity-hours">${activity.hours || 0} ore</div>
-            <button type="button" class="activity-participants clickable" onclick="showParticipants(${activity.supabase_id || activity.my_activity_id || activity.id})" title="Vezi participanții">
-                ${iconita('grup')}${activity.participantsCount || 0} ${(activity.participantsCount || 0) === 1 ? 'participant' : 'participanți'}
-            </button>
-            ${typeof feedbackButonHtml === 'function' ? feedbackButonHtml(activity) : ''}
-        </div>
-    `).join('');
+    container.innerHTML = tabelActivitati(myActivities, true);
     if (typeof feedbackAmintire === 'function') feedbackAmintire();
 }

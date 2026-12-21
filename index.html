@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=62">
+    <link rel="stylesheet" href="styles.css?v=63">
     <meta name="theme-color" content="#07473b">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -333,6 +333,17 @@
                 <div class="cotizatie-status not-owner" id="cotizatie-status">
                 </div>
 
+                <div class="cot-pagina not-owner">
+                <div class="cot-formular">
+                    <div class="cot-sume">
+                        <label for="cotizatie-suma">Suma cotizației</label>
+                        <div class="cot-alegere">
+                            <button type="button" data-suma="100">100 lei</button>
+                            <button type="button" data-suma="200">200 lei</button>
+                            <button type="button" data-suma="300">300 lei</button>
+                            <select id="cotizatie-suma" aria-label="Toate sumele"></select>
+                        </div>
+                    </div>
                 <div class="form-box not-owner cot-card-box" id="cot-card-box" hidden>
                     <div class="box-header">
                         <h3>Plată cu cardul</h3>
@@ -354,19 +365,15 @@
                     <form id="cotizatie-form">
                         <div class="form-row">
                             <div class="form-group">
-                                <label for="cotizatie-suma">Suma (lei)</label>
-                                <input type="number" id="cotizatie-suma" step="1" min="1" max="10000" value="300" required>
+                                <label for="cotizatie-perioada">Perioada acoperită</label>
+                                <select id="cotizatie-perioada" required></select>
                             </div>
                             <div class="form-group">
                                 <label for="cotizatie-data">Data plății</label>
                                 <input type="date" id="cotizatie-data" required>
                             </div>
                         </div>
-                        <div class="form-row">
-                            <div class="form-group">
-                                <label for="cotizatie-perioada">Perioada plătită (3 luni)</label>
-                                <select id="cotizatie-perioada" class="volunteer-rank-select" required></select>
-                            </div>
+                        <div class="form-row cot-dovada">
                             <div class="form-group">
                                 <label for="cotizatie-dovada">Dovada (poză sau PDF, max. 5 MB)</label>
                                 <input type="file" id="cotizatie-dovada" accept="image/*,application/pdf" required>
@@ -383,11 +390,14 @@
                     </form>
                 </div>
 
-                <div class="history-box not-owner">
+                </div>
+                <div class="history-box not-owner cot-istoric">
                     <div class="box-header">
-                        <h3>Plățile mele</h3>
+                        <h3>Istoricul plăților</h3>
                     </div>
                     <div class="history-content" id="payment-list"></div>
+                </div>
+
                 </div>
 
                 <div class="history-box owner-only" id="cotizatii-owner-pending-box">
@@ -753,15 +763,15 @@
     <script src="js/supabase-api.js?v=26"></script>
     <script src="js/comun.js?v=28"></script>
     <script src="js/cont.js?v=26"></script>
-    <script src="js/activitati.js?v=28"></script>
-    <script src="js/activitati-ui.js?v=37"></script>
+    <script src="js/activitati.js?v=29"></script>
+    <script src="js/activitati-ui.js?v=39"></script>
     <script src="js/formular-activitate.js?v=1"></script>
     <script src="js/checklist.js?v=26"></script>
-    <script src="js/ore.js?v=34"></script>
+    <script src="js/ore.js?v=35"></script>
     <script src="js/parcurs.js?v=32"></script>
     <script src="js/fondatori.js?v=34"></script>
     <script src="js/pornire.js?v=30"></script>
-    <script src="js/cotizatie.js?v=27"></script>
+    <script src="js/cotizatie.js?v=28"></script>
     <script src="js/hackathon.js?v=30"></script>
     <script src="js/notite.js?v=22"></script>
     <script src="js/statistici.js?v=29"></script>

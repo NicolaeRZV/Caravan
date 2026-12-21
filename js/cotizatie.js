@@ -1,6 +1,7 @@
 const COTIZATIE_TABLE = 'Cotizatii';
 const COTIZATIE_BUCKET = 'dovezi-plati';
-const COTIZATIE_SUMA_STANDARD = 300;
+const COTIZATIE_TARIF = 100;
+const COTIZATIE_MAX_LUNI = 12;
 const COTIZATIE_LUNI = 3;
 const COTIZATIE_MAX_BYTES = 5 * 1024 * 1024;
 const COTIZATIE_TIPURI = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'];
@@ -38,6 +39,7 @@ function cotNumeLuna(dateStr, cuAn = true) {
 }
 
 function cotEticheta(start, luni = COTIZATIE_LUNI) {
+    if (luni === 1) return cotNumeLuna(start);
     const ultima = cotAdaugaLuni(start, luni - 1);
     const aceeasiAn = start.slice(0, 4) === ultima.slice(0, 4);
     return `${cotNumeLuna(start, !aceeasiAn)} – ${cotNumeLuna(ultima)}`;
@@ -175,6 +177,40 @@ function cotCardMesaj(text, eroare = false) {
     el.classList.toggle('form-message--error', !!eroare);
 }
 
+function cotSuma() {
+    return Number(document.getElementById('cotizatie-suma').value);
+}
+
+function cotSumaValida(suma) {
+    return suma >= COTIZATIE_TARIF && suma <= COTIZATIE_MAX_LUNI * COTIZATIE_TARIF && suma % COTIZATIE_TARIF === 0;
+}
+
+function cotActualizeazaSuma() {
+    const suma = cotSuma();
+    document.querySelectorAll('#payments [data-suma]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(Number(btn.dataset.suma) === suma));
+    });
+    document.getElementById('cot-card-link').replaceChildren();
+    cotUmplePerioade(true);
+    cotRenderCard();
+}
+
+function cotInitSume() {
+    const select = document.getElementById('cotizatie-suma');
+    for (let luni = 1; luni <= COTIZATIE_MAX_LUNI; luni++) {
+        const suma = luni * COTIZATIE_TARIF;
+        select.add(new Option(`${suma} lei · ${luni === 1 ? '1 lună' : luni + ' luni'}`, suma, luni === COTIZATIE_LUNI, luni === COTIZATIE_LUNI));
+    }
+    select.addEventListener('change', cotActualizeazaSuma);
+    document.querySelectorAll('#payments [data-suma]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            select.value = btn.dataset.suma;
+            cotActualizeazaSuma();
+        });
+    });
+    cotActualizeazaSuma();
+}
+
 function cotRenderCard() {
     const box = document.getElementById('cot-card-box');
     if (!box) return;
@@ -187,10 +223,10 @@ function cotRenderCard() {
     if (per) {
         per.innerHTML = prea
             ? `Ai cotizația plătită până pe <strong>${escapeHtml(formatDate(cotZiuaDinainte(start)))}</strong>. Poți plăti din nou mai aproape de termen.`
-            : `Plătești pentru: <strong>${escapeHtml(cotEticheta(start))}</strong>`;
+            : `Plătești pentru: <strong>${escapeHtml(cotEticheta(start, cotSuma() / COTIZATIE_TARIF))}</strong>`;
     }
     const text = document.getElementById('cot-card-plateste-text');
-    if (text) text.textContent = `Plătește ${COTIZATIE_SUMA_STANDARD} lei cu cardul`;
+    if (text) text.textContent = `Plătește ${cotSuma()} lei cu cardul`;
     ['cot-card-plateste', 'cot-card-parinte'].forEach(id => {
         const b = document.getElementById(id);
         if (b) b.disabled = prea;
@@ -198,6 +234,8 @@ function cotRenderCard() {
 }
 
 async function cotCerePlataCard(pentru) {
+    const suma = cotSuma();
+    if (!cotSumaValida(suma)) return null;
     cotCardMesaj('');
     const link = document.getElementById('cot-card-link');
     if (link) link.innerHTML = '';
@@ -206,11 +244,11 @@ async function cotCerePlataCard(pentru) {
         const res = await supaFetch(`${SUPABASE_URL}/functions/v1/${COTIZATIE_FUNCTIE_PLATA}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ inapoi: location.origin + location.pathname, pentru })
+            body: JSON.stringify({ inapoi: location.origin + location.pathname, pentru, suma })
         });
         let data = {};
         try { data = await res.json(); } catch (e) { data = {}; }
-        if (!res.ok || !data.url || !/^https:\/\/checkout\.stripe\.com\//.test(data.url)) {
+        if (!res.ok || data.suma !== suma || cotSuma() !== suma || !data.url || !/^https:\/\/checkout\.stripe\.com\//.test(data.url)) {
             console.error('Plata cu cardul nu a pornit', res.status, data);
             cotCardMesaj(data.eroare || 'Plata nu a putut fi pornită. Încearcă din nou.', true);
             return null;
@@ -285,7 +323,7 @@ function cotIntoarcereDeLaPlata() {
     if (plata === 'ok') cotAsteaptaConfirmarea(q.get('sesiune'));
 }
 
-function cotUmplePerioade() {
+function cotUmplePerioade(pastreaza = false) {
     const select = document.getElementById('cotizatie-perioada');
     if (!select) return;
     const lunaCurenta = cotPrimaZi(cotAzi());
@@ -293,10 +331,11 @@ function cotUmplePerioade() {
     let implicit = pana && pana > cotAdaugaLuni(lunaCurenta, -12) ? pana : lunaCurenta;
     if (implicit > cotAdaugaLuni(lunaCurenta, 6)) implicit = cotAdaugaLuni(lunaCurenta, 6);
 
+    if (pastreaza && select.value) implicit = select.value;
     const optiuni = [];
     for (let i = -12; i <= 6; i++) {
         const start = cotAdaugaLuni(lunaCurenta, i);
-        optiuni.push(`<option value="${start}"${start === implicit ? ' selected' : ''}>${escapeHtml(cotEticheta(start))}</option>`);
+        optiuni.push(`<option value="${start}"${start === implicit ? ' selected' : ''}>${escapeHtml(cotEticheta(start, cotSuma() / COTIZATIE_TARIF))}</option>`);
     }
     select.innerHTML = optiuni.join('');
 }
@@ -322,7 +361,8 @@ async function cotTrimitePlata(e) {
     const nota = document.getElementById('cotizatie-nota').value.trim();
     const file = document.getElementById('cotizatie-dovada').files[0];
 
-    if (!(suma > 0)) return cotMesaj('Scrie suma plătită.', true);
+    if (!cotSumaValida(suma)) return cotMesaj('Alege o sumă în multipli de 100 lei.', true);
+    const luni = suma / COTIZATIE_TARIF;
     if (!dataPlatii) return cotMesaj('Alege data plății.', true);
     if (dataPlatii > cotAzi()) return cotMesaj('Data plății nu poate fi în viitor.', true);
     if (!perioada) return cotMesaj('Alege perioada plătită.', true);
@@ -330,7 +370,10 @@ async function cotTrimitePlata(e) {
     if (file.size > COTIZATIE_MAX_BYTES) return cotMesaj('Fișierul e prea mare (maxim 5 MB).', true);
     if (file.type && !COTIZATIE_TIPURI.includes(file.type)) return cotMesaj('Dovada trebuie să fie poză sau PDF.', true);
 
-    const suprapunere = cotizatiiMele.find(p => p.status !== 'Respinsa' && cotPrimaZi(p.perioada_start) === perioada);
+    const sfarsit = cotAdaugaLuni(perioada, luni);
+    const suprapunere = cotizatiiMele.some(p => p.status !== 'Respinsa' &&
+        cotPrimaZi(p.perioada_start) < sfarsit &&
+        cotAdaugaLuni(p.perioada_start, Number(p.perioada_luni || COTIZATIE_LUNI)) > perioada);
     if (suprapunere && !confirm('Ai deja o plată pentru această perioadă. O trimiți totuși?')) return;
 
     showLoading('Trimitem plata...');
@@ -344,7 +387,7 @@ async function cotTrimitePlata(e) {
                 suma,
                 data_platii: dataPlatii,
                 perioada_start: perioada,
-                perioada_luni: COTIZATIE_LUNI,
+                perioada_luni: luni,
                 dovada_path: path,
                 nota: nota || null
             })
@@ -356,7 +399,8 @@ async function cotTrimitePlata(e) {
             return;
         }
         document.getElementById('cotizatie-form').reset();
-        document.getElementById('cotizatie-suma').value = COTIZATIE_SUMA_STANDARD;
+        document.getElementById('cotizatie-suma').value = COTIZATIE_LUNI * COTIZATIE_TARIF;
+        cotActualizeazaSuma();
         document.getElementById('cotizatie-data').value = cotAzi();
         cotMesaj('Trimis! Plata apare „În verificare" până o confirmă un fondator.');
         await cotReincarca();
@@ -470,7 +514,7 @@ function cotRenderSituatie() {
     }
     const s = cotSituatie(cotizatiiMele);
     el.className = `cotizatie-status not-owner cotizatie-status--${s.tip}`;
-    el.innerHTML = `<div><span class="impact-label">300 lei · 3 luni</span><strong>${escapeHtml(cotSituatieText(s))}</strong>
+    el.innerHTML = `<div><span>100 lei / lună</span><strong>${escapeHtml(cotSituatieText(s))}</strong>
         ${s.inVerificare ? '<div class="cotizatie-status-sub">Ai o plată în verificare.</div>' : ''}</div>`;
 }
 
@@ -555,6 +599,7 @@ async function cotReincarca() {
 async function initCotizatie() {
     const form = document.getElementById('cotizatie-form');
     if (!form) return;
+    cotInitSume();
 
     document.getElementById('cotizatie-data').value = cotAzi();
     document.getElementById('cotizatie-data').max = cotAzi();

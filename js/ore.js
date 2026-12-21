@@ -527,8 +527,9 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
                         opacity="${progres ? 1 : 0}"></circle>
                 </svg>
                 <div class="hours-circles-center">
-                    <strong>${formatHours(obiectiv)}</strong>
-                    <span>din ${JOURNEY_GOAL_TOTAL} ore</span>
+                    <strong>${progres >= 100 ? 100 : Math.floor(progres)}%</strong>
+                    <span>din obiectivul</span>
+                    <span>de ${JOURNEY_GOAL_TOTAL} ore</span>
                 </div>
                 </div>
             </div>
@@ -594,11 +595,13 @@ async function createPendingParticipationForCurrentUser(activity) {
             body: JSON.stringify(payload)
         });
         if (!res.ok) {
-            console.error('Failed to create participation record', res.status, await res.text());
+            throw new Error(`Cererea de ore a fost respinsă (HTTP ${res.status}).`);
         }
     } catch (err) {
-        console.error('Error creating participation record', err);
+        console.error('Înregistrarea orelor', err);
+        return false;
     }
+    return true;
 }
 
 const PARTICIPATION_DATE_COLUMN = 'DataActivitate';

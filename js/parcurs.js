@@ -234,14 +234,17 @@ function renderJourney() {
         : `Mai ai nevoie de ${textOre(elig.missingTotal)}`;
 
     sumar.innerHTML = `
-        <span class="impact-peisaj">
+        <span class="acasa-ore-aprobate">
             <strong class="impact-total">${formatHours(aprobate)}</strong>
             <span>${aprobate === 1 ? 'oră aprobată' : 'ore aprobate'}</span>
         </span>
         <span class="impact-obiectiv">
             <span class="sumar-linie">Obiectiv <strong>${formatHours(total)} / ${JOURNEY_GOAL_TOTAL} ore</strong></span>
-            <span class="sumar-bara"><span style="width:${total / JOURNEY_GOAL_TOTAL * 100}%"></span></span>
-            <span class="sumar-ore">${pending ? textOre(pending) + ' în așteptare' : 'Nicio cerere în așteptare'}</span>
+            <span class="acasa-prag" style="--prag:${JOURNEY_HACKATHON_UNLOCK / JOURNEY_GOAL_TOTAL * 100}%">
+                <span class="sumar-bara"><span style="width:${total / JOURNEY_GOAL_TOTAL * 100}%"></span></span>
+                <span class="acasa-prag-label" title="Sunt necesare și ${JOURNEY_HACKATHON_MIN_VOLUNTEERING} de ore de voluntariat">Hackathon · ${JOURNEY_HACKATHON_UNLOCK} h</span>
+            </span>
+            ${pending ? `<span class="sumar-ore">${textOre(pending)} în așteptare</span>` : ''}
         </span>`;
     host.innerHTML = `
         <div class="pas"><strong>Activități</strong><span>${formatHours(act)} / ${JOURNEY_GOAL_ACTIVITIES} ore</span></div>

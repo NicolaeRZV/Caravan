@@ -241,39 +241,34 @@ async function syncActivityToSupabase(type, activity) {
 
 async function addParticipantToActivitySupabase(activity) {
     const user = getCurrentUser();
-    if (!user || !activity || !activity.supabase_id) return;
+    if (!user || !activity?.supabase_id) throw new Error('Lipsesc datele înscrierii.');
 
     const participantKey = (user.email || '').trim().toLowerCase() || null;
 
-    if (!participantKey) return;
+    if (!participantKey) throw new Error('Lipsește adresa de email.');
 
-    try {
-        const existingText = activity.participantsText || '';
-        const list = existingText
-            ? existingText.split(',').map(p => p.trim()).filter(Boolean)
-            : [];
+    const existingText = activity.participantsText || '';
+    const list = existingText
+        ? existingText.split(',').map(p => p.trim()).filter(Boolean)
+        : [];
 
-        const lowerSet = new Set(list.map(x => x.toLowerCase()));
-        if (!lowerSet.has(participantKey)) {
-            list.push(participantKey);
-        }
+    const lowerSet = new Set(list.map(x => x.toLowerCase()));
+    if (!lowerSet.has(participantKey)) {
+        list.push(participantKey);
+    }
 
-        const updatedText = list.join(', ');
+    const updatedText = list.join(', ');
 
-        const patchRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?id=eq.${activity.supabase_id}`, {
-            method: 'PATCH',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ Participanti: updatedText })
-        });
+    const patchRes = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?id=eq.${activity.supabase_id}`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ Participanti: updatedText })
+    });
 
-        if (!patchRes.ok) {
-            const text = await patchRes.text();
-            console.error('Failed to update Participanti', patchRes.status, text);
-        }
-    } catch (err) {
-        console.error('Error updating Participanti in Supabase', err);
+    if (!patchRes.ok) {
+        throw new Error(`Înscriere respinsă (HTTP ${patchRes.status}).`);
     }
 }
 
