@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=68">
+    <link rel="stylesheet" href="styles.css?v=69">
     <meta name="theme-color" content="#07473b">
     <link rel="stylesheet" href="statistici.css?v=1">
     <link rel="manifest" href="manifest.webmanifest">
@@ -143,15 +143,15 @@
 
         <section class="tab-content" id="acasa">
             <div class="acasa-grid">
+                <div id="acasa-program">
+                    <div class="acasa-cap"><h2>În curând</h2><button type="button" id="vezi-program">Vezi toate</button></div>
+                    <div id="acasa-lista"></div>
+                </div>
                 <div id="acasa-progres">
                     <button type="button" id="adauga-ore">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                         Adaugă ore de voluntariat
                     </button>
-                </div>
-                <div id="acasa-program">
-                    <div class="acasa-cap"><h2>În curând</h2><button type="button" id="vezi-program">Vezi toate</button></div>
-                    <div id="acasa-lista"></div>
                 </div>
             </div>
         </section>
@@ -160,20 +160,23 @@
             <div class="content-box">
                 <section class="anunturi" id="anunturi" aria-label="Anunțuri de la fondatoare" hidden></section>
                 <div id="filtre-program">
-                    <div class="program-filtre">
-                        <button type="button" id="arata-calendar" aria-expanded="false" aria-controls="calendar-program">Calendar</button>
-                        <select id="filtru-departament" aria-label="Departament">
-                            <option value="">Toate departamentele</option>
-                        </select>
-                    </div>
-                    <div id="calendar-program" hidden>
-                        <div class="calendar-cap">
-                            <button type="button" data-pas="-1" aria-label="Săptămâna anterioară">‹</button>
-                            <button type="button" id="interval-program" aria-label="Arată toată săptămâna"></button>
-                            <button type="button" data-pas="1" aria-label="Săptămâna următoare">›</button>
+                    <details class="sectiune-pliabila program-optiuni">
+                        <summary>Filtre și calendar</summary>
+                        <div class="program-filtre">
+                            <button type="button" id="arata-calendar" aria-expanded="false" aria-controls="calendar-program">Calendar</button>
+                            <select id="filtru-departament" aria-label="Departament">
+                                <option value="">Toate departamentele</option>
+                            </select>
                         </div>
-                        <div id="zile-program"></div>
-                    </div>
+                        <div id="calendar-program" hidden>
+                            <div class="calendar-cap">
+                                <button type="button" data-pas="-1" aria-label="Săptămâna anterioară">‹</button>
+                                <button type="button" id="interval-program" aria-label="Arată toată săptămâna"></button>
+                                <button type="button" data-pas="1" aria-label="Săptămâna următoare">›</button>
+                            </div>
+                            <div id="zile-program"></div>
+                        </div>
+                    </details>
                     <div class="program-rezultate" hidden>
                         <span id="numar-program" role="status"></span>
                         <button type="button" id="reseteaza-program">Șterge filtrele</button>
@@ -379,10 +382,10 @@
                                 <input type="file" id="cotizatie-dovada" accept="image/*,application/pdf" required>
                             </div>
                         </div>
-                        <div class="form-group">
-                            <label for="cotizatie-nota">Observații opționale</label>
-                            <input type="text" id="cotizatie-nota" maxlength="300" placeholder="Adaugă o observație">
-                        </div>
+                        <details class="sectiune-pliabila cot-nota">
+                            <summary>Adaugă o observație</summary>
+                            <input type="text" id="cotizatie-nota" maxlength="300" aria-label="Observație opțională">
+                        </details>
                         <p class="form-message" id="cotizatie-mesaj" role="status"></p>
                         <button type="submit" class="submit-btn">
                             <span>Trimite dovada</span>
@@ -391,12 +394,10 @@
                 </div>
 
                 </div>
-                <div class="history-box not-owner cot-istoric">
-                    <div class="box-header">
-                        <h3>Plățile mele</h3>
-                    </div>
+                <details class="history-box not-owner cot-istoric sectiune-pliabila">
+                    <summary>Plățile mele</summary>
                     <div class="history-content" id="payment-list"></div>
-                </div>
+                </details>
 
                 </div>
 
@@ -779,7 +780,7 @@
     <script src="js/situatie.js?v=36"></script>
     <script src="js/rezumat.js?v=4"></script>
     <script src="js/profil-elev.js?v=5"></script>
-    <script src="js/insigne.js?v=3"></script>
+    <script src="js/insigne.js?v=4"></script>
     <script src="js/anunturi.js?v=2"></script>
     <script src="js/navigare.js?v=9"></script>
     <script src="js/notificari.js?v=2"></script>

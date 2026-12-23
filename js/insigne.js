@@ -68,12 +68,12 @@ function renderInsigne() {
             <div class="insigne-urm-bara"><i style="width:${pct.toFixed(1)}%"></i></div>
         </div>` : '';
 
+    const deschis = host.querySelector('details')?.open;
     host.innerHTML = `
-        <div class="insigne-cap">
-            <h3>Insignele mele</h3>
-            <span class="insigne-nr">${castigate.length}</span>
-        </div>
-        ${rand}
-        ${urmatoare}`;
+        <details class="sectiune-pliabila"${deschis ? ' open' : ''}>
+            <summary>Insignele mele (${castigate.length})</summary>
+            ${rand}
+            ${urmatoare}
+        </details>`;
 }
 window.renderInsigne = renderInsigne;

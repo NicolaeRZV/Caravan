@@ -3470,15 +3470,13 @@ button, a, input, select, textarea, label, [role=button] { touch-action: manipul
     .agenda-principal { right: 10px; font-size: .82rem; }
 }
 
-#acasa .rezumat-toggle:has(.acasa-ore-aprobate) { flex-wrap: wrap; }
-#acasa .rezumat-toggle:has(.acasa-ore-aprobate) #sumar-scurt { flex: 0 0 100%; }
-#acasa .rezumat-toggle:has(.acasa-ore-aprobate) .rezumat-actiune { width: 100%; }
-
-/* Cardul de progres trebuie să rămână un bloc pe ecrane înguste.
-   Altfel, flex-ul moștenit din .rezumat-toggle împinge textul și acțiunea. */
 #acasa .rezumat-toggle:has(.acasa-ore-aprobate) {
     display: block;
     text-align: center;
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 12px;
 }
 #acasa .rezumat-toggle:has(.acasa-ore-aprobate) #sumar-scurt {
     display: block;
@@ -3492,32 +3490,49 @@ button, a, input, select, textarea, label, [role=button] { touch-action: manipul
     width: 100%;
     box-sizing: border-box;
     text-align: center;
+    color: var(--muted);
+    padding-block-start: 14px;
 }
-#acasa .acasa-ore-aprobate > * {
-    justify-self: center;
-    text-align: center;
-}
+#acasa .acasa-ore-aprobate .impact-total { color: var(--ink); }
 #acasa .impact-obiectiv {
     width: 100%;
     box-sizing: border-box;
     text-align: left;
+    padding-block: 10px 6px;
 }
 #acasa .impact-obiectiv .sumar-linie {
     justify-content: space-between;
 }
+#acasa .sumar-bara { background: var(--line); }
+#acasa .sumar-bara span { background: var(--brand-700); }
+#acasa .sumar-ore { color: var(--muted); }
 #acasa .rezumat-toggle:has(.acasa-ore-aprobate) .rezumat-actiune {
-    width: auto;
-    padding: 0 0 14px;
+    color: var(--brand-700);
+    padding: 6px 12px 12px;
     text-align: center;
 }
-@media (max-width: 720px) {
-    #acasa .rezumat-toggle:has(.acasa-ore-aprobate) {
-        border-radius: 14px;
-    }
-    #acasa .acasa-ore-aprobate {
-        padding: 18px 16px 0;
-    }
-    #acasa .impact-obiectiv {
-        padding: 10px 16px 14px;
-    }
+
+#adauga-ore {
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 12px;
+    min-height: 44px;
+    color: var(--brand-700);
+    font-weight: 650;
 }
+#adauga-ore:hover { background: var(--brand-50); }
+
+.sectiune-pliabila > summary {
+    padding: 12px 0;
+    min-height: 44px;
+    font-weight: 650;
+    color: var(--brand-700);
+    cursor: pointer;
+}
+.program-optiuni[open] { padding-bottom: 8px; }
+.cot-nota > summary { font-size: .9rem; }
+#payments .cot-istoric { padding-block: 0; }
+#payments .cot-istoric[open] { padding-bottom: 12px; }
+#insigne { padding-block: 0; }
+#insigne details[open] { padding-bottom: 14px; }
