@@ -304,7 +304,6 @@ function renderVolunteerStats() {
 
     container.innerHTML = bulkBar + filtered.map(v => {
         const email = (v.Email || '').toLowerCase();
-        const checklistDone = email && checklistCompletionCounts[email] ? checklistCompletionCounts[email] : 0;
         const pending = Number(v.OreNeaprobate || 0);
         const pendingItems = (pendingParticipationsForOwner || [])
             .filter(p => (p.VolunteerEmail || '').toLowerCase() === email && (p.Status || '').toLowerCase() === 'pending');

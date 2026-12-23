@@ -42,7 +42,7 @@ async function stIncarcaStatistici() {
 
 async function stIncarcaIstoric(maiMulte = false) {
     const offset = maiMulte ? stIstoric.length : 0;
-    let q = `ausf_istoric?select=*&order=creat_la.desc&limit=${ST_PAGINA_ISTORIC}&offset=${offset}`;
+    let q = `ausf_istoric?select=*&order=creat_la.desc,id.desc&limit=${ST_PAGINA_ISTORIC}&offset=${offset}`;
     if (stFiltru) {
         const f = encodeURIComponent(`*${stFiltru.replace(/[*,()]/g, ' ').trim()}*`);
         q += `&or=(persoana.ilike.${f},autor.ilike.${f},actiune.ilike.${f})`;
@@ -63,7 +63,8 @@ async function stIncarcaTot() {
     if (!root) return;
     root.innerHTML = '<div class="st-loading">Se încarcă statisticile…</div>';
     try {
-        await stIncarcaStatistici();
+        await Promise.all([stIncarcaStatistici(), loadChecklistFromSupabase(), hkIncarca()]);
+        hkRenderFondatori();
         if (!stIndisponibil) await stIncarcaIstoric(false);
         stIncarcat = true;
     } catch (e) {
@@ -128,12 +129,12 @@ function stStatusRo(v) {
     return ST_STATUS_RO[v] || String(v);
 }
 
-function stDetaliiIstoric(r) {
+function stDetaliiIstoric(r, concis = false) {
     const d = r.detalii || {};
     const parti = [];
     if (d.activitate) parti.push(d.activitate);
     if (d.ore != null) parti.push(`${formatHours(Number(d.ore))} ore`);
-    if (d.din !== undefined && d.in !== undefined && d.din !== d.in) parti.push(`${stStatusRo(d.din)} → ${stStatusRo(d.in)}`);
+    if (!(concis && /^Ore (aprobate|respinse)$/.test(r.actiune)) && d.din !== undefined && d.in !== undefined && d.din !== d.in) parti.push(`${stStatusRo(d.din)} → ${stStatusRo(d.in)}`);
     if (d.suma != null) parti.push(`${stNr(d.suma)} lei`);
     if (d.cod) parti.push(d.cod);
     if (d.motiv) parti.push(`motiv: ${d.motiv}`);
@@ -150,7 +151,7 @@ function stRenderIstoric() {
     const box = document.getElementById('st-istoric-lista');
     if (!box) return;
     if (!stIstoric.length) {
-        box.innerHTML = `<div class="vol-history-empty">${stFiltru ? 'Nimic găsit pentru această căutare.' : 'Istoricul pornește de acum: aici vor apărea aprobările și verificările.'}</div>`;
+        box.innerHTML = `<div class="vol-history-empty">${stFiltru ? 'Nimic găsit pentru această căutare.' : 'Istoric gol.'}</div>`;
         return;
     }
     const fmt = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -158,8 +159,8 @@ function stRenderIstoric() {
         <li class="vol-history-item">
             <div class="vol-history-main">
                 <div class="vol-history-title">${escapeHtml(stNumeDupaEmail(r.persoana) || '—')}</div>
-                <div class="vol-history-meta">${escapeHtml(stDetaliiIstoric(r))}</div>
-                <div class="vol-history-meta">de ${escapeHtml(r.autor === 'sistem' ? 'sistem (SQL Editor)' : stNumeDupaEmail(r.autor))} · ${escapeHtml(fmt.format(new Date(r.creat_la)))}</div>
+                <div class="vol-history-meta">${escapeHtml(stDetaliiIstoric(r, true))}</div>
+                <div class="vol-history-meta">${escapeHtml(r.autor === 'sistem' ? 'Sistem' : stNumeDupaEmail(r.autor) || '—')} · ${escapeHtml(fmt.format(new Date(r.creat_la)))}</div>
             </div>
             <span class="vol-status vol-status--${stTonActiune(r.actiune)}">${escapeHtml(r.actiune)}</span>
         </li>`).join('')}</ul>
@@ -171,27 +172,33 @@ function stRender() {
     if (!root) return;
 
     const exportBox = `
-        <div class="history-box st-section">
-            <div class="box-header"><h3>Descarcă date (Excel / CSV)</h3></div>
-            <p class="form-hint">Fișierele se deschid în Excel sau Google Sheets. Conțin date personale ale elevilor: păstrați-le doar pe dispozitivele asociației.</p>
+        <details class="st-csv">
+            <summary>Exporturi CSV</summary>
             <div class="st-export">
                 <button type="button" class="add-btn" data-st-export="voluntari">Voluntari și ore</button>
                 <button type="button" class="add-btn" data-st-export="participari">Toate cererile de ore</button>
                 <button type="button" class="add-btn" data-st-export="cotizatii">Cotizații</button>
                 <button type="button" class="add-btn" data-st-export="istoric">Istoric aprobări</button>
             </div>
-        </div>`;
+        </details>`;
+    const excel = '<button class="add-btn" type="button" data-st="excel">Export Excel</button>';
 
     if (stIndisponibil) {
         root.innerHTML = `
             <div class="hk-hero"><div>
                 <div class="hk-hero-title">Statisticile nu sunt încă activate</div>
-                <div class="hk-hero-sub">Trebuie rulat o dată fișierul <code>supabase/istoric-statistici.sql</code> în Supabase (pasul 11 din ghid). Exportul de mai jos merge și până atunci.</div>
-            </div></div>${exportBox}`;
+            </div></div>${excel}${exportBox}`;
         return;
     }
 
     const s = stDate || {};
+    const eticheta = (n, singular, plural) => Number(n) === 1 ? singular : plural;
+    const eligibili = profilElevi().filter(v => {
+        const email = v.Email.trim().toLowerCase();
+        return !hkFinalizatElev(email) && getHackathonEligibility(
+            v.OreVoluntariat, v.OreAprobateV2, profilChecklistElev(email).complet
+        ).ok;
+    }).length;
     const deVerificat = Number(s.cereri_ore_in_asteptare || 0);
     const cotDeVerificat = Number(s.cotizatii_de_verificat || 0);
     const actualizat = s.generat_la
@@ -200,31 +207,30 @@ function stRender() {
 
     root.innerHTML = `
         <div class="section-header st-head">
-            <div>
-                <h2>Statistici</h2>
-                <p class="section-subtitle">Situația asociației pe scurt${actualizat ? ` · actualizat la ${escapeHtml(actualizat)}` : ''}</p>
-            </div>
+            ${excel}
+            <span class="st-ora">${actualizat ? 'Actualizat la ' + escapeHtml(actualizat) : ''}</span>
             <button type="button" class="hk-link-btn" data-st="reincarca">Reîncarcă</button>
         </div>
 
         <div class="st-kpis">
-            ${stCard(stNr(s.elevi_total), 'elevi înscriși', { hint: `${stNr(s.elevi_activi_60z)} activi în ultimele 60 de zile` })}
-            ${stCard(stNr(s.ore_luna_asta), 'ore luna asta', { hint: `${stNr(s.ore_totale)} ore aprobate în total` })}
-            ${stCard(stNr(deVerificat), 'cereri de ore de verificat', { ton: deVerificat ? 'warn' : '', tab: 'volunteer-stats', hint: deVerificat ? 'Deschide Voluntari' : 'Totul e la zi' })}
-            ${stCard(stNr(cotDeVerificat), 'plăți de verificat', { ton: cotDeVerificat ? 'warn' : '', tab: 'payments', hint: `${stNr(s.cotizatie_restanta)} elevi cu cotizația restantă` })}
-            ${stCard(stNr(s.pot_intra_hackathon), 'pot intra la hackathon', { hint: '90+ ore (oricât peste), din care 20 de voluntariat, fără hackathon făcut', tab: 'hackathon' })}
-            ${stCard(stNr(s.gata_de_certificat), 'gata de certificat', { ton: Number(s.gata_de_certificat) ? 'ok' : '', hint: `${stNr(s.certificate_emise)} certificate emise`, tab: 'hackathon' })}
+            ${stCard(stNr(s.elevi_total), eticheta(s.elevi_total, 'elev înscris', 'elevi înscriși'), { hint: `Activi în 60 de zile · ${stNr(s.elevi_activi_60z)}` })}
+            ${stCard(stNr(s.ore_luna_asta), eticheta(s.ore_luna_asta, 'oră aprobată luna aceasta', 'ore aprobate luna aceasta'), { hint: `${stNr(s.ore_totale)} ore aprobate în total` })}
+            ${stCard(stNr(deVerificat), eticheta(deVerificat, 'cerere de ore în așteptare', 'cereri de ore în așteptare'), { ton: deVerificat ? 'warn' : '', tab: 'volunteer-stats' })}
+            ${stCard(stNr(cotDeVerificat), eticheta(cotDeVerificat, 'plată de verificat', 'plăți de verificat'), { ton: cotDeVerificat ? 'warn' : '', tab: 'payments', hint: `Elevi restanți · ${stNr(s.cotizatie_restanta)}` })}
+            ${stCard(ownerVolunteersReady && !hkIndisponibil && checklistActivities.length ? stNr(eligibili) : '—', eticheta(eligibili, 'eligibil pentru hackathon', 'eligibili pentru hackathon'), { hint: hkConditiiInscriere(), tab: 'hackathon' })}
+            ${stCard(stNr(s.gata_de_certificat), 'cu 120+ ore, fără certificat', { hint: `Certificate emise · ${stNr(s.certificate_emise)}`, tab: 'hackathon' })}
+            ${profilChecklistStatsHtml()}
         </div>
 
         <div class="history-box st-section">
             <div class="box-header"><h3>Ore aprobate pe luni</h3></div>
             ${stGraficLuni(s.ore_pe_luni)}
-            <p class="form-hint">Activități și voluntariat, după data la care au avut loc. Cererile fără dată nu apar aici.</p>
+            <p class="form-hint">După data activității, doar cereri datate.</p>
         </div>
 
         <div class="st-grid-2">
             <div class="history-box st-section">
-                <div class="box-header"><h3>Unde sunt elevii pe parcurs</h3></div>
+                <div class="box-header"><h3>Elevi după numărul de ore</h3></div>
                 ${stListaOrizontala(s.progres, 'eticheta', 'nr')}
             </div>
             <div class="history-box st-section">
@@ -235,12 +241,10 @@ function stRender() {
             </div>
         </div>
 
-        ${typeof profilChecklistStatsHtml === 'function' ? profilChecklistStatsHtml() : ''}
 
         <div class="history-box st-section">
             <div class="box-header"><h3>Istoric aprobări</h3></div>
-            <p class="form-hint">Supabase notează singur cine a aprobat sau a respins ore, cotizații, hackathoane și certificate. Nu poate fi modificat din aplicație.</p>
-            <input type="search" class="st-cauta" id="st-cauta" placeholder="Caută după email sau acțiune…" value="${escapeHtml(stFiltru)}">
+            <input type="search" class="st-cauta" id="st-cauta" aria-label="Caută în istoric" placeholder="Email sau acțiune" value="${escapeHtml(stFiltru)}">
             <div id="st-istoric-lista"></div>
         </div>
 
@@ -259,10 +263,14 @@ function stDescarcaCsv(nume, coloane, randuri) {
     const linii = [coloane.map(c => stCsvCelula(c.titlu)).join(';')]
         .concat(randuri.map(r => coloane.map(c => stCsvCelula(c.val(r))).join(';')));
     const blob = new Blob(['﻿' + linii.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    stDescarcaFisier(blob, nume + '-' + ziuaDeAzi() + '.csv');
+}
+
+function stDescarcaFisier(blob, fisier) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `${nume}-${ziuaDeAzi()}.csv`;
+    a.download = fisier;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -272,8 +280,9 @@ function stDescarcaCsv(nume, coloane, randuri) {
 async function stCitesteTot(tabel, ordine) {
     const toate = [];
     const pas = 1000;
-    for (let offset = 0; ; offset += pas) {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=*&order=${ordine}&limit=${pas}&offset=${offset}`);
+    while (true) {
+        const offset = toate.length;
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=*&order=${ordine}&limit=${pas}&offset=${offset}`, { headers: { Prefer: 'count=exact' } });
         const text = await res.text();
         if (!res.ok) {
             const err = new Error(text || `Eroare ${res.status}`);
@@ -282,13 +291,15 @@ async function stCitesteTot(tabel, ordine) {
         }
         const rows = JSON.parse(text);
         toate.push(...rows);
-        if (rows.length < pas) return toate;
+        const count = res.headers.get('Content-Range')?.split('/')[1];
+        if (count && count !== '*' && toate.length >= Number(count)) return toate;
+        if (!rows.length) return toate;
     }
 }
 
 const ST_EXPORTURI = {
     voluntari: {
-        tabel: 'Voluntari', ordine: 'NumeComplet.asc', fisier: 'voluntari-ausf',
+        tabel: 'Voluntari', ordine: 'NumeComplet.asc,id.asc', fisier: 'voluntari-ausf',
         coloane: [
             { titlu: 'Nume', val: r => r.NumeComplet },
             { titlu: 'Email', val: r => r.Email },
@@ -317,7 +328,7 @@ const ST_EXPORTURI = {
         ]
     },
     cotizatii: {
-        tabel: 'Cotizatii', ordine: 'data_platii.desc', fisier: 'cotizatii-ausf',
+        tabel: 'Cotizatii', ordine: 'data_platii.desc,id.desc', fisier: 'cotizatii-ausf',
         coloane: [
             { titlu: 'Nume', val: r => stNumeDupaEmail(r.email) },
             { titlu: 'Email', val: r => r.email },
@@ -332,7 +343,7 @@ const ST_EXPORTURI = {
         ]
     },
     istoric: {
-        tabel: 'ausf_istoric', ordine: 'creat_la.desc', fisier: 'istoric-aprobari-ausf',
+        tabel: 'ausf_istoric', ordine: 'creat_la.desc,id.desc', fisier: 'istoric-aprobari-ausf',
         coloane: [
             { titlu: 'Data și ora', val: r => new Date(r.creat_la).toLocaleString('ro-RO') },
             { titlu: 'Acțiune', val: r => r.actiune },
@@ -392,6 +403,7 @@ async function initStatistici() {
 
         const act = e.target.closest('[data-st]');
         if (!act) return;
+        if (act.dataset.st === 'excel') { await exportaExcel(act); return; }
         if (act.dataset.st === 'reincarca') { stIncarcaTot(); return; }
         if (act.dataset.st === 'mai-multe') {
             act.disabled = true;

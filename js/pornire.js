@@ -172,14 +172,6 @@ function setupForms() {
         });
     }
 
-    const checklistForm = document.getElementById('checklist-form');
-    if (checklistForm) {
-        checklistForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            addChecklistActivity();
-        });
-    }
-
     const activitySpecialCheckbox = document.getElementById('activity-is-checklist-special');
     const activityChecklistSearch = document.getElementById('activity-checklist-search');
     if (activitySpecialCheckbox && activityChecklistSearch) {

@@ -3627,3 +3627,14 @@ nav.tabs, .fac-sectiuni { flex-wrap: wrap; }
         #acasa-program .acasa-data strong { font-size: 1em; margin: 0; }
     }
 }
+
+.hk-hero .hk-checklist {
+    display: block;
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    color: var(--sun);
+    font-weight: 650;
+    cursor: pointer;
+}
+.hk-hero .hk-checklist:hover { text-decoration: underline; }

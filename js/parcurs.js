@@ -10,13 +10,17 @@ const JOURNEY_GOAL_ACTIVITIES = JOURNEY_GOAL_TOTAL - JOURNEY_GOAL_VOLUNTEERING;
 const JOURNEY_HACKATHON_UNLOCK = 90;
 const JOURNEY_HACKATHON_MIN_VOLUNTEERING = 20;
 
-function getHackathonEligibility(activityHours, volunteeringHours) {
+function checklistPersonalComplet() {
+    return checklistActivities.length > 0 && checklistActivities.every(item => item.isCompletedByCurrentUser);
+}
+
+function getHackathonEligibility(activityHours, volunteeringHours, checklistComplet = checklistPersonalComplet()) {
     const act = Math.max(0, Number(activityHours || 0));
     const vol = Math.max(0, Number(volunteeringHours || 0));
     const total = act + vol;
     const missingTotal = Math.max(0, JOURNEY_HACKATHON_UNLOCK - total);
     const missingVol = Math.max(0, JOURNEY_HACKATHON_MIN_VOLUNTEERING - vol);
-    return { ok: missingTotal === 0 && missingVol === 0, total, vol, missingTotal, missingVol };
+    return { ok: missingTotal === 0 && missingVol === 0 && checklistComplet, checklistComplet, total, vol, missingTotal, missingVol };
 }
 window.getHackathonEligibility = getHackathonEligibility;
 const JOURNEY_HACKATHON_MIN_HOURS = 20;
@@ -231,7 +235,8 @@ function renderJourney() {
     const poateParticipa = elig.ok && !terminat;
     const etapa = terminat ? 'Hackathon finalizat' : poateParticipa ? 'Te poți înscrie'
         : elig.missingVol ? `Mai ai nevoie de ${textOre(elig.missingVol)} de voluntariat`
-        : `Mai ai nevoie de ${textOre(elig.missingTotal)}`;
+        : elig.missingTotal ? `Mai ai nevoie de ${textOre(elig.missingTotal)}`
+        : 'Completează checklistul';
 
     sumar.innerHTML = `
         <span class="acasa-ore-aprobate">

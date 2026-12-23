@@ -88,3 +88,31 @@ button.st-kpi:focus-visible { outline: none; box-shadow: var(--ring); }
 
 #pwa-install-btn[hidden] { display: none !important; }
 #pwa-install-btn { white-space: nowrap; }
+
+.st-head { align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.st-ora { font-size: .85rem; color: var(--muted); margin-left: auto; }
+.st-csv { margin-top: 16px; }
+.st-csv summary { cursor: pointer; color: var(--brand-700); font-weight: 650; padding: 12px 0; }
+.st-kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
+.st-hbar-lbl, #st-istoric-lista :is(.vol-history-title, .vol-status) { white-space: normal; overflow-wrap: anywhere; }
+#st-istoric-lista .vol-history-item { flex-wrap: wrap; align-items: baseline; }
+#st-istoric-lista .vol-history-main { flex: 1 1 15rem; }
+#st-istoric-lista .vol-history-meta:empty { display: none; }
+.st-bars { grid-template-columns: repeat(12, minmax(3.75rem, 1fr)); overflow-x: auto; padding-bottom: 8px; }
+#hk-fondatori-certificate .hk-reg-main { min-width: 0; flex: 1 1 16rem; }
+#hk-fondatori-certificate .hk-reg { flex-wrap: wrap; }
+@media (max-width: 640px) {
+    .st-kpis { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); }
+    .st-head .add-btn { width: 100%; }
+    .st-ora { margin-left: 0; }
+    .st-bar-lbl, .st-bar-val { font-size: .8rem; }
+}
+
+#st-root .hk-link-btn, #hk-fondatori-certificate [data-profil-elev] {
+    color: var(--brand-700);
+    min-height: 44px;
+    padding-inline: 0;
+}
+@media (min-width: 900px) {
+    .st-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

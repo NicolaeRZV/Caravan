@@ -13,7 +13,6 @@ let ownerVolunteersReady = false;
 let ownerVolunteersFailed = false;
 let availableVolunteerRanks = [];
 let checklistActivities = [];
-let checklistCompletionCounts = {};
 let activeParticipantsActivity = null;
 let currentVolunteerHoursApproved = 0;
 let currentVolunteerHoursPending = 0;

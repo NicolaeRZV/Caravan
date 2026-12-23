@@ -11,7 +11,6 @@ async function loadChecklistFromSupabase() {
             const text = await res.text();
             console.error('Supabase checklist fetch failed', res.status, text);
             checklistActivities = [];
-            checklistCompletionCounts = {};
             return;
         }
 
@@ -19,7 +18,6 @@ async function loadChecklistFromSupabase() {
         const user = getCurrentUser();
         const userEmail = (user && user.email) ? user.email.toLowerCase() : null;
 
-        checklistCompletionCounts = {};
 
         checklistActivities = rows.map(row => {
             const rawName = row[CHECKLIST_NAME_COLUMN] || '';
@@ -35,14 +33,6 @@ async function loadChecklistFromSupabase() {
                 : [];
             const finishedEmailsLower = finishedList.map(x => x.toLowerCase());
             const inProgressEmailsLower = inProgressList.map(x => x.toLowerCase());
-
-            finishedEmailsLower.forEach(email => {
-                if (!email) return;
-                if (!checklistCompletionCounts[email]) {
-                    checklistCompletionCounts[email] = 0;
-                }
-                checklistCompletionCounts[email] += 1;
-            });
 
             return {
                 id: row.id,
@@ -64,7 +54,6 @@ async function loadChecklistFromSupabase() {
     } catch (err) {
         console.error('Error loading checklist activities from Supabase', err);
         checklistActivities = [];
-        checklistCompletionCounts = {};
         setupChecklistSearchable();
     }
 }
@@ -142,50 +131,6 @@ function setupChecklistSearchable() {
     }
 }
 
-async function addChecklistActivity() {
-    if (!isOwner) {
-        console.warn('Only owners can add checklist activities');
-        return;
-    }
-
-    const nameInput = document.getElementById('checklist-name');
-    if (!nameInput || !nameInput.value.trim()) return;
-
-    const name = nameInput.value.trim();
-
-    const payload = {};
-    payload[CHECKLIST_NAME_COLUMN] = name;
-    payload[CHECKLIST_FINISHED_COLUMN] = '';
-    payload[CHECKLIST_IN_PROGRESS_COLUMN] = '';
-    payload[CHECKLIST_REQUIRED_2_COLUMN] = false;
-
-    showLoading('Adăugăm sarcina...');
-    try {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_CHECKLIST_TABLE}?select=*`, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'Prefer': 'return=representation'
-            },
-            body: JSON.stringify(payload)
-        });
-
-        if (!res.ok) {
-            const text = await res.text();
-            console.error('Supabase checklist insert failed', res.status, text);
-            alert('Sarcina nu a putut fi adăugată. Încearcă din nou.');
-            return;
-        }
-
-        nameInput.value = '';
-        await loadChecklistFromSupabase();
-        renderChecklist();
-        if (typeof stRender === 'function' && stIncarcat) stRender();
-    } finally {
-        hideLoading();
-    }
-}
-
 async function markChecklistDoneForActivity(activity) {
     const user = getCurrentUser();
     if (!user || !user.email || !activity || !activity.specialChecklistName) return;
@@ -245,6 +190,7 @@ async function markChecklistDoneForActivity(activity) {
         }
 
         await loadChecklistFromSupabase();
+        if (!isOwner) hkRenderTot();
         renderChecklist();
 
         if (isOwner) {
@@ -275,6 +221,7 @@ function checklistHeroHtml(gata, total) {
 }
 
 function renderChecklist() {
+    if (isOwner) return;
     const container = document.getElementById('checklist-list');
     if (!container) return;
 
@@ -291,32 +238,6 @@ function renderChecklist() {
     const items = checklistActivities || [];
     if (items.length === 0) {
         container.innerHTML = '<div class="empty-state"><p>Nu ai încă sarcini în checklist.</p></div>';
-        return;
-    }
-
-    // Fondatorii: câți elevi au terminat fiecare sarcină.
-    if (isOwner) {
-        const elevi = ownerVolunteersReady
-            ? (allVolunteers || []).filter(v => !['owner', 'facilitator'].includes(String(v.Privilegii || '').trim().toLowerCase())).length
-            : 0;
-        container.innerHTML = `
-            <div class="ck-owner-sum">${items.length} sarcini${elevi ? ` · ${elevi} elevi` : ''}</div>
-            <ol class="ck-list">${items.map((item, i) => {
-                const n = item.finishedCount || 0;
-                const pct = elevi ? Math.min(100, Math.round(n / elevi * 100)) : 0;
-                const extra = item.required2 && item.inProgressCount ? ` · ${item.inProgressCount} la 1 din 2` : '';
-                return `
-                <li class="ck-row ck-row--owner">
-                    <span class="ck-nr">${i + 1}</span>
-                    <div class="ck-body">
-                        <div class="ck-name">${escapeHtml(item.name || '')}${item.required2 ? ' <span class="ck-badge">2×</span>' : ''}</div>
-                        <div class="ck-owner-line">
-                            <span class="ck-mini-bar"><span style="width:${pct}%"></span></span>
-                            <span class="ck-owner-nr">${n}${elevi ? ` din ${elevi}` : ''} au terminat${extra}</span>
-                        </div>
-                    </div>
-                </li>`;
-            }).join('')}</ol>`;
         return;
     }
 

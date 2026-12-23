@@ -24,7 +24,7 @@ function profilChecklistElev(email) {
     });
     const gata = sarcini.filter(s => s.gata).length;
     const total = sarcini.length;
-    return { gata, total, pct: total ? Math.round(gata / total * 100) : 0, sarcini };
+    return { gata, total, complet: total > 0 && gata === total, pct: total ? Math.round(gata / total * 100) : 0, sarcini };
 }
 
 function profilCotizatie(email) {
@@ -34,23 +34,22 @@ function profilCotizatie(email) {
     return cotSituatie(plati);
 }
 
-function profilBara(pct, cls = '') {
-    return `<span class="pe-bara ${cls}"><span style="width:${Math.max(0, Math.min(100, pct))}%"></span></span>`;
-}
-
 // O propoziție despre unde se află elevul pe drumul spre certificat.
-function profilUndeEste(act, vol) {
-    const total = act + vol;
-    if (total >= 120 && vol >= 20) return { ton: 'ok', text: 'A strâns orele pentru certificat.' };
-    const h = typeof getHackathonEligibility === 'function' ? getHackathonEligibility(act, vol) : null;
-    if (h && h.ok) return { ton: 'ok', text: 'Poate intra la hackathon.' };
-    if (h) {
-        const parti = [];
-        if (h.missingTotal) parti.push(`${formatHours(h.missingTotal)} ore până la 90`);
-        if (h.missingVol) parti.push(`${formatHours(h.missingVol)} ore de voluntariat până la 20`);
-        return { ton: '', text: `Pentru hackathon îi mai trebuie ${parti.join(' și ')}.` };
+function profilUndeEste(act, vol, ck, email) {
+    if (!ck.total) return { text: 'Checklist indisponibil.' };
+    if (hkFinalizatElev(email)) {
+        if (!ck.complet) return { text: 'Checklist incomplet.' };
+        const lipsa = HK_ORE_CERTIFICAT - act - vol;
+        return lipsa > 0 ? { text: `Mai are nevoie de ${textOre(lipsa)} pentru certificat.` }
+            : { ton: 'ok', text: 'Condiții de certificare îndeplinite.' };
     }
-    return { ton: '', text: '' };
+    const h = getHackathonEligibility(act, vol, ck.complet);
+    if (h.ok) return { ton: 'ok', text: 'Poate participa la hackathon.' };
+    const lipsuri = [];
+    if (h.missingTotal) lipsuri.push(textOre(h.missingTotal) + ' în total');
+    if (h.missingVol) lipsuri.push(textOre(h.missingVol) + ' de voluntariat');
+    if (!ck.complet) lipsuri.push('checklist complet');
+    return { text: 'Pentru hackathon mai are nevoie de ' + lipsuri.join(' · ') + '.' };
 }
 
 function profilUltimaPlata(email) {
@@ -100,7 +99,8 @@ function deschideProfilElev(email) {
     const vol = Number(v.OreAprobateV2 || 0);
     const total = act + vol;
     const asteptare = Number(v.OreNeaprobate || 0) + Number(v.OreNeaprobateV2 || 0);
-    const unde = profilUndeEste(act, vol);
+    const ck = profilChecklistElev(e);
+    const unde = profilUndeEste(act, vol, ck, e);
 
     const contact = [
         v.Telefon ? `<a href="tel:${escapeHtml(String(v.Telefon).replace(/\s+/g, ''))}">${escapeHtml(v.Telefon)}</a>` : '',
@@ -119,7 +119,6 @@ function deschideProfilElev(email) {
            ${ultima ? `<p class="pe-mic">Ultima plată: ${escapeHtml(String(ultima.suma || ''))} lei pe ${escapeHtml(formatDate(ultima.data_platii))}${ultima.perioada_start && typeof cotEticheta === 'function' ? `, pentru ${escapeHtml(cotEticheta(ultima.perioada_start, Number(ultima.perioada_luni || 3)))}` : ''}.</p>` : ''}
            ${s.inVerificare ? '<p class="pe-mic">Are o plată trimisă care așteaptă verificarea.</p>' : ''}`;
 
-    const ck = profilChecklistElev(e);
     const deFacut = ck.sarcini.filter(x => !x.gata);
     const facute = ck.sarcini.filter(x => x.gata);
     const sarcina = x => `<li class="pe-sarcina${x.gata ? ' pe-sarcina--gata' : x.jumatate ? ' pe-sarcina--jum' : ''}">
@@ -127,7 +126,7 @@ function deschideProfilElev(email) {
             <span>${escapeHtml(x.nume)}</span>
         </li>`;
     const ckHtml = !ck.total
-        ? '<p class="pe-gol">Checklistul e gol.</p>'
+        ? '<p class="pe-gol">Checklist indisponibil.</p>'
         : `${deFacut.length ? `<p class="pe-sub">Mai are de bifat (${deFacut.length})</p><ul class="pe-sarcini">${deFacut.map(sarcina).join('')}</ul>` : '<p class="pe-mic">A bifat tot checklistul.</p>'}
            ${facute.length ? `<details class="pe-detalii"><summary>Bifate (${facute.length})</summary><ul class="pe-sarcini">${facute.map(sarcina).join('')}</ul></details>` : ''}`;
 
@@ -153,7 +152,7 @@ function deschideProfilElev(email) {
                 <span class="pe-drum-plin" style="width:${Math.min(100, total / 120 * 100)}%"></span>
                 <span class="pe-drum-semn" style="left:75%" title="Hackathon: 90 de ore"></span>
             </div>
-            <div class="pe-drum-text"><span>${formatHours(total)} din 120 de ore</span><span>hackathon la 90</span></div>
+            <div class="pe-drum-text"><span>${formatHours(total)} din 120 de ore</span><span>Hackathon · 90 h + checklist</span></div>
         </section>
 
         <section class="pe-sectiune">
@@ -222,55 +221,14 @@ function inchideProfilElev() {
     document.getElementById('profil-elev-modal')?.classList.remove('active');
 }
 
-// Secțiunea „Checklist” din Statistici.
 function profilChecklistStatsHtml() {
     const elevi = profilElevi();
-    const items = checklistActivities || [];
-    const formular = `
-        <form id="checklist-form" class="pe-form">
-            <label for="checklist-name">Adaugă o sarcină în checklist</label>
-            <div class="volunteer-rank-add-row">
-                <input type="text" id="checklist-name" placeholder="ex.: Știu să acord primul ajutor" required>
-                <button type="submit" class="volunteer-rank-add-btn">Adaugă</button>
-            </div>
-        </form>`;
-
-    if (!ownerVolunteersReady) {
-        return `<div class="history-box st-section"><div class="box-header"><h3>Checklist</h3></div><div class="vol-history-empty">Se încarcă…</div>${formular}</div>`;
+    const total = elevi.length * checklistActivities.length;
+    if (!ownerVolunteersReady || ownerVolunteersFailed || !total) {
+        return stCard('—', 'Media checklistului');
     }
-
-    const randuri = elevi.map(v => ({ v, ck: profilChecklistElev(v.Email) }))
-        .sort((a, b) => b.ck.pct - a.ck.pct || String(a.v.NumeComplet || '').localeCompare(String(b.v.NumeComplet || ''), 'ro'));
-    const n = randuri.length;
-    const media = n ? Math.round(randuri.reduce((s, r) => s + r.ck.pct, 0) / n) : 0;
-    const complet = randuri.filter(r => r.ck.total && r.ck.gata === r.ck.total).length;
-    const peste = randuri.filter(r => r.ck.pct >= 50).length;
-    const zero = randuri.filter(r => r.ck.gata === 0).length;
-
-    const sarcini = items.map(it => ({ nume: it.name || '', nr: it.finishedCount || 0 }));
-
-    return `
-        <div class="history-box st-section">
-            <div class="box-header"><h3>Checklist</h3></div>
-            <p class="form-hint">Checklistul îl bifează doar elevii. Apasă pe un elev ca să-i vezi profilul (ore, cotizație, checklist).</p>
-            <div class="pe-cifre">
-                <div><strong>${media}%</strong><span>media elevilor</span></div>
-                <div><strong>${complet}</strong><span>au completat tot</span></div>
-                <div><strong>${peste}</strong><span>peste jumătate</span></div>
-                <div><strong>${zero}</strong><span>n-au bifat nimic</span></div>
-            </div>
-            ${n ? `<ul class="pe-elevi">${randuri.map(r => `
-                <li><button type="button" class="pe-elev" data-profil-elev="${escapeHtml(String(r.v.Email || '').toLowerCase())}">
-                    <span class="pe-elev-nume">${escapeHtml(r.v.NumeComplet || r.v.Email)}</span>
-                    ${profilBara(r.ck.pct)}
-                    <span class="pe-elev-pct">${r.ck.pct}%</span>
-                </button></li>`).join('')}</ul>` : '<div class="vol-history-empty">Nu există elevi încă.</div>'}
-            <details class="pe-detalii">
-                <summary>Pe sarcini: câți elevi au terminat fiecare</summary>
-                ${stListaOrizontala(sarcini, 'nume', 'nr')}
-            </details>
-            ${formular}
-        </div>`;
+    const bifate = elevi.reduce((sum, elev) => sum + profilChecklistElev(elev.Email).gata, 0);
+    return stCard(stNr(100 * bifate / total) + '%', 'Media checklistului');
 }
 
 document.addEventListener('click', (e) => {
@@ -293,11 +251,4 @@ document.addEventListener('click', (e) => {
 
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') inchideProfilElev();
-});
-
-document.addEventListener('submit', (e) => {
-    if (e.target && e.target.id === 'checklist-form') {
-        e.preventDefault();
-        addChecklistActivity();
-    }
 });

@@ -1,8 +1,7 @@
 const HK_TABLE_SESIUNI = 'hackathoane';
 const HK_TABLE_INSCRIERI = 'hackathon_inscrieri';
 const HK_TABLE_CERTIFICATE = 'certificate';
-const HK_ORE_INSCRIERE = 90;
-const HK_ORE_CERTIFICAT = 120;
+const HK_ORE_CERTIFICAT = JOURNEY_GOAL_TOTAL;
 const HK_ORE_IMPLICITE = 20;
 
 let hkSesiuni = [];
@@ -99,9 +98,27 @@ async function hkIncarca() {
     certificatulMeu = hkCertificate.find(c => String(c.email || '').toLowerCase() === email) || null;
 }
 
+function hkFinalizatElev(email) {
+    const ore = hkToateInscrierile
+        .filter(i => i.status === 'Finalizat' && i.email.trim().toLowerCase() === email)
+        .reduce((sum, i) => sum + Number(i.ore_aprobate || 0), 0);
+    return ore >= JOURNEY_HACKATHON_MIN_HOURS;
+}
+
+function hkConditiiInscriere() {
+    return `${JOURNEY_HACKATHON_UNLOCK} de ore, inclusiv ${JOURNEY_HACKATHON_MIN_VOLUNTEERING} de voluntariat, și checklist complet`;
+}
+
 async function hkInscrie(sesiuneId) {
     showLoading('Te înscriem la hackathon...');
     try {
+        await Promise.all([loadChecklistFromSupabase(), loadCurrentVolunteerHoursFromSupabase()]);
+        const elig = getHackathonEligibility(currentVolunteerHoursApproved, currentVolunteerHoursApprovedV2);
+        if (!elig.ok || hackathonOreMele >= JOURNEY_HACKATHON_MIN_HOURS) {
+            hkRenderTot();
+            alert(elig.ok ? 'Ai finalizat deja hackathonul.' : hkConditiiInscriere());
+            return;
+        }
         const user = readSession()?.user;
         const nume = (user?.user_metadata?.name || user?.email || '').trim();
         const existenta = hkInscrierileMele.find(i => i.hackathon_id === sesiuneId);
@@ -199,8 +216,9 @@ async function hkFinalizeaza(inscriereId) {
 }
 
 async function hkEmiteCertificat(email) {
+    if (!isOwner || !email) return;
     const v = (allVolunteers || []).find(x => String(x.Email || '').trim().toLowerCase() === email);
-    if (!v) return;
+    if (!v || hkOreVoluntar(v) < HK_ORE_CERTIFICAT) return;
     const nume = String(v.NumeComplet || '').trim();
     if (!nume || nume.includes('@')) {
         alert('Voluntarul nu are numele complet completat. Completează-l înainte de a emite certificatul.');
@@ -209,6 +227,17 @@ async function hkEmiteCertificat(email) {
     if (!confirm(`Emiți certificatul pentru ${nume} (${formatHours(hkOreVoluntar(v))} ore)?`)) return;
     showLoading('Emitem certificatul...');
     try {
+        await Promise.all([loadChecklistFromSupabase(), hkIncarca()]);
+        if (hkIndisponibil || !hkFinalizatElev(email)) {
+            hkRenderFondatori();
+            alert('Finalizarea hackathonului nu este confirmată.');
+            return;
+        }
+        if (!profilChecklistElev(email).complet) {
+            hkRenderFondatori();
+            alert(checklistActivities.length ? 'Checklist incomplet.' : 'Checklist indisponibil. Reîncearcă.');
+            return;
+        }
         await hkSend('POST', HK_TABLE_CERTIFICATE, { email, nume, ore_total: hkOreVoluntar(v) });
         await hkReincarca();
     } catch (err) {
@@ -229,27 +258,27 @@ function hkRenderElev() {
 
     const ore = hkOreAprobateMele();
     const elig = getHackathonEligibility(currentVolunteerHoursApproved, currentVolunteerHoursApprovedV2);
-    const terminat = hackathonOreMele >= 20;
+    const terminat = hackathonOreMele >= JOURNEY_HACKATHON_MIN_HOURS;
     const poate = elig.ok && !terminat;
-    const cePlipseste = [];
-    if (elig.missingTotal > 0) cePlipseste.push(`${formatHours(elig.missingTotal)} ore în total`);
-    if (elig.missingVol > 0) cePlipseste.push(`${formatHours(elig.missingVol)} ore de voluntariat`);
+    const lipsuri = [];
+    if (elig.missingTotal) lipsuri.push(textOre(elig.missingTotal) + ' în total');
+    if (elig.missingVol) lipsuri.push(textOre(elig.missingVol) + ' de voluntariat');
+    if (!elig.checklistComplet) lipsuri.push('checklist complet');
     const sesiune = getNextHackathonSession();
     const deschise = hkSesiuni.filter(s => s.inscrieri_deschise);
     const azi = ziuaDeAzi();
 
     const titlu = terminat
         ? `Hackathon terminat · ${formatHours(hackathonOreMele)} ore`
-        : poate ? 'Te poți înscrie la hackathon' : `Te poți înscrie de la ${HK_ORE_INSCRIERE} de ore`;
-    const detalii = terminat || poate || !cePlipseste.length
-        ? `Ai ${formatHours(ore)} ore aprobate.`
-        : `Îți mai trebuie ${cePlipseste.join(' și ')}.`;
+        : poate ? 'Condiții îndeplinite' : 'Pentru înscriere';
+    const detalii = terminat || poate ? `${textOre(ore)} aprobate` : `Mai ai nevoie de ${lipsuri.join(' · ')}.`;
     const statusCard = `
         <div class="hk-hero ${poate || terminat ? 'hk-hero--ok' : ''}">
             <div>
                 <div class="impact-label">Hackathon</div>
                 <div class="hk-hero-title">${titlu}</div>
                 <div class="hk-hero-sub">${detalii}</div>
+                ${!elig.checklistComplet && !isFacilitator ? '<button type="button" class="hk-checklist" data-hk="checklist">Vezi checklistul →</button>' : ''}
             </div>
         </div>`;
 
@@ -268,7 +297,7 @@ function hkRenderElev() {
             } else if (poate) {
                 actiune = `<button type="button" class="add-btn" data-hk="inscrie" data-id="${s.id}">Mă înscriu</button>`;
             } else {
-                actiune = `<button type="button" class="add-btn" disabled title="De la ${HK_ORE_INSCRIERE} de ore, din care ${JOURNEY_HACKATHON_MIN_VOLUNTEERING} de voluntariat">Mă înscriu</button>`;
+                actiune = `<button type="button" class="add-btn" disabled title="${hkConditiiInscriere()}">Mă înscriu</button>`;
             }
             return `
                 <div class="hk-session">
@@ -304,14 +333,14 @@ function hkRenderElev() {
                     <div class="hk-cert-sub">Pe ${escapeHtml(formatShortDate(certificatulMeu.data_emiterii))}.</div>
                 </div>
             </div>`;
-    } else if (ore >= HK_ORE_CERTIFICAT) {
-        certificat = `
-            <div class="hk-cert">
-                <div class="hk-cert-body">
-                    <div class="hk-cert-title">Ai strâns ${HK_ORE_CERTIFICAT} de ore</div>
-                    <div class="hk-cert-sub">Certificatul va apărea aici după emitere.</div>
-                </div>
-            </div>`;
+    } else if (ore >= HK_ORE_CERTIFICAT || terminat) {
+        const ramase = [];
+        if (ore < HK_ORE_CERTIFICAT) ramase.push(textOre(HK_ORE_CERTIFICAT - ore));
+        if (!terminat) ramase.push('hackathon finalizat');
+        if (!elig.checklistComplet) ramase.push('checklist complet');
+        certificat = `<div class="hk-cert"><div class="hk-cert-body">
+            <div class="hk-cert-title">${ramase.length ? 'Mai ai nevoie de ' + ramase.join(' · ') : 'Certificat în așteptare'}</div>
+        </div></div>`;
     }
 
     host.innerHTML = `
@@ -395,14 +424,20 @@ function hkRenderFondatori() {
         .filter(v => hkOreVoluntar(v) >= HK_ORE_CERTIFICAT && !emise.has(String(v.Email || '').trim().toLowerCase()));
 
     const eligibiliHtml = eligibili.length
-        ? eligibili.map(v => `
-            <div class="hk-reg">
+        ? eligibili.map(v => {
+            const email = String(v.Email || '').trim().toLowerCase();
+            const ck = profilChecklistElev(email);
+            const finalizat = hkFinalizatElev(email);
+            return `<div class="hk-reg">
                 <div class="hk-reg-main">
-                    <div class="vol-history-place">${escapeHtml(v.NumeComplet || v.Email)}</div>
-                    <div class="vol-history-meta">${escapeHtml(v.Email)} · ${formatHours(hkOreVoluntar(v))} ore</div>
+                    <div class="vol-history-place">${escapeHtml(v.NumeComplet || email)}</div>
+                    <div class="vol-history-meta">${escapeHtml(email)} · ${textOre(hkOreVoluntar(v))}</div>
+                    <div class="vol-history-meta">${finalizat ? 'Hackathon finalizat' : 'Hackathon nefinalizat'}</div>
+                    <button type="button" class="hk-link-btn" data-profil-elev="${escapeHtml(email)}">Checklist ${ck.total ? ck.gata + '/' + ck.total : 'indisponibil'}</button>
                 </div>
-                <button type="button" class="add-btn" data-hk="emite" data-email="${escapeHtml(String(v.Email).trim().toLowerCase())}">Emite certificatul</button>
-            </div>`).join('')
+                ${ck.complet && finalizat ? `<button type="button" class="add-btn" data-hk="emite" data-email="${escapeHtml(email)}">Emite certificatul</button>` : ''}
+            </div>`;
+        }).join('')
         : '<div class="vol-history-empty">Nimeni nu așteaptă certificatul acum.</div>';
 
     const emiseHtml = hkCertificate.length
@@ -416,7 +451,7 @@ function hkRenderFondatori() {
         : '<div class="vol-history-empty">Niciun certificat emis încă.</div>';
 
     certHost.innerHTML = `
-        <h4 class="vol-history-title">Pregătiți pentru certificat (${HK_ORE_CERTIFICAT}+ ore)</h4>
+        <h4 class="vol-history-title">De verificat (${HK_ORE_CERTIFICAT}+ ore)</h4>
         <div class="vol-history-list">${eligibiliHtml}</div>
         <h4 class="vol-history-title" style="margin-top:18px">Certificate emise</h4>
         <div class="vol-history-list">${emiseHtml}</div>
@@ -444,6 +479,7 @@ async function initHackathon() {
         if (!btn || btn.disabled) return;
         const id = Number(btn.dataset.id);
         const act = btn.dataset.hk;
+        if (act === 'checklist') goToTab('checklist');
         if (act === 'inscrie') hkInscrie(id);
         if (act === 'retrage') hkRetrage(id);
         if (act === 'deschide') hkComutaInscrieri(id, true);
