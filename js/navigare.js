@@ -184,7 +184,6 @@
         if (isOwner) ordineMeniu();
         if (isOwner || isFacilitator) return actualizeazaRezumat();
         document.getElementById('acasa-program').prepend(document.getElementById('program-urmator'));
-        document.getElementById('acasa').append(document.getElementById('anunturi'));
         document.getElementById('acasa-ore').onclick = () => deschideGrup('ore');
         document.getElementById('adauga-ore').onclick = () => deschideGrup('ore', 'voluntariat');
         document.getElementById('vezi-program').onclick = () => {

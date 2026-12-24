@@ -3925,3 +3925,34 @@ body.is-facilitator #my-activitys-list { gap: 0; }
 @media (max-width: 400px) {
     .fac-prezenta { grid-template-columns: minmax(0, 1fr); }
 }
+
+.notif-actiuni { display: flex; }
+.notif-actiuni button { min-height: 44px; }
+#notif-anunturi { color: var(--brand-600); }
+#notif-panou { max-height: calc(100dvh - 84px); overflow-y: auto; }
+#anunturi-dialog {
+    margin: auto;
+    width: min(540px, calc(100vw - 28px));
+    max-height: 85dvh;
+    padding: 22px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 0;
+    border-radius: var(--radius-lg);
+    overscroll-behavior: contain;
+}
+#anunturi-dialog::backdrop { background: #102f2966; }
+#anunturi-dialog .anunturi { margin: 0; }
+#anunturi-dialog h2 { padding: 0 42px 10px 0; }
+#anunturi-dialog > form button {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    font-size: 1.5rem;
+    color: var(--ink-2);
+    cursor: pointer;
+}

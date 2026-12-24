@@ -125,16 +125,19 @@
         if (!tab) return;
         if (!pornit) { destinatie = tab; return; }
         if (tab === 'anunturi') {
-            const host = $('anunturi');
-            goToTab(host.closest('.tab-content').id);
+            deschidePanou(false);
+            const dialog = $('anunturi-dialog');
+            if (!dialog.open) {
+                $('notif-clopotel').focus({ preventScroll: true });
+                dialog.showModal();
+            }
+            dialog.scrollTop = 0;
             if (!anunturiFormDeschis) {
                 await anunturiIncarca();
                 if (anunturiFormDeschis) return;
                 anunturiToate = true;
                 anunturiRender();
             }
-            host.focus({ preventScroll: true });
-            host.scrollIntoView({ block: 'start' });
             return;
         }
         if (isOwner && (tab === 'volunteer-stats' || tab === 'payments')) {
@@ -304,6 +307,7 @@
             else if (!$('notif-panou').hidden) { deschidePanou(false); $('notif-clopotel').focus(); }
         });
 
+        $('notif-anunturi').addEventListener('click', () => mergiLa('anunturi'));
         $('notif-lista').addEventListener('click', (e) => {
             const item = e.target.closest('[data-notif-id]');
             if (!item) return;

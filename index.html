@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=90">
+    <link rel="stylesheet" href="styles.css?v=91">
     <meta name="theme-color" content="#07473b">
     <link rel="stylesheet" href="statistici.css?v=3">
     <link rel="manifest" href="manifest.webmanifest">
@@ -54,7 +54,10 @@
                             <button type="button" class="notif-link" data-notif-setari>Pornește</button>
                         </div>
                         <div class="notif-lista" id="notif-lista"></div>
-                        <button type="button" class="notif-setari-btn" data-notif-setari>Setări notificări</button>
+                        <div class="notif-actiuni">
+                            <button type="button" class="notif-setari-btn" id="notif-anunturi" aria-haspopup="dialog" aria-controls="anunturi-dialog">Anunțuri</button>
+                            <button type="button" class="notif-setari-btn" data-notif-setari>Setări notificări</button>
+                        </div>
                     </div>
                 </div>
                 <div class="cont-meniu" id="cont-meniu">
@@ -165,7 +168,6 @@
 
         <div class="tab-content active" id="current-activities">
             <div class="content-box">
-                <section class="anunturi" id="anunturi" tabindex="-1" aria-label="Anunțuri de la fondatoare" hidden></section>
                 <div id="filtre-program">
                     <details class="sectiune-pliabila program-optiuni">
                         <summary>Filtre și calendar</summary>
@@ -667,6 +669,11 @@
         </div>
     </div>
 
+    <dialog id="anunturi-dialog" aria-label="Anunțuri">
+        <form method="dialog"><button type="submit" aria-label="Închide anunțurile">×</button></form>
+        <section class="anunturi" id="anunturi" tabindex="-1" aria-label="Anunțuri de la fondatoare" hidden></section>
+    </dialog>
+
     <div class="modal" id="notif-setari-modal">
         <div class="modal-content modal-content--compact">
             <span class="close" data-notif-inchide>&times;</span>
@@ -801,8 +808,8 @@
     <script src="js/profil-elev.js?v=10"></script>
     <script src="js/insigne.js?v=7"></script>
     <script src="js/anunturi.js?v=3"></script>
-    <script src="js/navigare.js?v=14"></script>
-    <script src="js/notificari.js?v=4"></script>
+    <script src="js/navigare.js?v=15"></script>
+    <script src="js/notificari.js?v=5"></script>
     <script src="js/conturi.js?v=1"></script>
     <script src="js/profil.js?v=5"></script>
     <script src="js/feedback.js?v=5"></script>
