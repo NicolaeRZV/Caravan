@@ -90,6 +90,8 @@ async function comutaBifaChecklist(id) {
         }
 
         await loadChecklistFromSupabase();
+        renderCurrentActivities();
+        renderMyActivities();
         hkRenderTot();
         // lăsăm animația să se termine înainte să redesenăm lista
         const ramas = 700 - (Date.now() - inceput);

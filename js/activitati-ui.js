@@ -1,5 +1,4 @@
 let activityVolunteerPickersInitialized = false;
-// Eticheta „⭐ Contează pentru checklist” pe activitățile legate de o sarcină.
 // Elevul nu o mai vede după ce a bifat sarcina; fondatorii o văd mereu.
 function eticheteChecklist(activity) {
     if (!activity || !activity.isChecklistSpecial || !activity.specialChecklistName) return '';
@@ -7,7 +6,7 @@ function eticheteChecklist(activity) {
     const item = (typeof checklistActivities !== 'undefined' ? checklistActivities : [])
         .find(a => String(a.name || '').toLowerCase() === nume);
     if (item && item.isCompletedByCurrentUser && !isOwner) return '';
-    return `<div class="activity-special-badge" title="${escapeHtml(activity.specialChecklistName)}">Contează pentru checklist: ${escapeHtml(activity.specialChecklistName)}</div>`;
+    return '<span class="agenda-checklist">Pentru checklist</span>';
 }
 
 function setupActivityVolunteerPickers() {
@@ -720,7 +719,8 @@ function tabelActivitati(lista, inscrieri = false) {
         const organizez = isMyFacilitatedActivity(a);
         const echipa = isOwner || organizez;
         const stare = trecuta ? 'Încheiată' : viitoare ? 'Viitoare' : 'În desfășurare';
-        const info = [...(a.departments || []), a.organiser].filter(Boolean).join(' · ');
+        const checklist = eticheteChecklist(a);
+        const departament = departmentToSlug(a.departments?.[0]);
         const nr = a.participantsCount || 0;
         const participanti = `${nr} ${nr === 1 ? 'participant' : 'participanți'}`;
         const feedback = trecuta && inscris && !echipa ? feedbackButonHtml(a) : feedbackRezumatHtml(a);
@@ -731,22 +731,25 @@ function tabelActivitati(lista, inscrieri = false) {
         if (editare) principal = `<button type="button" class="agenda-inscrie" aria-label="Modifică · ${escapeHtml(a.name)}" onclick="openEditActivityModal(${id})">Modifică</button>`;
         else if (listaPrincipala) principal = `<button type="button" class="agenda-inscrie" aria-label="${participanti} · ${escapeHtml(a.name)}" onclick="showParticipants(${id})">${participanti}</button>`;
         else if (inscriere) principal = `<button type="button" class="agenda-inscrie" aria-label="Înscrie-mă · ${escapeHtml(a.name)}" onclick="openQuickJoinModal(${id})">Înscrie-mă</button>`;
-        return `<article class="agenda-item" aria-label="${escapeHtml(a.name)}">
+        return `<article class="agenda-item${checklist ? ' agenda-item--checklist' : ''}" data-dept="${departament}" aria-label="${escapeHtml(a.name)}">
             <details>
                 <summary>
                     <span class="agenda-data">${dataProgram(a)}<small>${escapeHtml(a.timeInterval || 'Oră neprecizată')}</small></span>
                     <span class="agenda-nume"><strong>${escapeHtml(a.name)}</strong>
                         <small>${escapeHtml(a.location || 'Loc neprecizat')} · ${durataActivitate(a)}</small>
-                        <span class="agenda-stare">${stare} · ${stareInscriere(a, inscris)}</span>
+                        <span class="agenda-etichete">
+                            <span class="agenda-stare">${stare} · ${stareInscriere(a, inscris)}</span>
+                            ${checklist}
+                        </span>
                     </span>
                     <span class="agenda-chevron" aria-hidden="true">⌄</span>
                 </summary>
                 <div class="agenda-continut">
                     ${!viitoare && (echipa || inscris) ? `<p data-prezenta="${id}" data-echipa="${echipa}"></p>` : ''}
                     ${feedback}
-                    ${info ? `<p class="agenda-meta">${escapeHtml(info)}</p>` : ''}
+                    ${renderActivityDepartmentBadgesHtml(a)}
+                    ${a.organiser ? `<p class="agenda-meta">${escapeHtml(a.organiser)}</p>` : ''}
                     ${a.description ? `<p>${escapeHtml(a.description)}</p>` : ''}
-                    ${eticheteChecklist(a)}
                     <div class="agenda-actiuni">
                         ${!listaPrincipala ? `<button type="button" onclick="showParticipants(${id})">${participanti}</button>` : ''}
                         ${inscriere && (editare || listaPrincipala) ? `<button type="button" onclick="openQuickJoinModal(${id})">Înscrie-mă</button>` : ''}

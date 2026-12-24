@@ -2985,14 +2985,6 @@ nav.tabs .fara-prezente { display: none; }
     overflow-wrap: anywhere;
 }
 #current-activities-list .activity-card-body-clickable { flex: 1; }
-#current-activities-list .activity-dept-badge {
-    background: transparent;
-    padding: 0;
-    color: var(--muted);
-    font-size: .8rem;
-    letter-spacing: normal;
-    text-transform: none;
-}
 .program-data {
     justify-content: flex-start;
     color: var(--brand-700);
@@ -3587,8 +3579,9 @@ button.activity-participants { background: transparent; text-align: left; border
 /* Program */
 #current-activities-list, #my-activities-list { display: block; }
 .agenda {
+    display: grid;
+    gap: 10px;
     width: 100%;
-    background: white;
     text-align: left;
     font-size: .92rem;
     color: var(--ink-2);
@@ -3597,7 +3590,21 @@ button.activity-participants { background: transparent; text-align: left; border
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
-    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent, var(--brand-600));
+    border-radius: 14px;
+}
+.agenda-item[data-dept="steam"] { --accent: #8969cc; }
+.agenda-item[data-dept="fun"] { --accent: #d35e91; }
+.agenda-item[data-dept="diy"] { --accent: #ed9048; }
+.agenda-item[data-dept="cooking"] { --accent: #3095bf; }
+.agenda-item[data-dept="activism-civic"] { --accent: #27996b; }
+.agenda-item[data-dept="book-club"] { --accent: #c28a18; }
+.agenda-item.agenda-item--checklist {
+    background: #fffaf0;
+    border-color: #efcf76;
+    border-left-color: #e6a400;
 }
 .agenda-item details { flex: 1 1 10rem; min-width: 0; }
 .agenda summary {
@@ -3612,7 +3619,9 @@ button.activity-participants { background: transparent; text-align: left; border
     overflow-wrap: anywhere;
 }
 .agenda summary::-webkit-details-marker { display: none; }
+.agenda summary { border-radius: 10px; }
 .agenda summary:hover { background: var(--brand-50); }
+.agenda-item--checklist summary:hover { background: #fff3cc; }
 .agenda-chevron { display: inline-block; color: var(--muted); font-size: .85rem; }
 .agenda details[open] .agenda-chevron { transform: rotate(180deg); }
 .agenda-data { color: var(--muted); font-size: .84rem; }
@@ -3630,7 +3639,19 @@ button.activity-participants { background: transparent; text-align: left; border
     padding: 5px 8px;
 }
 .agenda-item > .agenda-inscrie { margin: 16px 12px 12px auto; max-width: calc(100% - 24px); }
-.agenda-stare { display: block; font-size: .8rem; font-weight: 650; color: var(--brand-700); margin-top: 5px; }
+.agenda-etichete { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.agenda-stare { font-size: .8rem; font-weight: 650; color: var(--brand-700); }
+.agenda-checklist {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 4px 9px;
+    background: var(--sun);
+    color: #473100;
+    border-radius: 6px;
+    font-size: .78rem;
+    line-height: 1.25;
+    font-weight: 650;
+}
 .agenda-continut [data-prezenta] { font-weight: 600; color: var(--brand-700); }
 .agenda-continut .feedback-btn, .agenda-continut .feedback-rezumat { margin: 0 0 12px; }
 .agenda-continut .feedback-stele-mici { white-space: nowrap; }
@@ -3642,7 +3663,6 @@ button.activity-participants { background: transparent; text-align: left; border
 .agenda-actiuni { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; }
 .agenda-actiuni button { padding-inline: 0; }
 .agenda button:hover { text-decoration: underline; }
-.agenda .activity-special-badge { display: block; white-space: normal; font-size: .8rem; }
 @media (max-width: 800px) {
     .agenda-chevron { grid-area: 1 / 2 / 3 / 3; }
     .agenda summary {
