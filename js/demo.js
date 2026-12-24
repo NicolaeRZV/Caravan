@@ -33,7 +33,7 @@ const demo = (() => {
         .map((n,i)=>persoana(n,'Facilitator',departamente[i%6],i<6));
     const elevi = [...Array.from({length:72},(_,i)=>prenume[i%24]+' '+familii[(i*5)%21]),...configuratieDemo.nume]
         .map(n=>persoana(n,'Voluntar'));
-    const eu = {owner,fac:echipa[0],elev:elevi[23],absolvent:elevi[0]}[configuratieDemo.rol];
+    const eu = {owner,fac:echipa[0],elev:elevi[23],eligibil:elevi[14],inscris:elevi[9],finalizat:elevi[5],absolvent:elevi[0]}[configuratieDemo.rol];
     const sesiune = {user:{id:'demo-'+eu.id,email:eu.Email,user_metadata:{name:eu.NumeComplet}}};
     const titluri = [
         ['Atelier de linogravură','Colaj cu plante presate','Jurnale legate manual','Obiecte din lut'],
@@ -53,7 +53,7 @@ const demo = (() => {
         const trecut = k<96, d=k%6, f=echipa[k%18>=12 && d<3 ? d+6 : d];
         const data = trecut ? format(new Date(+inceput + k/96 * (azi-inceput))) : zi(1+Math.floor((k-96)*1.6));
         const grup = elevi.filter((v,i)=> k===i%80 || (i===23 && k%3===0 && !trecut)
-            || (k*37+i*29)%97 < (i<14?54:6+(i*13)%39));
+            || (k*37+i*29)%97 < (i===14 || i===9 ? 29 : i<15 ? 54 : 6+(i*13)%39));
         const h = [2,3,2,4,3][k%5];
         const a = adauga('Activitati',{Nume:titluri[d][Math.floor(k/6)%4],Data:data,Ore:h,Locatie:locuri[d],
             Descriere:['Lucrăm în perechi și expunem creațiile la final. Materialele sunt incluse.','Ne împărțim în echipe la începutul întâlnirii.','Construim și testăm prototipuri în grupuri mici.','Pornim de la centru și lucrăm împreună în cartier.','Adu un fragment preferat pentru discuția de grup.','Gătim împreună și împărțim preparatele la final.'][d],
@@ -63,7 +63,7 @@ const demo = (() => {
         grup.forEach((v,j)=>{
             const pending = (k>=94 || k===90 || k===93) && j<4;
             ore(v,a,data,a.Nume,h,pending?'Pending':'Approved',pending && (k===90 || k===93)?'Pending':'Acepted');
-            if (j%3===0 || v===elevi[0] || v===elevi[23]) {
+            if (j%3===0 || [0,5,9,14,23].includes(elevi.indexOf(v))) {
                 adauga('feedback',{email:v.Email,activitate_id:a.id,nota_activitate:3+(k+j)%3,nota_echipa:4+j%2,
                     ce_ai_schimba:j===0?['Mai mult timp pentru întrebări.','Aș păstra echipele mici.','Mi-ar plăcea încă o întâlnire.'][k%3]:'',creat_la:data+'T19:00:00'});
             }
@@ -76,7 +76,7 @@ const demo = (() => {
         {id:2,nume:'Orașul tinerilor',data_start:zi(17),data_sfarsit:zi(19),inscrieri_deschise:true}];
     elevi.forEach((v,i)=>{
         const email=v.Email;
-        for(let j=0;j<(i<14?6:1+i%6);j++) {
+        for(let j=0;j<(i<15?6:1+i%6);j++) {
             const cerere = ore(v,null,zi(-12-j*37-i%9),j%2?'Voluntariat Intern · Pregătirea atelierelor':'Voluntariat Extern · Banca de alimente',4);
             if (i===23 && j===0) cerere.DataDecizie = zi(-16);
         }
@@ -89,7 +89,7 @@ const demo = (() => {
             const verifica = start===0 && i%10===7;
             const luni = start===0?1+i%4:3;
             const data = start===0?zi(-i%6):luna(start);
-            adauga('Cotizatii',{email,suma:100*luni,perioada_start:luna(start),perioada_luni:luni,data_platii:data,
+            adauga('Cotizatii',{email,metoda:!verifica && (i+start)%3===0?'card':'dovada',suma:100*luni,perioada_start:luna(start),perioada_luni:luni,data_platii:data,
                 creat_la:data+'T10:00:00',status:verifica?'In verificare':'Confirmata',verificat_de:verifica?null:owner.Email});
         }
     });
@@ -115,23 +115,49 @@ const demo = (() => {
     ];
     db.ChecklistACTIVITYS = sarcini.map((n,j)=>({
         id:j+1,'CHECKLISTactivitate NAME':n,'Required 2':j===1,
-        'Finisshed list':elevi.filter((v,i)=>i<14 || (j+i)%18<4+i%14).map(v=>v.Email).join(','),
-        'In progress':j===1?elevi.filter((v,i)=>i>=14 && (1+i)%18>=4+i%14).map(v=>v.Email).join(','):''
+        'Finisshed list':elevi.filter((v,i)=>i<15 || (j+i)%18<4+i%14).map(v=>v.Email).join(','),
+        'In progress':j===1?elevi.filter((v,i)=>i>=15 && (1+i)%18>=4+i%14).map(v=>v.Email).join(','):''
     }));
-    for (const a of db.Activitati.filter(a=>a.Data<zi(0))) {
-        const f=echipa.find(v=>v.Email===a.FacilitatorEmail);
-        ore(f,a,a.Data,a.Nume,a.Ore);
+    db.Activitati[97].SpecialChecklistName = sarcini[9];
+    db.Activitati[100].SpecialChecklistName = sarcini[12];
+    db.Activitati[103].SpecialChecklistName = sarcini[1];
+    // Activitate nouă, fără înscrieri.
+    db.Activitati[108].Participanti = '';
+    db.Activitati[108].Nume = 'Atelier de legătorie japoneză';
+    // Refacem doar modificările făcute în această prezentare. Identitatea și
+    // notificările aparțin fiecărui profil, tabelele asociației sunt comune.
+    const schimbari = configuratieDemo.modificari || {};
+    const personale = new Set(['notificari','notificari_setari']);
+    const cheie = t => personale.has(t) ? t + '-' + eu.id : t;
+    for (const t of Object.keys(db)) {
+        const date = schimbari[cheie(t)];
+        if (!Array.isArray(date) || ['ausf_istoric','anunturi','notite','notificari'].includes(t)) continue;
+        if (t === 'Voluntari') {
+            const dupaId = new Map(date.map(v=>[v.id,v]));
+            db.Voluntari.forEach(v=>Object.assign(v,dupaId.get(v.id)));
+        } else db[t] = date;
+    }
+    function salveaza(...tabele) {
+        if (!configuratieDemo.origine) return;
+        const t = Object.fromEntries(tabele.map(k=>[cheie(k),db[k]]));
+        parent.postMessage({versiune:configuratieDemo.versiune,tabele:t},configuratieDemo.origine);
     }
     const persoane = new Map(db.Voluntari.map(v=>[v.Email,v]));
     function recalculeaza() {
         for(const v of persoane.values()) Object.assign(v,{OreVoluntariat:0,OreAprobateV2:0,OreNeaprobate:0,OreNeaprobateV2:0});
         for(const p of db.Participari) {
             const v=persoane.get(p.VolunteerEmail);
+            if(v && p['Organiser Aproved']==='Absent') v.OreVoluntariat -= 2;
             if(!v || !['Approved','Pending'].includes(p.Status)) continue;
             const vol = /^Voluntariat (Intern|Extern)/.test(p.ActivityName);
             const camp = p.Status==='Approved' ? (vol?'OreAprobateV2':'OreVoluntariat') : (vol?'OreNeaprobateV2':'OreNeaprobate');
             v[camp]+=Number(p.Hours);
         }
+        for(const i of db.hackathon_inscrieri) {
+            const v = persoane.get(i.email);
+            if(v && i.status==='Finalizat') v.OreVoluntariat += Number(i.ore_aprobate);
+        }
+        for(const v of persoane.values()) v.OreVoluntariat = Math.max(0,v.OreVoluntariat);
     }
     recalculeaza();
     const total = v=>v.OreVoluntariat+v.OreAprobateV2;
@@ -143,6 +169,11 @@ const demo = (() => {
             const l=luni.find(m=>p.DataActivitate?.startsWith(m.luna));
             if(l) l.ore+=Number(p.Hours);
             if(p.DataActivitate>=zi(-60) && elevi.includes(persoane.get(p.VolunteerEmail))) activi.add(p.VolunteerEmail);
+        }
+        for(const i of db.hackathon_inscrieri.filter(r=>r.status==='Finalizat')) {
+            const data = i.finalizat_la || db.hackathoane.find(a=>a.id===i.hackathon_id)?.data_sfarsit;
+            const l = luni.find(m=>data?.startsWith(m.luna));
+            if(l) l.ore+=Number(i.ore_aprobate);
         }
         const platit = new Set(db.Cotizatii.filter(p=>p.status==='Confirmata' && p.perioada_start<=luna(0)
             && p.perioada_start>luna(-p.perioada_luni)).map(p=>p.email));
@@ -183,6 +214,13 @@ const demo = (() => {
         }));
         adauga('anunturi', {text: 'Atelierul de sâmbătă se ține în sala mare.', creat_la: acum(3000), pana_la: zi(2)});
     }
+    if(eu===echipa[0]) adauga('notificari',{tip:'activitati',titlu:'Prezențe de confirmat',
+        text:db.Activitati[90].Nume,tab:'my-activitys',citita:false,creat_la:acum(3)});
+    if(db.certificate.some(c=>c.email===eu.Email)) adauga('notificari',{tip:'cotizatie',titlu:'Certificat emis',
+        text:'Certificatul tău este disponibil în Parcurs și Profil.',tab:'certificat',citita:false,creat_la:acum(4)});
+    for(const t of ['ausf_istoric','anunturi','notite','notificari']) {
+        if(Array.isArray(schimbari[cheie(t)])) db[t]=schimbari[cheie(t)];
+    }
     function participanti() {
         return db.Activitati.filter(a=>a.FacilitatorEmail===eu.Email).flatMap(a=>a.Participanti.split(',').map(e=>{
             const v=persoane.get(e.trim());
@@ -204,12 +242,38 @@ const demo = (() => {
         if(t==='ausf_statistici') return json(statistici());
         if(t==='ausf_participantii_mei') return json(participanti());
         if(t==='ausf_feedback_activitati_mele') return json(db.feedback.filter(f=>db.Activitati.some(a=>a.id===f.activitate_id && a.FacilitatorEmail===eu.Email)));
-        if(!Object.hasOwn(db,t)) return json({message:'Indisponibil în prezentare.'},{status:403});
+        if(t==='ausf_participanti_lista') {
+            const filtru = q.get('email') || '';
+            return json(db.Voluntari.filter(v=>filtru.includes(JSON.stringify(v.Email)))
+                .map(v=>({email:v.Email,nume:v.NumeComplet})));
+        }
         const metoda=opt.method||'GET';
-        const corp=opt.body?JSON.parse(opt.body):{};
+        const corp=typeof opt.body==='string' ? JSON.parse(opt.body) : {};
+        if(t==='ausf_email_by_name') {
+            return json(db.Voluntari.find(v=>v.NumeComplet===corp.p_name)?.Email || null);
+        }
+        if(t==='ausf_penalizare_absenta') {
+            const p=db.Participari.find(p=>p.id===corp.p_id && p.Organiser===eu.Email);
+            if(!p) return json({},{status:404});
+            const aplicat=p.Status==='Pending' && p['Organiser Aproved']==='Pending';
+            if(aplicat) {
+                Object.assign(p,{Status:'Declined','Organiser Aproved':'Absent',DataDecizie:zi(0)});
+                recalculeaza();
+                istoric(p,acum(0));
+                salveaza('Participari','ausf_istoric');
+            }
+            return json({aplicat,ore:persoane.get(p.VolunteerEmail).OreVoluntariat});
+        }
+        if(!Object.hasOwn(db,t)) return json({message:'Indisponibil în prezentare.'},{status:403});
         if(metoda==='POST') {
+            if(t==='Cotizatii') Object.assign(corp,{email:eu.Email,status:'In verificare',metoda:'dovada'});
+            if(t==='certificate') Object.assign(corp,{cod:'DEMO-'+String(db.certificate.length+1).padStart(3,'0'),data_emiterii:zi(0)});
+            if(t==='hackathon_inscrieri') Object.assign(corp,{status:'Inscris',ore_aprobate:0});
+            if(t==='notificari_setari') db[t]=[];
+
             const noi=[corp].flat().map(x=>adauga(t,x));
             recalculeaza();
+            salveaza(t);
             return json(noi);
         }
         let randuri=db[t].slice();
@@ -223,13 +287,20 @@ const demo = (() => {
             else randuri=randuri.filter(r=>corespunde(r,k,v));
         }
         if(metoda==='PATCH' || metoda==='DELETE') {
-            if(randuri.length===db[t].length && t!=='notificari') return json({},{status:403});
+            if(![...q.keys()].some(k=>!['select','order','limit','offset'].includes(k)) && t!=='notificari') return json({},{status:403});
             if(metoda==='DELETE') db[t]=db[t].filter(r=>!randuri.includes(r));
             else randuri.forEach(r=>{
                 Object.assign(r,corp);
-                if(t==='Participari' && corp.Status) istoric(r,acum(0));
+                if(t==='Participari' && corp.Status) {
+                    r.DataDecizie=zi(0);
+                    istoric(r,acum(0));
+                }
+                if(t==='hackathon_inscrieri' && corp.status==='Finalizat') r.finalizat_la=acum(0);
+                if(t==='Cotizatii' && corp.status) adauga('ausf_istoric',{autor:eu.Email,persoana:r.email,
+                    actiune:corp.status==='Confirmata'?'Cotizație confirmată':'Cotizație respinsă',detalii:{suma:r.suma}});
             });
             recalculeaza();
+            salveaza(t,...(['Cotizatii','Participari'].includes(t)?['ausf_istoric']:[]));
         }
         for(const criteriu of (q.get('order')||'').split(',').reverse()) {
             if(!criteriu) continue;
@@ -245,14 +316,56 @@ function readSession(){return demo.sesiune;}
 async function supaFetch(url,options){return demo.cerere(url,options);}
 document.addEventListener('DOMContentLoaded',()=>{
     document.querySelectorAll('[data-cont-actiune="parola"],[data-cont-actiune="iesire"],.cont-item[href*="demo"]').forEach(el=>el.remove());
+    if(configuratieDemo.rol==='owner' && document.getElementById('conturi-lista')) {
+        const lista = document.getElementById('conturi-lista');
+        lista.value = 'Amalia Dumitrescu, amalia@example.invalid\nDorin Sandu, dorin@example.invalid\nEva Dinu, eva@example.invalid';
+        document.addEventListener('caravan-pornit',()=>lista.dispatchEvent(new Event('input')),{once:true});
+    }
+    const formular = document.getElementById('cotizatie-form');
+    if(formular) {
+        const dovada = formular.querySelector('.cot-dovada');
+        dovada.className = 'form-hint';
+        dovada.textContent = 'Dovadă simulată. Nu se încarcă fișiere și nu se transferă bani.';
+        formular.querySelector('[type="submit"]').textContent = 'Simulează trimiterea';
+    }
     document.addEventListener('click',e=>{
+        if(e.target.closest('.vol-reseteaza')) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            alert('Parolele nu se schimbă în prezentare.');
+        }
         if(e.target.closest('a[href^="tel:"]')) e.preventDefault();
     },true);
     document.addEventListener('submit',e=>{
-        if(e.target.matches('#profil-date-form,#cotizatie-form,#conturi-form')) {
+        if(e.target.matches('#cotizatie-form')) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            if(!isOwner && !isFacilitator) trimiteCotizatieDemo();
+        }
+        if(e.target.matches('#profil-date-form,#conturi-form')) {
             e.preventDefault();
             e.stopImmediatePropagation();
             alert('Această operațiune este dezactivată în prezentare.');
         }
     },true);
 });
+
+async function trimiteCotizatieDemo() {
+    const suma = cotSuma();
+    if (!cotSumaValida(suma)) return cotMesaj('Alege o sumă în multipli de 100 lei.', true);
+    const buton = document.querySelector('#cotizatie-form [type="submit"]');
+    buton.disabled = true;
+    try {
+        await supaFetch(SUPABASE_URL+'/rest/v1/Cotizatii', {
+            method:'POST',
+            body:JSON.stringify({
+                suma, perioada_luni:suma/COTIZATIE_TARIF,
+                perioada_start:document.getElementById('cotizatie-perioada').value,
+                data_platii:document.getElementById('cotizatie-data').value,
+                nota:document.getElementById('cotizatie-nota').value.trim()
+            })
+        });
+        await cotReincarca();
+        cotMesaj('Plata simulată apare acum la fondatori, în lista de verificare.');
+    } finally { buton.disabled = false; }
+}

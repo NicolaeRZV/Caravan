@@ -1,78 +1,131 @@
 <!doctype html>
 <html lang="ro">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Prezentare · Youth Hub AUSF</title>
 <style>
-body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#07473b;color:white;font:14px system-ui}
-header{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:7px}
-strong{color:#ffdc57}select,button,a{border:1px solid #ffffff59;border-radius:6px;padding:5px 9px;background:#07473b;color:white;font:inherit;cursor:pointer;text-decoration:none}
-button:hover,a:hover{background:#12634f}iframe{border:none;width:100%;flex:1;background:white}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#063d33;color:white;font:14px system-ui}
+header,.instrumente,.marca{display:flex;align-items:center;gap:10px}
+header{padding:10px clamp(12px,3vw,40px);flex-wrap:wrap}
+.marca{margin-right:auto;gap:8px;font-size:15px}
+.marca::before{content:"";width:9px;height:9px;border-radius:50%;background:#ffda62}
+.marca span{color:#c3dfd5;font-size:13px;border-left:1px solid #ffffff50;padding-left:10px}
+select,button,a{border:1px solid #ffffff47;border-radius:9px;padding:8px 12px;min-height:40px;background:transparent;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+select{background:white;color:#123e34;font-weight:600;min-width:190px}
+button:hover,a:hover{background:#ffffff18}
+:focus-visible{outline:3px solid #ffda62;outline-offset:2px}
+#mesaj{margin:auto;text-align:center;padding:20px}
+iframe{border:none;width:100%;flex:1;min-height:0;background:white}
+@media(max-width:850px){
+header{gap:7px;padding:8px 12px}.instrumente{order:3;flex:1 0 100%;gap:6px}
+select{flex:1;min-width:0;width:0}select,button,a{font-size:13px;padding:7px}
+}
+@media(max-width:520px){
+.marca span{font-size:12px}.instrumente{flex-wrap:wrap}
+#lista{font-size:12px;min-height:32px;padding:4px 8px}select{min-width:145px}
+}
 </style>
+</head>
+<body>
 <header>
-<strong>Demo · date simulate</strong>
-<select aria-label="Rol" id="rol">
+<div class="marca"><strong>Prezentare</strong><span id="sursa">Date simulate</span></div>
+<div class="instrumente" hidden>
+<select aria-label="Profil de prezentare" id="rol">
+<optgroup label="Echipă">
 <option value="owner">Fondator</option>
 <option value="fac">Facilitator</option>
-<option value="elev">Elev</option>
-<option value="absolvent">Absolvent</option>
+</optgroup>
+<optgroup label="Parcursul elevului">
+<option value="elev">Elev · în curs</option>
+<option value="eligibil">Elev · eligibil</option>
+<option value="inscris">Elev · înscris</option>
+<option value="finalizat">Hackathon finalizat</option>
+<option value="absolvent">Certificat emis</option>
+</optgroup>
 </select>
-<button id="reset">Resetează</button>
-<button id="lista" hidden>Include elevii înscriși</button>
+<button id="reset" title="Revino la datele inițiale pentru toate profilurile">Resetează</button>
+<button id="lista">Include elevii înscriși</button>
+</div>
 <a href="index.html">Ieșire</a>
-<span id="mesaj" role="status">Se încarcă…</span>
 </header>
-<iframe title="Aplicație de prezentare" sandbox="allow-scripts allow-forms allow-downloads allow-modals"></iframe>
+<div id="mesaj" role="status">Se verifică accesul…</div>
+<iframe hidden title="Aplicație de prezentare" sandbox="allow-scripts allow-forms allow-downloads allow-modals"></iframe>
 <script src="js/supabase-api.js?v=26"></script>
 <script>
 const cadru = document.querySelector('iframe');
 const rol = document.querySelector('#rol');
 const lista = document.querySelector('#lista');
 const mesaj = document.querySelector('#mesaj');
-let nume = [], sablon;
+const instrumente = document.querySelector('.instrumente');
+let nume = [], sablon, modificari = {}, versiune = 0;
+async function fondator() {
+    if (!readSession()?.user) return false;
+    const res = await supaFetch(SUPABASE_URL + '/rest/v1/rpc/ausf_is_owner', {
+        method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'
+    });
+    return res.ok && await res.json() === true;
+}
 async function incarca() {
-    const res = await fetch('index.html');
+    const res = await fetch('index.html', {cache:'no-store'});
     if (!res.ok) throw Error();
     return res.text();
 }
 function afiseaza() {
-    // Nicio sesiune sau adresă reală nu intră în cadrul de prezentare.
-    const config = JSON.stringify({rol:rol.value,nume}).replaceAll('<','\\u003c');
+    const date = {rol:rol.value,nume,modificari,versiune:++versiune,origine:location.origin};
+    const config = JSON.stringify(date).replaceAll('<','\u003c');
     cadru.srcdoc = sablon.replace('<head>', () => `<head>
         <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
         <script>const configuratieDemo = ${config};<\/script>`);
-    mesaj.textContent = nume.length ? nume.length + ' elevi incluși' : '';
+    document.querySelector('#sursa').textContent = nume.length ? nume.length+' nume incluse · date simulate' : 'Date simulate';
+    mesaj.hidden = true;
+    cadru.hidden = instrumente.hidden = false;
+}
+// Doar tabelele simulate modificate, în memorie, până la resetare sau ieșire.
+window.addEventListener('message', e => {
+    if (e.source !== cadru.contentWindow || e.origin !== 'null' || e.data?.versiune !== versiune) return;
+    if (e.data.tabele) Object.assign(modificari, e.data.tabele);
+});
+function reseteaza() {
+    modificari = {};
+    nume = [];
+    lista.textContent = 'Include elevii înscriși';
+    afiseaza();
 }
 async function porneste() {
+    if (!await fondator()) {
+        mesaj.textContent = 'Modul de prezentare este disponibil doar fondatorilor autentificați.';
+        return;
+    }
     sablon = (await incarca())
         .replace(/<link rel="(?:preconnect|manifest)"[^>]*>/g,'')
         .replace(/<script src="js\/pwa.js[^>]*><\/script>/,'')
-        .replace(/js\/supabase-api.js[^"]*/, 'js/demo.js')
+        .replace(/js\/supabase-api.js[^"]*/, 'js/demo.js?v=2')
         .replace('href="index.html"', 'href="#"');
     if (!sablon.includes('js/demo.js') || sablon.includes('supabase-api.js')) throw Error();
     rol.onchange = afiseaza;
-    document.querySelector('#reset').onclick = () => { nume=[]; lista.textContent='Include elevii înscriși'; afiseaza(); };
+    document.querySelector('#reset').onclick = reseteaza;
     afiseaza();
-    if (typeof readSession !== 'function' || !readSession()?.user?.email) return;
-    const url = SUPABASE_URL + '/rest/v1/Voluntari?select=';
-    const profil = await supaFetch(url+'Privilegii&Email=eq.'+encodeURIComponent(readSession().user.email));
-    if (!profil.ok || (await profil.json())[0]?.Privilegii !== 'Owner') return;
-    lista.hidden = false;
     lista.onclick = async () => {
-        if (nume.length) { document.querySelector('#reset').click(); return; }
+        if (nume.length) return reseteaza();
         lista.disabled = true;
         try {
-            const res = await supaFetch(url+'NumeComplet,Privilegii&order=id.asc');
+            if (!await fondator()) throw Error();
+            const res = await supaFetch(SUPABASE_URL+'/rest/v1/Voluntari?select=NumeComplet,Privilegii&order=id.asc');
             if (!res.ok) throw Error();
             nume = (await res.json()).filter(v=>!['owner','facilitator'].includes(v.Privilegii?.trim().toLowerCase()))
                 .map((v,i)=>v.NumeComplet?.trim() || 'Elev '+(i+1));
+            if (!nume.length) throw Error();
+            modificari = {};
+            lista.textContent='Ascunde elevii înscriși';
             afiseaza();
-            if (nume.length) lista.textContent='Ascunde elevii înscriși';
-            else mesaj.textContent='Nu am găsit elevi.';
-        } catch { mesaj.textContent='Nu am putut citi lista.'; }
+        } catch { lista.textContent='Lista indisponibilă · Reîncearcă'; }
         finally { lista.disabled = false; }
     };
 }
-porneste().catch(()=>{ mesaj.textContent = sablon ? 'Lista reală nu este disponibilă.' : 'Nu am putut încărca prezentarea.'; });
+porneste().catch(()=>{ mesaj.textContent = 'Nu am putut deschide prezentarea. Verifică sesiunea și conexiunea.'; });
 </script>
+</body>
 </html>
