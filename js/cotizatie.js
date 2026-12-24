@@ -458,9 +458,13 @@ async function cotSchimbaStatus(id, status) {
     }
 }
 
-function cotNumeVoluntar(email) {
-    const v = (allVolunteers || []).find(x => String(x.Email || '').trim().toLowerCase() === String(email || '').toLowerCase());
-    return v?.NumeComplet || email;
+function cotNumeAfisat(voluntar) {
+    const nume = String(voluntar?.NumeComplet || '').trim();
+    return nume && !nume.includes('@') ? nume : 'Nume indisponibil';
+}
+
+function cotEmail(email) {
+    return String(email || '').trim().toLowerCase();
 }
 
 const COT_STATUS = {
@@ -474,10 +478,9 @@ function cotBadge(status) {
     return `<span class="cot-badge cot-badge--${s.cls}">${escapeHtml(s.text)}</span>`;
 }
 
-function cotRandPlata(p, { cuNume = false, butoaneElev = false, butoaneFondator = false } = {}) {
+function cotRandPlata(p, { nume = '', butoaneElev = false, butoaneFondator = false } = {}) {
     const perioada = cotEticheta(cotPrimaZi(p.perioada_start), Number(p.perioada_luni || COTIZATIE_LUNI));
     const linii = [
-        cuNume ? `<strong>${escapeHtml(cotNumeVoluntar(p.email))}</strong> · ${escapeHtml(p.email)}` : '',
         `Perioada: ${escapeHtml(perioada)}`,
         `Plătit pe ${escapeHtml(formatDate(p.data_platii))}`,
         p.nota ? `Observații: ${escapeHtml(p.nota)}` : '',
@@ -500,6 +503,7 @@ function cotRandPlata(p, { cuNume = false, butoaneElev = false, butoaneFondator 
     return `
         <div class="payment-item cot-item">
             <div class="payment-item-info">
+                ${nume ? `<div class="payment-item-description cot-nume">${escapeHtml(nume)}</div>` : ''}
                 <div class="payment-item-description">${Number(p.suma).toFixed(0)} lei ${cotBadge(p.status)}${p.metoda === 'card' ? ' <span class="cot-badge cot-badge--card">Card</span>' : ''}</div>
                 ${linii.map(l => `<div class="payment-item-date">${l}</div>`).join('')}
             </div>
@@ -537,10 +541,12 @@ function cotRenderFondatori() {
     const pendEl = document.getElementById('cotizatii-owner-pending');
     const ovEl = document.getElementById('cotizatii-owner-overview');
 
+    const persoane = new Map((allVolunteers || []).map(v => [cotEmail(v.Email), v]));
+
     if (pendEl) {
         const pending = cotizatiiToate.filter(p => p.status === 'In verificare');
         pendEl.innerHTML = pending.length
-            ? pending.map(p => cotRandPlata(p, { cuNume: true, butoaneFondator: true })).join('')
+            ? pending.map(p => cotRandPlata(p, { nume: cotNumeAfisat(persoane.get(cotEmail(p.email))), butoaneFondator: true })).join('')
             : '<div class="empty-state"><p>Nicio plată de verificat.</p></div>';
     }
 
@@ -548,36 +554,25 @@ function cotRenderFondatori() {
         const cautare = (document.getElementById('cotizatii-owner-search')?.value || '').trim().toLowerCase();
         const filtru = document.getElementById('cotizatii-owner-filter')?.value || '';
 
-        const membri = new Map();
-        const fondatori = new Set((allVolunteers || [])
-            .filter(v => String(v.Privilegii || '').trim().toLowerCase() === 'owner')
-            .map(v => String(v.Email || '').trim().toLowerCase()));
-        (allVolunteers || []).forEach(v => {
-            const email = String(v.Email || '').trim().toLowerCase();
-            if (email && !fondatori.has(email)) membri.set(email, v.NumeComplet || email);
-        });
-        cotizatiiToate.forEach(p => {
-            const email = String(p.email || '').toLowerCase();
-            if (email && !membri.has(email) && !fondatori.has(email)) membri.set(email, email);
-        });
+        const membri = new Set(persoane.keys());
+        cotizatiiToate.forEach(p => membri.add(cotEmail(p.email)));
+        membri.delete('');
 
         const ordine = { restant: 0, niciuna: 1, lazi: 2 };
-        const randuri = [...membri.entries()]
-            .map(([email, nume]) => {
-                const plati = cotizatiiToate.filter(p => String(p.email).toLowerCase() === email);
-                return { email, nume, s: cotSituatie(plati) };
+        const randuri = [...membri]
+            .filter(email => String(persoane.get(email)?.Privilegii || '').trim().toLowerCase() !== 'owner')
+            .map(email => {
+                const plati = cotizatiiToate.filter(p => cotEmail(p.email) === email);
+                return { nume: cotNumeAfisat(persoane.get(email)), s: cotSituatie(plati) };
             })
-            .filter(r => !cautare || r.nume.toLowerCase().includes(cautare) || r.email.includes(cautare))
+            .filter(r => !cautare || r.nume.toLowerCase().includes(cautare))
             .filter(r => !filtru || (filtru === 'restant' ? r.s.tip !== 'lazi' : r.s.tip === 'lazi'))
             .sort((a, b) => ordine[a.s.tip] - ordine[b.s.tip] || a.nume.localeCompare(b.nume, 'ro'));
 
         ovEl.innerHTML = randuri.length
             ? randuri.map(r => `
                 <div class="payment-item">
-                    <div class="payment-item-info">
-                        <div class="payment-item-description">${escapeHtml(r.nume)}</div>
-                        <div class="payment-item-date">${escapeHtml(r.email)}</div>
-                    </div>
+                    <div class="payment-item-description cot-nume">${escapeHtml(r.nume)}</div>
                     <span class="cot-badge cot-badge--${r.s.tip === 'lazi' ? 'ok' : r.s.tip === 'restant' ? 'bad' : 'pending'}">
                         ${escapeHtml(cotSituatieText(r.s))}${r.s.inVerificare ? ' · are plată în verificare' : ''}
                     </span>

@@ -3362,6 +3362,27 @@ button.activity-participants { background: transparent; text-align: left; border
 #payments .empty-state { text-align: left; padding: 8px 0; }
 #payments .cot-item { flex-wrap: wrap; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 14px 0; background: transparent; overflow-wrap: anywhere; }
 #payments .cot-actions { justify-content: flex-start; }
+#payments .cot-nume { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+#cotizatii-owner-pending .cot-nume { margin-bottom: 4px; }
+#cotizatii-owner-pending .payment-item-info { flex: 1 1 18rem; max-width: 100%; }
+#cotizatii-owner-overview .payment-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+#cotizatii-owner-overview .cot-badge {
+    justify-self: end;
+    margin: 0;
+    max-width: 100%;
+    border-radius: 8px;
+    padding: 4px 8px;
+    overflow-wrap: anywhere;
+}
+@media (max-width: 720px) {
+    #cotizatii-owner-overview .payment-item { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    #cotizatii-owner-overview .cot-badge { justify-self: start; }
+    #cotizatii-owner-pending .cot-item { flex-direction: column; align-items: stretch; }
+    #cotizatii-owner-pending .payment-item-info { flex: none; }
+}
 @media (max-width: 960px) {
     .cot-pagina { grid-template-columns: minmax(0,1fr); gap: 16px; }
 }
