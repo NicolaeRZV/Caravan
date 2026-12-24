@@ -197,3 +197,16 @@ function iconita(nume, clasa = '') {
     if (!desen) return '';
     return `<svg class="iconita${clasa ? ` ${clasa}` : ''}" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${desen}</svg>`;
 }
+
+// Ordinea stabilă păstrează și actualizările primite în același moment.
+async function incarcaDupaData(tabel, coloane) {
+    const lista = [];
+    const limita = 500;
+    while (true) {
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${tabel}?select=${coloane}&order=creat_la.desc,id.desc&limit=${limita}&offset=${lista.length}`);
+        if (!res.ok) throw Object.assign(new Error('Nu s-a încărcat ' + tabel), { status: res.status });
+        const pagina = await res.json();
+        lista.push(...pagina);
+        if (pagina.length < limita) return lista;
+    }
+}

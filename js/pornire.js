@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         })()
     ];
     const rezultate = await Promise.allSettled(pasi);
+    document.dispatchEvent(new Event('caravan-pornit'));
     rezultate.filter(r => r.status === 'rejected').forEach(r => console.error(r.reason));
 });
 

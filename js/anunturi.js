@@ -12,17 +12,11 @@ function anunturiAzi() {
 
 async function anunturiIncarca() {
     try {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${ANUNTURI_TABLE}?select=id,text,pana_la,creat_la&order=creat_la.desc&limit=30`, {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' }
-        });
-        if (res.status === 404) { anunturiIndisponibile = true; anunturiLista = []; return; }
-        if (!res.ok) throw new Error(await res.text());
+        anunturiLista = await incarcaDupaData(ANUNTURI_TABLE, 'id,text,pana_la,creat_la');
         anunturiIndisponibile = false;
-        anunturiLista = await res.json();
     } catch (err) {
+        anunturiIndisponibile = true;
         console.error('Anunțurile nu s-au putut încărca', err);
-        anunturiLista = [];
     }
 }
 
@@ -36,16 +30,12 @@ function anunturiRender() {
     if (!host) return;
 
     const active = anunturiActive();
-    if (anunturiIndisponibile) {
-        host.hidden = !isOwner;
-        host.innerHTML = isOwner
-            ? '<p class="anunt-nota">Anunțurile nu sunt activate încă: rulează <code>supabase/anunturi.sql</code> în Supabase.</p>'
-            : '';
+    host.hidden = false;
+    if (anunturiIndisponibile && !active.length) {
+        host.innerHTML = '<p class="anunt-nota">Anunțurile nu sunt disponibile.</p>';
         return;
     }
-    if (!active.length && !isOwner) { host.hidden = true; host.innerHTML = ''; return; }
-    host.hidden = false;
-
+    if (active.length <= ANUNTURI_VIZIBILE) anunturiToate = false;
     const vizibile = anunturiToate ? active : active.slice(0, ANUNTURI_VIZIBILE);
     const lista = vizibile.map(a => `
         <div class="anunt">
@@ -58,7 +48,7 @@ function anunturiRender() {
         </div>`).join('');
 
     const mai = active.length > ANUNTURI_VIZIBILE
-        ? `<button type="button" class="anunt-link" data-anunt="toate">${anunturiToate ? 'Arată mai puține' : `Încă ${active.length - ANUNTURI_VIZIBILE} ${active.length - ANUNTURI_VIZIBILE === 1 ? 'anunț' : 'anunțuri'}`}</button>`
+        ? `<button type="button" class="anunt-link" data-anunt="toate" aria-expanded="${anunturiToate}">${anunturiToate ? 'Arată mai puține' : `Vezi toate anunțurile (${active.length})`}</button>`
         : '';
 
     const fondatoare = isOwner ? (anunturiFormDeschis ? `
@@ -76,7 +66,8 @@ function anunturiRender() {
         </form>` : `<button type="button" class="anunt-link anunt-nou" data-anunt="nou">+ Anunț nou</button>`) : '';
 
     host.innerHTML = `
-        ${lista || (isOwner && !anunturiFormDeschis ? '<p class="anunt-nota">Niciun anunț acum. Ce scrieți aici vede toată lumea pe prima pagină.</p>' : '')}
+        <h2>Anunțuri</h2>
+        ${lista || (!anunturiFormDeschis ? '<p class="anunt-nota">Niciun anunț.</p>' : '')}
         <div class="anunt-subsol">${mai}${fondatoare}</div>`;
 
     if (anunturiFormDeschis) document.getElementById('anunt-text')?.focus();

@@ -2475,6 +2475,9 @@ button.ck-row:focus-visible { outline: none; box-shadow: var(--ring); }
 .feedback-mai-tarziu:hover { background: var(--line-2); color: var(--ink); }
 
 .anunturi { margin: 0 0 18px; display: flex; flex-direction: column; gap: 8px; }
+.anunturi { scroll-margin-top: calc(var(--header-h) + 16px); }
+.anunturi h2 { font-size: 1.1rem; letter-spacing: -.02em; }
+.anunturi .anunt-link { min-height: 44px; }
 .anunturi[hidden] { display: none; }
 .anunt {
     display: flex; align-items: flex-start; gap: 10px;
@@ -2770,6 +2773,25 @@ button.ck-row { transition: background .35s ease, border-color .35s ease, transf
 }
 .notif-telefon[hidden] { display: none; }
 .notif-lista { max-height: min(60vh, 420px); overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
+.notif-lot {
+    flex: none;
+    background: var(--brand-50);
+    border-radius: 12px;
+}
+.notif-lot summary {
+    cursor: pointer;
+    padding: 10px 12px;
+    color: var(--brand-700);
+    font-size: .9rem;
+    font-weight: 650;
+}
+.notif-lot summary span {
+    display: block;
+    padding-left: 16px;
+    font-size: .78rem;
+    font-weight: 500;
+}
+.notif-lot .notif-item { border-top: 1px solid var(--line); border-radius: 0; }
 .notif-item {
     display: grid; gap: 2px; width: 100%; text-align: left;
     border: 0; background: transparent; border-radius: 10px; padding: 9px 10px 9px 22px;

@@ -171,10 +171,18 @@ const demo = (() => {
     const alerte = [
         eu===owner?['Cereri de ore','Au sosit cereri noi de la voluntari.','volunteer-stats']:['Ore aprobate','Progresul tău a fost actualizat.','total-hours'],
         eu===owner?['Cotizații','Plăți noi de verificat.','payments']:['Activitate nouă',db.Activitati[96].Nume,'current-activities'],
-        ...db.anunturi.map(a=>['Anunț',a.text,'current-activities']),
+        ...db.anunturi.map(a=>['Anunț nou',a.text,'anunturi']),
         ['Calendar','Programul săptămânii viitoare este disponibil.','current-activities']
     ];
     alerte.forEach(([titlu,text,tab],i)=>adauga('notificari',{titlu,text,tab,citita:i>1,creat_la:acum([12,52,85,1535,3000][i])}));
+    if (eu === elevi[23]) {
+        const aprobari = db.Participari.filter(p => p.VolunteerEmail === eu.Email && p.Status === 'Approved').slice(-3);
+        aprobari.forEach((p, i) => adauga('notificari', {
+            tip: 'ore', titlu: 'Ore aprobate', text: `${p.Hours} ore · ${p.ActivityName}`,
+            tab: 'total-hours', lot_id: 'demo-ore', citita: i === 0, creat_la: acum(5)
+        }));
+        adauga('anunturi', {text: 'Atelierul de sâmbătă se ține în sala mare.', creat_la: acum(3000), pana_la: zi(2)});
+    }
     function participanti() {
         return db.Activitati.filter(a=>a.FacilitatorEmail===eu.Email).flatMap(a=>a.Participanti.split(',').map(e=>{
             const v=persoane.get(e.trim());

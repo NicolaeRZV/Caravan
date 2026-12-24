@@ -28,6 +28,49 @@
         return d.toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' });
     }
 
+    // Aprobările vechi nu au identificator de lot. Ora și titlul nu dovedesc legătura.
+    function grupeaza(randuri) {
+        const grupuri = [];
+        const loturi = new Map();
+        for (const n of randuri) {
+            const lot = n.lot_id ?? n.batch_id;
+            const aprobare = (n.tip === 'ore' && n.titlu === 'Ore aprobate')
+                || (n.tip === 'cotizatie' && n.titlu === 'Cotizație confirmată');
+            if (!aprobare || !String(lot ?? '').trim()) {
+                grupuri.push([n]);
+                continue;
+            }
+            const cheie = JSON.stringify([lot, n.tip, n.titlu, n.tab]);
+            if (!loturi.has(cheie)) {
+                const grup = [];
+                loturi.set(cheie, grup);
+                grupuri.push(grup);
+            }
+            loturi.get(cheie).push(n);
+        }
+        return grupuri;
+    }
+
+    function actualizare(n, inLot = false) {
+        return `<button type="button" class="notif-item${n.citita ? '' : ' notif-item--noua'}" data-notif-id="${escapeHtml(n.id)}">
+            ${inLot ? '' : `<span class="notif-item-titlu">${escapeHtml(n.titlu)}</span>`}
+            <span class="notif-item-text">${escapeHtml(n.text)}</span>
+            <span class="notif-item-cand">${escapeHtml(cand(n.creat_la))} · ${n.citita ? 'Citită' : 'Necitită'}</span>
+        </button>`;
+    }
+
+    function grupHtml(grup, deschise) {
+        const prima = grup[0];
+        if (grup.length === 1) return actualizare(prima);
+        const noi = grup.filter(n => !n.citita).length;
+        return `<details class="notif-lot" data-grup="${escapeHtml(prima.id)}" ${deschise.has(String(prima.id)) ? 'open' : ''}>
+            <summary>${escapeHtml(prima.titlu)} (${grup.length})
+                <span>${noi ? (noi === 1 ? '1 necitită' : noi + ' necitite') : 'Toate citite'} · ${escapeHtml(cand(prima.creat_la))}</span>
+            </summary>
+            ${grup.map(n => actualizare(n, true)).join('')}
+        </details>`;
+    }
+
     function deseneaza() {
         const necitite = lista.filter(n => !n.citita).length;
         const numar = $('notif-numar');
@@ -35,13 +78,10 @@
         numar.textContent = necitite > 9 ? '9+' : String(necitite);
         $('notif-clopotel').setAttribute('aria-label', necitite ? `Notificări, ${necitite} necitite` : 'Notificări');
         $('notif-toate-citite').hidden = !necitite;
-        $('notif-lista').innerHTML = lista.length
-            ? lista.map(n => `
-                <button type="button" class="notif-item${n.citita ? '' : ' notif-item--noua'}" data-notif-id="${n.id}">
-                    <span class="notif-item-titlu">${escapeHtml(n.titlu)}</span>
-                    <span class="notif-item-text">${escapeHtml(n.text)}</span>
-                    <span class="notif-item-cand">${escapeHtml(cand(n.creat_la))}</span>
-                </button>`).join('')
+        const host = $('notif-lista');
+        const deschise = new Set([...host.querySelectorAll('details[open]')].map(el => el.dataset.grup));
+        host.innerHTML = lista.length
+            ? grupeaza(lista).map(grup => grupHtml(grup, deschise)).join('')
             : '<p class="notif-gol">Nu ai notificări.</p>';
     }
 
@@ -49,12 +89,12 @@
         if (incarcare) return incarcare;
         incarcare = (async () => {
             try {
-                const res = await rest('notificari?select=id,titlu,text,tab,citita,creat_la&order=creat_la.desc&limit=30');
-                if (!res.ok) return;
-                lista = await res.json();
+                // select=* include câmpurile opționale de lot și pe instalările cu schema extinsă.
+                lista = await incarcaDupaData('notificari', '*');
                 ultimaCitire = Date.now();
                 deseneaza();
             } catch (e) {
+                if (!lista.length) $('notif-lista').innerHTML = '<p class="notif-gol">Notificări indisponibile.</p>';
                 console.warn('Notificările nu s-au încărcat', e);
             } finally {
                 incarcare = null;
@@ -65,20 +105,53 @@
 
     async function marcheazaCitite(id) {
         const filtru = id ? `id=eq.${id}` : 'citita=eq.false';
-        lista.forEach(n => { if (!id || n.id === id) n.citita = true; });
-        deseneaza();
         try {
-            await rest(`notificari?${filtru}`, { method: 'PATCH', body: JSON.stringify({ citita: true }) });
-        } catch (e) { console.warn(e); }
+            const res = await rest(`notificari?${filtru}`, { method: 'PATCH', body: JSON.stringify({ citita: true }) });
+            if (!res.ok) throw new Error(String(res.status));
+            if (incarcare) await incarcare;
+            lista.forEach(n => { if (!id || n.id === id) n.citita = true; });
+            deseneaza();
+        } catch (e) { console.warn('Starea nu s-a salvat', e); }
     }
 
-    function mergiLa(tab) {
+    let pornit = false;
+    let destinatie;
+    document.addEventListener('caravan-pornit', () => {
+        pornit = true;
+        if (destinatie) mergiLa(destinatie);
+    }, { once: true });
+
+    async function mergiLa(tab) {
         if (!tab) return;
-        if (document.querySelector(`.tab-btn[data-tab="${tab}"]`) && typeof goToTab === 'function') {
-            goToTab(tab);
-        } else {
-            const el = document.getElementById(tab);
-            if (el) { el.hidden = false; el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        if (!pornit) { destinatie = tab; return; }
+        if (tab === 'anunturi') {
+            const host = $('anunturi');
+            goToTab(host.closest('.tab-content').id);
+            if (!anunturiFormDeschis) {
+                await anunturiIncarca();
+                if (anunturiFormDeschis) return;
+                anunturiToate = true;
+                anunturiRender();
+            }
+            host.focus({ preventScroll: true });
+            host.scrollIntoView({ block: 'start' });
+            return;
+        }
+        if (isOwner && (tab === 'volunteer-stats' || tab === 'payments')) {
+            deschideVerificari(tab === 'volunteer-stats' ? 'ore' : 'cotizatie');
+            return;
+        }
+        if (tab === 'certificat' && $('etapa-certificat') && !isOwner) {
+            goToTab('certificat');
+            return;
+        }
+        if (tab === 'certificat') tab = 'hackathon';
+        if (![...document.querySelectorAll('.tab-btn')].some(b => b.dataset.tab === tab)) return;
+        goToTab(tab);
+        if (tab === 'current-activities') reseteazaProgram();
+        if (tab === 'total-hours') {
+            document.querySelector('[data-ore-sectiune="ore"]').click();
+            document.querySelector('.ore-filtre [data-stare=""]').click();
         }
     }
 
@@ -234,11 +307,12 @@
         $('notif-lista').addEventListener('click', (e) => {
             const item = e.target.closest('[data-notif-id]');
             if (!item) return;
-            const n = lista.find(x => x.id === Number(item.dataset.notifId));
+            const n = lista.find(x => String(x.id) === item.dataset.notifId);
             if (!n) return;
             if (!n.citita) marcheazaCitite(n.id);
             deschidePanou(false);
-            mergiLa(n.tab);
+            const sectiuni = { ore: 'total-hours', activitati: 'current-activities', anunturi: 'anunturi', cotizatie: 'payments' };
+            mergiLa(n.titlu === 'Certificat emis' ? 'certificat' : n.tab || sectiuni[n.tip]);
         });
         $('notif-toate-citite').addEventListener('click', (e) => { e.stopPropagation(); marcheazaCitite(); });
 
@@ -292,7 +366,7 @@
             params.delete('notif');
             const ramas = params.toString();
             history.replaceState(null, '', location.pathname + (ramas ? `?${ramas}` : '') + location.hash);
-            setTimeout(() => mergiLa(tinta), 900);
+            mergiLa(tinta);
         }
 
         if (typeof configuratieDemo === 'undefined' && 'serviceWorker' in navigator) {
