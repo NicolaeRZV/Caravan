@@ -2,7 +2,7 @@ const INSIGNE_ORE = [
     { ore: 10, icon: '', nume: 'Primii pași' },
     { ore: 25, icon: '', nume: 'Prins în joc' },
     { ore: 50, icon: '', nume: '50 de ore' },
-    { ore: 90, icon: '', nume: 'Zona de hackathon' },
+    { ore: 90, icon: '', nume: '90 de ore aprobate' },
     { ore: 120, icon: '', nume: 'Obiectivul de 120' },
     { ore: 150, icon: '', nume: 'Mai departe' },
     { ore: 200, icon: '', nume: '200 de ore' },
@@ -35,7 +35,7 @@ function renderInsigne() {
         { icon: '20', nume: 'Voluntariat complet', castigat: vol >= 20, lipsa: `Mai ai ${formatHours(Math.max(0, 20 - vol))} ore de voluntariat` },
         { icon: iconita('steag', 'iconita--mare'), nume: 'Hackathon terminat', castigat: hk >= JOURNEY_HACKATHON_MIN_HOURS,
           lipsa: getHackathonEligibility(act, vol).ok ? 'Poți intra la următoarea sesiune' : hkConditiiInscriere() },
-        { icon: iconita('diploma', 'iconita--mare'), nume: 'Certificat', castigat: !!cert, lipsa: '120 de ore, hackathon finalizat și checklist complet' }
+        { icon: iconita('diploma', 'iconita--mare'), nume: 'Certificat', castigat: !!cert, lipsa: '120 de ore aprobate, Hackathon finalizat și checklist complet' }
     ];
     if (isFacilitator) {
         for (let i = speciale.length - 1; i >= 0; i--) {

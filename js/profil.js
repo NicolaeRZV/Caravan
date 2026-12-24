@@ -89,6 +89,7 @@
         $('profil-telefon').value = '';
         const cine = $('profil-cine');
         if (cine) cine.textContent = [$('profil-nume').value, $('profil-email').value].filter(Boolean).join(' · ');
+        afiseazaCertificatProfil();
         $('profil-modal')?.classList.add('active');
         randulMeu = await incarcaRandulMeu();
         if (randulMeu) {

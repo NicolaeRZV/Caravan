@@ -5,8 +5,6 @@ function applyPersonalProgressVisibility() {
 }
 
 const JOURNEY_GOAL_TOTAL = 120;
-const JOURNEY_GOAL_VOLUNTEERING = 20;
-const JOURNEY_GOAL_ACTIVITIES = JOURNEY_GOAL_TOTAL - JOURNEY_GOAL_VOLUNTEERING;
 const JOURNEY_HACKATHON_UNLOCK = 90;
 const JOURNEY_HACKATHON_MIN_VOLUNTEERING = 20;
 
@@ -51,6 +49,15 @@ function formatHours(n) {
 }
 
 function goToTab(tabId) {
+    if (!isOwner && !isFacilitator && ['checklist', 'hackathon', 'certificat'].includes(tabId)) {
+        document.querySelector('.tab-btn[data-tab="checklist"]').click();
+        const etapa = document.getElementById('etapa-' + tabId);
+        if (!etapa) return;
+        if (tabId === 'checklist') etapa.open = true;
+        (etapa.querySelector('summary') || etapa).focus({ preventScroll: true });
+        etapa.scrollIntoView({ block: 'start' });
+        return;
+    }
     const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
     if (btn) btn.click();
 
@@ -189,7 +196,7 @@ function renderFacilitatorOverview(host) {
 }
 
 function progresObiectiv(act, vol) {
-    return Math.min(act, JOURNEY_GOAL_ACTIVITIES) + Math.min(vol, JOURNEY_GOAL_VOLUNTEERING);
+    return Math.min(act + vol, JOURNEY_GOAL_TOTAL);
 }
 
 function textOre(n) {
@@ -221,6 +228,7 @@ function renderJourney() {
     const aprobate = act + vol;
     const elig = getHackathonEligibility(act, vol);
     const terminat = hackathonOreMele >= JOURNEY_HACKATHON_MIN_HOURS;
+    hkRenderElev(elig, terminat);
     const prag = JOURNEY_HACKATHON_UNLOCK / JOURNEY_GOAL_TOTAL * 100;
 
     document.getElementById('acasa-ore').innerHTML = `
@@ -232,7 +240,7 @@ function renderJourney() {
         <span class="sumar-linie">Progres <strong>${formatHours(total)} / ${JOURNEY_GOAL_TOTAL} ore</strong></span>
         <span class="acasa-prag" style="--prag:${prag}%">
             <span class="sumar-bara"><span style="width:${total / JOURNEY_GOAL_TOTAL * 100}%"></span></span>
-            <span class="acasa-prag-label">Hackathon · ${JOURNEY_HACKATHON_UNLOCK} h</span>
+            <span class="acasa-prag-label">Prag de ore · ${JOURNEY_HACKATHON_UNLOCK} h</span>
         </span>
         ${pending ? `<span class="sumar-ore">${textOre(pending)} în așteptare</span>` : ''}`;
 
@@ -252,16 +260,20 @@ function renderJourney() {
 }
 
 function urmatorulPas(elig, terminat, total) {
-    if (certificatulMeu) return null;
-    if (!elig.missingTotal && !elig.checklistComplet && checklistActivities.length) {
+    if (certificatulMeu) return { text: 'Vezi certificatul', deschide: () => goToTab('certificat') };
+    if (!elig.checklistComplet && checklistActivities.length) {
         return { text: 'Completează checklistul', deschide: () => goToTab('checklist') };
     }
-    if (elig.missingVol) {
-        return { text: `Mai ai nevoie de ${textOre(elig.missingVol)} de voluntariat` };
+    if (!terminat && hkInscrierileMele.some(i => i.status === 'Inscris')) {
+        return { text: 'Vezi înscrierea la Hackathon', deschide: () => goToTab('hackathon') };
     }
-    if (elig.missingTotal || (terminat && total < JOURNEY_GOAL_TOTAL)) {
+    if (!terminat && elig.missingVol) {
+        return { text: `Mai ai nevoie de ${textOre(elig.missingVol)} de voluntariat`, deschide: () => document.getElementById('adauga-ore').click() };
+    }
+    if (terminat ? total < JOURNEY_GOAL_TOTAL : elig.missingTotal) {
         return { text: 'Alege o activitate', deschide: () => document.getElementById('vezi-program').click() };
     }
-    if (!terminat && elig.ok) return { text: 'Vezi sesiunile de Hackathon', deschide: () => goToTab('hackathon') };
-    return null;
+    if (!elig.checklistComplet) return { text: 'Checklist indisponibil' };
+    if (terminat) return { text: 'Certificatul așteaptă emiterea', deschide: () => goToTab('certificat') };
+    return { text: 'Vezi sesiunile de Hackathon', deschide: () => goToTab('hackathon') };
 }

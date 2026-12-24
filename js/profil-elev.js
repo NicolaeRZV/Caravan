@@ -46,7 +46,7 @@ function profilUndeEste(act, vol, ck, email) {
     const h = getHackathonEligibility(act, vol, ck.complet);
     if (h.ok) return { ton: 'ok', text: 'Poate participa la hackathon.' };
     const lipsuri = [];
-    if (h.missingTotal) lipsuri.push(textOre(h.missingTotal) + ' în total');
+    if (h.missingTotal) lipsuri.push(textOre(h.missingTotal) + ' aprobate în total');
     if (h.missingVol) lipsuri.push(textOre(h.missingVol) + ' de voluntariat');
     if (!ck.complet) lipsuri.push('checklist complet');
     return { text: 'Pentru hackathon mai are nevoie de ' + lipsuri.join(' · ') + '.' };
@@ -144,15 +144,15 @@ function deschideProfilElev(email) {
         <section class="pe-sectiune">
             <h3>Ore</h3>
             <div class="pe-ore">
-                <div><span>Activități</span><strong>${formatHours(act)}</strong><small>din 100</small></div>
-                <div><span>Voluntariat</span><strong>${formatHours(vol)}</strong><small>din 20</small></div>
+                <div><span>Activități</span><strong>${formatHours(act)}</strong><small>aprobate</small></div>
+                <div><span>Voluntariat</span><strong>${formatHours(vol)}</strong><small>aprobate</small></div>
                 <div><span>În așteptare</span><strong>${formatHours(asteptare)}</strong><small>de aprobat</small></div>
             </div>
-            <div class="pe-drum" aria-label="${formatHours(total)} din 120 de ore">
+            <div class="pe-drum" aria-label="${formatHours(total)} din 120 de ore aprobate">
                 <span class="pe-drum-plin" style="width:${Math.min(100, total / 120 * 100)}%"></span>
-                <span class="pe-drum-semn" style="left:75%" title="Hackathon: 90 de ore"></span>
+                <span class="pe-drum-semn" style="left:75%" title="${hkConditiiInscriere()}"></span>
             </div>
-            <div class="pe-drum-text"><span>${formatHours(total)} din 120 de ore</span><span>Hackathon · 90 h + checklist</span></div>
+            <div class="pe-drum-text"><span>${formatHours(total)} din 120 de ore aprobate</span><span>Hackathon · ${hkConditiiInscriere()}</span></div>
         </section>
 
         <section class="pe-sectiune">

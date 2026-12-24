@@ -437,11 +437,11 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
     const obiectiv = progresObiectiv(activitati, voluntariat);
     const progres = obiectiv / JOURNEY_GOAL_TOTAL * 100;
 
-    function bara(titlu, ore, obiectiv, culoare) {
+    function bara(titlu, ore, culoare) {
         return `<div>
-            <div class="ore-rand">${titlu}<strong>${formatHours(ore)} / ${obiectiv} ore</strong></div>
+            <div class="ore-rand">${titlu}<strong>${textOre(ore)}</strong></div>
             <div class="ore-bara" aria-hidden="true">
-                <span style="width:${Math.min(100, ore / obiectiv * 100)}%;background:var(${culoare})"></span>
+                <span style="width:${total ? ore / total * 100 : 0}%;background:var(${culoare})"></span>
             </div>
         </div>`;
     }
@@ -469,8 +469,8 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
                 </div>
             </div>
             <div class="ore-categorii">
-                ${bara('Activități', activitati, JOURNEY_GOAL_ACTIVITIES, '--c-activitati')}
-                ${bara('Voluntariat', voluntariat, JOURNEY_GOAL_VOLUNTEERING, '--c-voluntariat')}
+                ${bara('Activități', activitati, '--c-activitati')}
+                ${bara('Voluntariat', voluntariat, '--c-voluntariat')}
 
             </div>
         </div>`;
