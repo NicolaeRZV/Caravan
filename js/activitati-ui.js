@@ -65,7 +65,7 @@ function setupActivityVolunteerPickers() {
         dropdownEl.innerHTML = limited.map((v, i) => `
             <div class="checklist-dropdown-item" role="option" id="${dropdownEl.id}-${i}" aria-selected="false" data-email="${escapeHtml(v.email)}" data-name="${escapeHtml(v.name)}">
                 <div style="font-weight:600;">${escapeHtml(v.name || v.email)}</div>
-                <div style="font-size:0.8rem;color:var(--gray);">${escapeHtml(v.email)}${v.rank ? ` · ${escapeHtml(v.rank)}` : ''}</div>
+                <div style="font-size:0.8rem;color:var(--gray);">${escapeHtml(v.email)}${v.rank ? ` · ${escapeHtml(etichetaRang(v.rank))}` : ''}</div>
             </div>
         `).join('');
 
@@ -508,7 +508,7 @@ async function openParticipantsModal(activity) {
         listEl.innerHTML = unelte + names.map(raw => {
             const key = (raw || '').trim().toLowerCase();
             const info = infoMap[key] || null;
-            const rank = info && info.rank ? info.rank : '—';
+            const rank = info?.rank ? etichetaRang(info.rank) : '—';
             const phone = info && info.phone ? info.phone : '—';
             const showDept = persoanaAreDepartament(rank) && info && info.department;
             const deptLine = showDept

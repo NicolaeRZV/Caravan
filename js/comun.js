@@ -63,6 +63,11 @@ function parseDepartmentList(raw) {
 
 // Doar rangul Facilitator are departament. Rolul în departament (membru / șef)
 // se pune tot doar la facilitatori. Ownerii sunt separați și nu primesc unul.
+// Denumirea din interfață, fără schimbarea valorii folosite pentru permisiuni.
+function etichetaRang(rang) {
+    return rang === 'Owner' ? 'Fondator' : rang;
+}
+
 function persoanaAreDepartament(rank) {
     return String(rank || '').trim().toLowerCase() === 'facilitator';
 }

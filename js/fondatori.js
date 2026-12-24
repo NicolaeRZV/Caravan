@@ -57,7 +57,7 @@ function setupVolunteerRankFilterOptions() {
     const ranks = Array.from(new Set(availableVolunteerRanks)).sort();
 
     select.innerHTML = '<option value="">Toate rangurile</option>' +
-        ranks.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join('');
+        ranks.map(r => `<option value="${escapeHtml(r)}">${escapeHtml(etichetaRang(r))}</option>`).join('');
 
     if (currentValue && ranks.includes(currentValue)) {
         select.value = currentValue;
@@ -125,7 +125,7 @@ function buildRankOptionsHtml(currentValue) {
     ordered.forEach(r => {
         const selected = r === normalizedCurrent ? ' selected' : '';
         const safe = escapeHtml(r);
-        html += `<option value="${safe}"${selected}>${safe}</option>`;
+        html += `<option value="${safe}"${selected}>${escapeHtml(etichetaRang(r))}</option>`;
     });
     return html;
 }
@@ -348,7 +348,7 @@ function renderVolunteerStats() {
                     <span class="vol-avatar" aria-hidden="true">${escapeHtml(getInitials(v.NumeComplet || v.Email || '?'))}</span>
                     <span class="vol-nume-text">
                         <span class="vol-nume-sus">${escapeHtml(v.NumeComplet || v.Email || 'Necunoscut')}${pendingItems.length ? ` <span class="vol-pending-badge">${pendingItems.length} de confirmat</span>` : ''}</span>
-                        <span class="vol-nume-jos">${escapeHtml(rang)}${asteapta > 0 ? ` · ${formatHours(asteapta)} h în așteptare` : ''}</span>
+                        <span class="vol-nume-jos">${escapeHtml(etichetaRang(rang))}${asteapta > 0 ? ` · ${formatHours(asteapta)} h în așteptare` : ''}</span>
                     </span>
                 </button>
                 ${pendingHtml}

@@ -106,7 +106,7 @@ function deschideProfilElev(email) {
         v.Telefon ? `<a href="tel:${escapeHtml(String(v.Telefon).replace(/\s+/g, ''))}">${escapeHtml(v.Telefon)}</a>` : '',
         `<a href="mailto:${escapeHtml(v.Email)}">${escapeHtml(v.Email)}</a>`
     ].filter(Boolean).join(' · ');
-    const detalii = [v.Disponibilitate ? `Disponibil ${String(v.Disponibilitate).toLowerCase()}` : ''].filter(Boolean).join(' · ');
+    const detalii = [String(v.Privilegii || '').trim().toLowerCase() !== 'owner' && v.Disponibilitate ? `Disponibil ${String(v.Disponibilitate).toLowerCase()}` : ''].filter(Boolean).join(' · ');
 
     const s = profilCotizatie(e);
     const ultima = profilUltimaPlata(e);

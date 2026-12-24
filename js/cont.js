@@ -72,7 +72,7 @@ async function setupAuthUI(user) {
     document.body.classList.toggle('is-owner', isOwner);
     document.body.classList.toggle('is-facilitator', isFacilitator);
     if (rankEl && userPrivilegii) {
-        rankEl.textContent = userPrivilegii;
+        rankEl.textContent = etichetaRang(userPrivilegii);
         rankEl.style.display = '';
     } else if (rankEl) {
         rankEl.style.display = 'none';
@@ -95,7 +95,7 @@ function setupProfilePanel() {
     if (profilePanelInitialized) return;
     const disp = document.getElementById('profile-disponibilitate');
     const hint = document.getElementById('profile-save-hint');
-    if (!disp) return;
+    if (!disp || isOwner) return;
     profilePanelInitialized = true;
 
     const showHint = (msg, isErr) => {
@@ -105,6 +105,7 @@ function setupProfilePanel() {
     };
 
     disp.addEventListener('change', async () => {
+        if (isOwner) return;
         showHint('Se salvează…');
         showLoading('Salvare…');
         try {
@@ -133,7 +134,7 @@ async function loadMyVolunteerProfile(randIncarcat) {
         if (row === undefined) return;
         const rank = ((row && row.Privilegii) ? row.Privilegii : userPrivilegii || '').trim();
 
-        if (disp) {
+        if (disp && !isOwner) {
             const d = (row && row.Disponibilitate) ? String(row.Disponibilitate).trim() : '';
             disp.value = d === 'Dimineata' || d === 'Seara' ? d : '';
         }

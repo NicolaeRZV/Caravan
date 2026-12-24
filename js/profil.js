@@ -46,7 +46,7 @@
         const nume = $('user-name')?.textContent || getUserDisplayName(user) || '';
         $('cont-nume').textContent = nume;
         $('cont-email').textContent = (user && user.email) || '';
-        const rang = $('user-rank')?.textContent || '';
+        const rang = etichetaRang(userPrivilegii);
         $('cont-rang').textContent = rang ? `Rang: ${rang}` : '';
         $('cont-rang').hidden = !rang;
         $('cont-avatar-mare').textContent = getInitials(nume);

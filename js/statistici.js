@@ -126,7 +126,7 @@ const ST_STATUS_RO = {
 };
 function stStatusRo(v) {
     if (v === null || v === undefined || v === '') return '—';
-    return ST_STATUS_RO[v] || String(v);
+    return ST_STATUS_RO[v] || String(etichetaRang(v));
 }
 
 function stDetaliiIstoric(r) {
@@ -321,7 +321,7 @@ const ST_EXPORTURI = {
             { titlu: 'Telefon', val: r => r.Telefon },
             { titlu: 'Departamente', val: r => persoanaAreDepartament(r.Privilegii) ? r.Departament : '' },
             { titlu: 'Șef pe', val: r => persoanaAreDepartament(r.Privilegii) ? r.DepartamenteSef : '' },
-            { titlu: 'Rang', val: r => r.Privilegii },
+            { titlu: 'Rang', val: r => etichetaRang(r.Privilegii) },
             { titlu: 'Disponibilitate', val: r => r.Disponibilitate },
             { titlu: 'Ore activități (aprobate)', val: r => r.OreVoluntariat || 0 },
             { titlu: 'Ore voluntariat (aprobate)', val: r => r.OreAprobateV2 || 0 },
