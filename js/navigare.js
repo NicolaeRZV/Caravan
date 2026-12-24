@@ -134,7 +134,54 @@
         actualizeaza();
     });
 
+    function ordineMeniu() {
+        const nav = document.getElementById('nav-grupuri');
+        const lista = document.getElementById('ordine-lista');
+        const stare = document.getElementById('ordine-stare');
+        const cheie = 'ausf_meniu_' + getCurrentUser().id;
+        const grupuri = [...nav.querySelectorAll('[data-grup]')].filter(g => !['acasa','ore'].includes(g.dataset.grup));
+        const iduri = grupuri.map(g => g.dataset.grup);
+        let ordine = iduri.slice();
+        try {
+            const salvate = JSON.parse(localStorage.getItem(cheie));
+            if (Array.isArray(salvate)) ordine = [...new Set([...salvate.filter(id => iduri.includes(id)), ...iduri])];
+        } catch { /* Păstrăm ordinea implicită. */ }
+        document.getElementById('ordine-meniu').hidden = false;
+        function aplica() {
+            lista.replaceChildren();
+            ordine.forEach((id, i) => {
+                const buton = grupuri.find(g => g.dataset.grup === id);
+                nav.append(buton);
+                const nume = buton.querySelector('.rez-owner')?.textContent || buton.textContent.trim();
+                const rand = document.createElement('div');
+                rand.textContent = nume;
+                for (const pas of [-1, 1]) {
+                    const muta = document.createElement('button');
+                    muta.type = 'button';
+                    muta.textContent = pas < 0 ? '↑' : '↓';
+                    muta.setAttribute('aria-label', 'Mută ' + nume + (pas < 0 ? ' mai sus' : ' mai jos'));
+                    muta.disabled = !ordine[i + pas];
+                    muta.onclick = () => {
+                        [ordine[i], ordine[i + pas]] = [ordine[i + pas], id];
+                        aplica();
+                        const controale = lista.children[i + pas].querySelectorAll('button');
+                        const acelasi = controale[pas < 0 ? 0 : 1];
+                        (acelasi.disabled ? controale[pas < 0 ? 1 : 0] : acelasi).focus();
+                        try {
+                            localStorage.setItem(cheie, JSON.stringify(ordine));
+                            stare.textContent = typeof configuratieDemo === 'undefined' ? 'Ordine salvată pe acest dispozitiv.' : 'Ordine valabilă în această prezentare.';
+                        } catch { stare.textContent = 'Ordinea se păstrează până la reîncărcare.'; }
+                    };
+                    rand.append(muta);
+                }
+                lista.append(rand);
+            });
+        }
+        aplica();
+    }
+
     window.initAcasa = function () {
+        if (isOwner) ordineMeniu();
         if (isOwner || isFacilitator) return;
         document.getElementById('acasa-progres').prepend(document.getElementById('rezumat'));
         document.getElementById('acasa-program').prepend(document.getElementById('program-urmator'));

@@ -62,8 +62,8 @@ function setupActivityVolunteerPickers() {
             return;
         }
 
-        dropdownEl.innerHTML = limited.map(v => `
-            <div class="checklist-dropdown-item" data-email="${escapeHtml(v.email)}" data-name="${escapeHtml(v.name)}">
+        dropdownEl.innerHTML = limited.map((v, i) => `
+            <div class="checklist-dropdown-item" role="option" id="${dropdownEl.id}-${i}" aria-selected="false" data-email="${escapeHtml(v.email)}" data-name="${escapeHtml(v.name)}">
                 <div style="font-weight:600;">${escapeHtml(v.name || v.email)}</div>
                 <div style="font-size:0.8rem;color:var(--gray);">${escapeHtml(v.email)}${v.rank ? ` · ${escapeHtml(v.rank)}` : ''}</div>
             </div>
@@ -97,103 +97,76 @@ function setupActivityVolunteerPickers() {
         });
     }
 
-    organiserInput.addEventListener('focus', async () => {
-        if (!isOwner) return;
-        if (!allVolunteers || allVolunteers.length === 0) {
-            await loadAllVolunteersForOwner();
+    if (!isOwner) return;
+
+    function conecteaza(input, lista, emailInput) {
+        input.setAttribute('role', 'combobox');
+        input.setAttribute('aria-controls', lista.id);
+        input.setAttribute('aria-autocomplete', 'list');
+        let index = -1;
+        function inchide() {
+            lista.classList.remove('open');
+            input.setAttribute('aria-expanded', 'false');
+            input.removeAttribute('aria-activedescendant');
+            index = -1;
         }
-        renderVolunteerDropdown(organiserDropdown, organiserInput.value, ({ email, name }) => {
-            activityOrganiserSelectedEmail = email;
-            organiserEmailInput.value = email;
-            organiserInput.value = name || email;
-        });
-        organiserDropdown.classList.add('open');
-    });
-
-    organiserInput.addEventListener('input', async () => {
-        if (!isOwner) return;
-        if (!allVolunteers || allVolunteers.length === 0) {
-            await loadAllVolunteersForOwner();
-        }
-        activityOrganiserSelectedEmail = '';
-        organiserEmailInput.value = '';
-        renderVolunteerDropdown(organiserDropdown, organiserInput.value, ({ email, name }) => {
-            activityOrganiserSelectedEmail = email;
-            organiserEmailInput.value = email;
-            organiserInput.value = name || email;
-        });
-        organiserDropdown.classList.add('open');
-    });
-
-    organiserInput.addEventListener('blur', () => {
-        setTimeout(() => organiserDropdown.classList.remove('open'), 150);
-    });
-
-    inchargeInput.addEventListener('focus', async () => {
-        if (!isOwner) return;
-        if (!allVolunteers || allVolunteers.length === 0) {
-            await loadAllVolunteersForOwner();
-        }
-        renderVolunteerDropdown(inchargeDropdown, inchargeInput.value, ({ email, name }) => {
-            activityInchargeSelectedEmail = email;
-            inchargeEmailInput.value = email;
-            inchargeInput.value = name || email;
-        });
-        inchargeDropdown.classList.add('open');
-    });
-
-    inchargeInput.addEventListener('input', async () => {
-        if (!isOwner) return;
-        if (!allVolunteers || allVolunteers.length === 0) {
-            await loadAllVolunteersForOwner();
-        }
-        activityInchargeSelectedEmail = '';
-        inchargeEmailInput.value = '';
-        renderVolunteerDropdown(inchargeDropdown, inchargeInput.value, ({ email, name }) => {
-            activityInchargeSelectedEmail = email;
-            inchargeEmailInput.value = email;
-            inchargeInput.value = name || email;
-        });
-        inchargeDropdown.classList.add('open');
-    });
-
-    inchargeInput.addEventListener('blur', () => {
-        setTimeout(() => inchargeDropdown.classList.remove('open'), 150);
-    });
-
-    participantSearch.addEventListener('focus', async () => {
-        if (!isOwner) return;
-        if (!allVolunteers || allVolunteers.length === 0) {
-            await loadAllVolunteersForOwner();
-        }
-        renderVolunteerDropdown(participantsDropdown, participantSearch.value, ({ email }) => {
-            if (email) {
-                activitySelectedParticipantEmails.push(email);
+        inchide();
+        function alege({email, name}) {
+            if (emailInput) {
+                emailInput.value = email;
+                input.value = name || email;
+            } else {
+                if (email) activitySelectedParticipantEmails.push(email);
                 syncSelectedParticipantsUI();
+                input.value = '';
             }
-            participantSearch.value = '';
-        });
-        participantsDropdown.classList.add('open');
-    });
-
-    participantSearch.addEventListener('input', async () => {
-        if (!isOwner) return;
-        if (!allVolunteers || allVolunteers.length === 0) {
-            await loadAllVolunteersForOwner();
+            inchide();
         }
-        renderVolunteerDropdown(participantsDropdown, participantSearch.value, ({ email }) => {
-            if (email) {
-                activitySelectedParticipantEmails.push(email);
-                syncSelectedParticipantsUI();
-            }
-            participantSearch.value = '';
+        async function afiseaza() {
+            if (!allVolunteers.length) await (incarcareVoluntariLaPornire || loadAllVolunteersForOwner());
+            if (document.activeElement !== input) return;
+            inchide();
+            renderVolunteerDropdown(lista, input.value, alege);
+            lista.classList.add('open');
+            input.setAttribute('aria-expanded', 'true');
+            const zona = input.closest('.editor-campuri').getBoundingClientRect();
+            const pozitie = input.getBoundingClientRect();
+            lista.classList.toggle('deasupra', zona.bottom - pozitie.bottom < lista.offsetHeight &&
+                pozitie.top - zona.top > zona.bottom - pozitie.bottom);
+        }
+        lista.addEventListener('mousedown', e => e.preventDefault());
+        input.addEventListener('focus', afiseaza);
+        input.addEventListener('click', () => { if (!lista.classList.contains('open')) afiseaza(); });
+        input.addEventListener('input', () => {
+            if (emailInput) emailInput.value = '';
+            afiseaza();
         });
-        participantsDropdown.classList.add('open');
-    });
-
-    participantSearch.addEventListener('blur', () => {
-        setTimeout(() => participantsDropdown.classList.remove('open'), 150);
-    });
+        input.addEventListener('blur', inchide);
+        input.addEventListener('keydown', e => {
+            if (!lista.classList.contains('open')) {
+                if (e.key === 'ArrowDown') afiseaza();
+                return;
+            }
+            if (!['ArrowDown', 'ArrowUp', 'Enter', 'Escape'].includes(e.key)) return;
+            e.preventDefault();
+            if (e.key === 'Escape') return inchide();
+            const optiuni = lista.querySelectorAll('[role=option]');
+            if (!optiuni.length) return;
+            if (e.key === 'Enter') {
+                if (index >= 0 || optiuni.length === 1) optiuni[Math.max(index, 0)].click();
+                return;
+            }
+            optiuni[index]?.setAttribute('aria-selected', 'false');
+            index = e.key === 'ArrowDown' ? (index + 1) % optiuni.length : (index <= 0 ? optiuni.length : index) - 1;
+            const opt = optiuni[index];
+            opt.setAttribute('aria-selected', 'true');
+            input.setAttribute('aria-activedescendant', opt.id);
+            opt.scrollIntoView({block:'nearest'});
+        });
+    }
+    conecteaza(organiserInput, organiserDropdown, organiserEmailInput);
+    conecteaza(inchargeInput, inchargeDropdown, inchargeEmailInput);
+    conecteaza(participantSearch, participantsDropdown);
 
     syncSelectedParticipantsUI();
 }
@@ -227,8 +200,6 @@ function openActivityModal(type) {
     if (participantsGroup) participantsGroup.hidden = !isOwner;
     setDefaultDate();
 
-    activityOrganiserSelectedEmail = '';
-    activityInchargeSelectedEmail = '';
     activitySelectedParticipantEmails = [];
     const organiserEmailInput = document.getElementById('activity-organiser-email');
     if (organiserEmailInput) organiserEmailInput.value = '';
@@ -266,7 +237,6 @@ function openActivityModal(type) {
         const orgInput = document.getElementById('activity-organiser');
         if (orgInput) orgInput.value = getUserDisplayName(me) || myEmail;
         if (organiserEmailInput) organiserEmailInput.value = myEmail;
-        activityOrganiserSelectedEmail = myEmail;
     }
 
     if (typeof pregatesteFormularulActivitatii === 'function') pregatesteFormularulActivitatii();
@@ -308,7 +278,6 @@ function openEditActivityModal(id) {
     if (!isFacilitator) {
         setVal('activity-organiser', activity.organiser);
         setVal('activity-organiser-email', activity.facilitatorEmail);
-        activityOrganiserSelectedEmail = activity.facilitatorEmail || '';
         if (activity.incharge && activity.incharge !== activity.organiser) setVal('activity-incharge', activity.incharge);
     }
 

@@ -3654,3 +3654,12 @@ body:has(#activity-modal[open]) { overflow: hidden; }
     .editor-cap { padding-block: 10px; }
     #activity-form-eroare { flex-basis: 100%; }
 }
+#activity-form .checklist-dropdown.deasupra { top: auto; bottom: calc(100% + 4px); }
+#activity-form [role=option][aria-selected=true] { background: #eaf6ef; outline: 1px solid var(--brand); }
+#ordine-meniu { margin: 0 0 18px; border-block: 1px solid var(--line); padding-block: 12px; }
+#ordine-meniu summary { cursor: pointer; font-weight: 650; }
+#ordine-lista > div { display: flex; align-items: center; gap: 6px; margin-block: 6px; }
+#ordine-lista button { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--brand-700); width: 40px; height: 38px; cursor: pointer; }
+#ordine-lista button:first-child { margin-left: auto; }
+#ordine-lista button:disabled { opacity: .3; cursor: default; }
+#ordine-stare { color: var(--muted); }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=76">
+    <link rel="stylesheet" href="styles.css?v=77">
     <meta name="theme-color" content="#07473b">
     <link rel="stylesheet" href="statistici.css?v=3">
     <link rel="manifest" href="manifest.webmanifest">
@@ -597,6 +597,11 @@
             <span class="close" id="close-profil-modal">&times;</span>
             <h2>Profilul meu</h2>
             <p class="box-subtitle profil-cine" id="profil-cine"></p>
+            <details id="ordine-meniu" hidden>
+                <summary>Ordinea meniului</summary>
+                <div id="ordine-lista"></div>
+                <small id="ordine-stare" role="status">Preferință locală pe acest dispozitiv.</small>
+            </details>
             <form id="profil-date-form" class="profil-date" novalidate>
                 <div class="form-group">
                     <label for="profil-nume">Numele complet</label>
@@ -747,11 +752,11 @@
     </div>
 
     <script src="js/supabase-api.js?v=26"></script>
-    <script src="js/comun.js?v=29"></script>
+    <script src="js/comun.js?v=30"></script>
     <script src="js/cont.js?v=26"></script>
     <script src="js/activitati.js?v=29"></script>
-    <script src="js/activitati-ui.js?v=42"></script>
-    <script src="js/formular-activitate.js?v=2"></script>
+    <script src="js/activitati-ui.js?v=43"></script>
+    <script src="js/formular-activitate.js?v=3"></script>
     <script src="js/checklist.js?v=28"></script>
     <script src="js/ore.js?v=35"></script>
     <script src="js/parcurs.js?v=37"></script>
@@ -767,7 +772,7 @@
     <script src="js/profil-elev.js?v=7"></script>
     <script src="js/insigne.js?v=6"></script>
     <script src="js/anunturi.js?v=2"></script>
-    <script src="js/navigare.js?v=10"></script>
+    <script src="js/navigare.js?v=11"></script>
     <script src="js/notificari.js?v=3"></script>
     <script src="js/conturi.js?v=1"></script>
     <script src="js/profil.js?v=3"></script>

@@ -53,19 +53,19 @@
         return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
     }
     function minute(ora) { const [h, m] = ora.split(':').map(Number); return h * 60 + m; }
+    function durata(s, f) {
+        if (!s || !f || s === f) return '';
+        const diferenta = (minute(f) - minute(s) + 1440) % 1440;
+        return String(Math.max(0.5, Math.round(diferenta / 30) / 2));
+    }
     function actualizeazaIntervalul() {
         const s = normalizeazaOra($('activity-ora-start').value);
         const f = normalizeazaOra($('activity-ora-final').value);
         $('activity-time-interval').value = s && f ? `${s} - ${f}` : (s || '');
         const oreEl = $('activity-hours');
         if (oreEl.dataset.auto !== '1' && oreEl.value) return;
-        oreEl.value = '';
-        if (s && f && s !== f) {
-            let dif = minute(f) - minute(s);
-            if (dif <= 0) dif += 24 * 60;
-            oreEl.value = Math.max(0.5, Math.round(dif / 30) / 2);
-            oreEl.dataset.auto = '1';
-        }
+        oreEl.value = durata(s, f);
+        oreEl.dataset.auto = '1';
     }
     function laIesireaDinOra(e) {
         const v = normalizeazaOra(e.target.value);
@@ -77,7 +77,9 @@
         const ore = [...iv.matchAll(/(\d{1,2})(?:\s*[:.h]\s*(\d{2}))?/g)].map(m => normalizeazaOra(m[1] + ':' + (m[2] || '00')));
         $('activity-ora-start').value = ore[0] || '';
         $('activity-ora-final').value = ore.length > 1 ? ore[ore.length - 1] : '';
-        $('activity-hours').dataset.auto = $('activity-hours').value ? '0' : '1';
+        const camp = $('activity-hours');
+        const calcul = durata($('activity-ora-start').value, $('activity-ora-final').value);
+        camp.dataset.auto = !camp.value || camp.value === calcul ? '1' : '0';
     }
 
     // ---------- checklistul (aceeași listă pentru toate rangurile) ----------

@@ -21,8 +21,6 @@ let currentVolunteerHoursPendingV2 = 0;
 let pendingParticipationsForOwner = [];
 let pendingPresenceApprovalsForIncharge = [];
 
-let activityOrganiserSelectedEmail = '';
-let activityInchargeSelectedEmail = '';
 let activitySelectedParticipantEmails = [];
 let quickJoinActivityRef = null;
 
