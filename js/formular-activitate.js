@@ -33,7 +33,7 @@
         const el = $('activity-date-ro');
         // pune singur punctele: 15122026 → 15.12.2026
         let cifre = el.value.replace(/[^\d]/g, '').slice(0, 8);
-        if (!/[.\/-]/.test(el.value) || el.value.length > 10) {
+        if (!isoDinRo(el.value) && !/^\d{1,2}[.\/-]\d{1,2}[.\/-]/.test(el.value)) {
             el.value = cifre.length > 4 ? `${cifre.slice(0, 2)}.${cifre.slice(2, 4)}.${cifre.slice(4)}`
                 : cifre.length > 2 ? `${cifre.slice(0, 2)}.${cifre.slice(2)}` : cifre;
         }
@@ -53,25 +53,24 @@
         return `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}`;
     }
     function minute(ora) { const [h, m] = ora.split(':').map(Number); return h * 60 + m; }
-    function actualizeazaIntervalul(dinFinal) {
+    function actualizeazaIntervalul() {
         const s = normalizeazaOra($('activity-ora-start').value);
         const f = normalizeazaOra($('activity-ora-final').value);
         $('activity-time-interval').value = s && f ? `${s} - ${f}` : (s || '');
-        if (s && f) {
+        const oreEl = $('activity-hours');
+        if (oreEl.dataset.auto !== '1' && oreEl.value) return;
+        oreEl.value = '';
+        if (s && f && s !== f) {
             let dif = minute(f) - minute(s);
             if (dif <= 0) dif += 24 * 60;
-            const ore = Math.round(dif / 30) / 2; // la jumătate de oră
-            const oreEl = $('activity-hours');
-            if (dinFinal || !oreEl.value || oreEl.dataset.auto === '1') {
-                oreEl.value = ore;
-                oreEl.dataset.auto = '1';
-            }
+            oreEl.value = Math.max(0.5, Math.round(dif / 30) / 2);
+            oreEl.dataset.auto = '1';
         }
     }
     function laIesireaDinOra(e) {
         const v = normalizeazaOra(e.target.value);
         if (v) e.target.value = v;
-        actualizeazaIntervalul(e.target.id === 'activity-ora-final');
+        actualizeazaIntervalul();
     }
     function pregatesteIntervalul() {
         const iv = String($('activity-time-interval').value || '');
@@ -107,6 +106,8 @@
         if (!$('activity-date').value) greseli.push('scrie data corect (ex.: 15.12.2026)');
         const s = $('activity-ora-start').value.trim(), f = $('activity-ora-final').value.trim();
         if ((s && normalizeazaOra(s) === null) || (f && normalizeazaOra(f) === null)) greseli.push('scrie orele ca 10:00');
+        if (!s && f) greseli.push('completează ora de început');
+        if (s && f && normalizeazaOra(s) && normalizeazaOra(s) === normalizeazaOra(f)) greseli.push('alege ore diferite pentru început și final');
         const ore = parseFloat($('activity-hours').value);
         if (!(ore > 0) || ore > 24) greseli.push('scrie numărul de ore (ex.: 2)');
         return greseli.length ? 'Mai trebuie: ' + greseli.join(', ') + '.' : '';
@@ -121,6 +122,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         if (!$('activity-date-ro')) return;
+        $('activity-form').addEventListener('input', () => arataEroareaActivitatii(''));
         $('activity-date-ro').addEventListener('input', laScriereaDatei);
         $('activity-date').addEventListener('change', arataData);
         $('activity-date-cal').addEventListener('click', () => {
@@ -129,7 +131,7 @@
         });
         ['activity-ora-start', 'activity-ora-final'].forEach(id => {
             $(id).addEventListener('blur', laIesireaDinOra);
-            $(id).addEventListener('input', () => actualizeazaIntervalul(false));
+            $(id).addEventListener('input', actualizeazaIntervalul);
         });
         $('activity-hours').addEventListener('input', () => { $('activity-hours').dataset.auto = '0'; });
         $('activity-checklist-select').addEventListener('change', e => { $('activity-checklist-value').value = e.target.value; });

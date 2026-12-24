@@ -39,13 +39,14 @@
         const nume = document.getElementById('user-name').textContent.trim();
         const titluri = {
             acasa: nume && !nume.includes('@') ? `Bună, ${nume.split(/\s+/)[0]}!` : 'Bun venit!',
-            activitati: isOwner && tab === 'my-activities' ? 'Notițele mele' : 'Activități',
+            activitati: 'Activități',
             ore: 'Orele mele',
             parcurs: isOwner ? 'Hackathon și certificate' : 'Parcursul meu',
             cotizatie: isOwner ? 'Cotizații' : 'Cotizația mea',
             admin: isOwner ? 'Administrare' : 'Participanți'
         };
         document.getElementById('page-title').textContent = titluri[grup];
+        document.getElementById('add-current-activity').hidden = grup !== 'activitati' || !canCreateActivities();
         const azi = document.getElementById('today');
         azi.hidden = grup !== 'acasa';
         azi.dateTime = ziuaDeAzi();

@@ -834,111 +834,6 @@ nav.tabs { margin-bottom: 18px; }
     text-align: center;
 }
 
-.activity-dept-dropdown {
-    position: relative;
-    width: 100%;
-    min-width: 0;
-}
-
-.activity-dept-dropdown-trigger {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid #cbd5e1;
-    background: var(--surface);
-    font-size: 0.95rem;
-    color: var(--ink);
-    cursor: pointer;
-    text-align: left;
-}
-
-.activity-dept-dropdown-trigger.is-open {
-    border-color: var(--brand);
-    box-shadow: var(--ring);
-}
-
-.activity-dept-dropdown-trigger #activity-dept-dropdown-label {
-    flex: 1 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.activity-dept-dropdown-chevron {
-    flex-shrink: 0;
-    font-size: 0.75rem;
-    color: var(--muted);
-    transition: transform 0.2s ease;
-}
-
-.activity-dept-dropdown-trigger.is-open .activity-dept-dropdown-chevron {
-    transform: rotate(180deg);
-}
-
-.activity-dept-dropdown-panel {
-    position: absolute;
-    left: 0;
-    right: 0;
-    z-index: 120;
-    margin-top: 4px;
-    padding: 6px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
-    max-height: 260px;
-    overflow-y: auto;
-}
-
-.activity-dept-dropdown-panel[hidden] { display: none !important; }
-
-.activity-dept-checkboxes {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-
-#activity-departments-group .activity-dept-checkbox-label,
-.activity-dept-dropdown-panel .activity-dept-checkbox-label {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0 !important;
-    padding: 8px;
-    border-radius: var(--radius-sm);
-    font-size: 0.9rem;
-    font-weight: 550;
-    color: var(--ink-2);
-    cursor: pointer;
-    user-select: none;
-}
-
-#activity-departments-group .activity-dept-checkbox-label:hover,
-.activity-dept-dropdown-panel .activity-dept-checkbox-label:hover {
-    background: var(--line-2);
-}
-
-#activity-departments-group .activity-dept-checkbox-label span,
-.activity-dept-dropdown-panel .activity-dept-checkbox-label span {
-    flex: 1 1 auto;
-    min-width: 0;
-}
-
-#activity-departments-group .activity-dept-checkbox-label input[type="checkbox"],
-.activity-dept-dropdown-panel .activity-dept-checkbox-label input[type="checkbox"] {
-    flex: 0 0 auto;
-    width: 18px;
-    height: 18px;
-    margin: 0;
-    padding: 0;
-    accent-color: var(--brand);
-}
-
 .hours-circles {
     display: flex;
     align-items: center;
@@ -3682,3 +3577,80 @@ nav.tabs, .fac-sectiuni { flex-wrap: wrap; }
     cursor: pointer;
 }
 .hk-hero .hk-checklist:hover { text-decoration: underline; }
+
+/* Activități – acces rapid și editor */
+#add-current-activity[hidden] { display: none; }
+#add-current-activity { width: auto; padding: 10px 15px; flex-shrink: 0; }
+body:has(#activity-modal[open]) { overflow: hidden; }
+#activity-modal {
+    --spatiu: 24px;
+    margin: auto;
+    border: 0;
+    padding: 0;
+    border-radius: 18px;
+    width: min(720px, 96vw);
+    max-width: none;
+    max-height: 94dvh;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+#activity-modal[open], #activity-form { display: flex; flex-direction: column; min-height: 0; }
+#activity-modal::backdrop { background: rgb(9 34 29 / 46%); }
+.editor-cap, .editor-actiuni {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px var(--spatiu);
+    gap: 12px;
+}
+.editor-cap { border-bottom: 1px solid var(--line); }
+.editor-cap h2 { font-size: 1.34rem; letter-spacing: -.035em; margin: 0; }
+.editor-cap .close { position: static; background: transparent; border: 0; }
+.editor-cap .close:hover, #activity-cancel:hover { background: var(--line-2); }
+.editor-campuri {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 20px var(--spatiu);
+}
+.editor-rand { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.editor-program { grid-template-columns: 1fr 1fr .65fr; }
+#activity-form .form-group, #activity-form p { margin: 0; }
+#activity-form .data-ro-cal { width: 42px; color: var(--brand-700); display: grid; place-items: center; border-radius: var(--radius-sm); }
+#activity-form #activity-date-text { margin-top: 4px; font-size: .79rem; font-weight: 500; color: var(--muted); }
+#activity-form #activity-description { min-height: 66px; display: block; }
+#activity-form .checklist-dropdown { max-height: min(200px, 33dvh); overflow-wrap: anywhere; }
+#activity-departments-group { min-width: 0; padding: 0; border: 0; margin: 0; }
+#activity-departments-group legend { font-size: .84rem; font-weight: 650; margin-bottom: 7px; }
+#activity-departments-checkboxes, #activity-participants-selected { display: flex; flex-wrap: wrap; gap: 7px; }
+#activity-participants-selected:not(:empty) { margin-top: 8px; }
+.activity-dept-checkbox-label, #activity-participants-selected button {
+    display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--line);
+    padding: 7px 10px; font-size: .85rem; font-weight: 550; color: var(--ink-2);
+    background: var(--surface); border-radius: 8px; cursor: pointer;
+}
+.activity-dept-checkbox-label input { accent-color: var(--brand); width: 15px; height: 15px; }
+.activity-dept-checkbox-label:has(:checked), #activity-participants-selected button {
+    background: #eaf6ef; border-color: #9ac9ac; color: var(--brand-700);
+}
+.editor-actiuni { justify-content: flex-end; flex-wrap: wrap; border-top: 1px solid var(--line); }
+#activity-form-eroare { flex: 1 1 230px; }
+#activity-cancel { padding: 11px; color: var(--ink-2); background: transparent; border: none; cursor: pointer; border-radius: 8px; }
+#activity-submit-btn { margin: 0; width: auto; }
+#activity-submit-btn:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 640px) {
+    #activity-modal { --spatiu: 16px; width: 100%; max-height: 97dvh; margin-bottom: 0; border-radius: 18px 18px 0 0; }
+    .editor-rand { grid-template-columns: minmax(0,1fr); gap: 12px; }
+    .editor-program { grid-template-columns: minmax(0,1fr) 105px; }
+    .editor-program > :first-child { grid-column: 1 / -1; }
+    .editor-program .interval-orar { gap: 4px; }
+    #activity-form .interval-orar input { padding-inline: 3px; }
+    .editor-actiuni { padding-bottom: max(12px,env(safe-area-inset-bottom)); gap: 6px; }
+    #activity-submit-btn, #add-current-activity { padding-inline: 10px; font-size: .86rem; }
+    .editor-cap { padding-block: 10px; }
+    #activity-form-eroare { flex-basis: 100%; }
+}

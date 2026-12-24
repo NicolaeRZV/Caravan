@@ -47,10 +47,11 @@ function setupActivityVolunteerPickers() {
 
     function renderVolunteerDropdown(dropdownEl, filter, onPick) {
         const items = getVolunteerItems();
-        const term = (filter || '').toLowerCase().trim();
+        const simplu = text => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        const term = simplu(filter || '');
         const filtered = term
             ? items.filter(v =>
-                (v.name || '').toLowerCase().includes(term) ||
+                simplu(v.name).includes(term) ||
                 (v.email || '').toLowerCase().includes(term)
             )
             : items.slice(0, 40);
@@ -82,16 +83,11 @@ function setupActivityVolunteerPickers() {
         const unique = Array.from(new Set(activitySelectedParticipantEmails.map(normalizeEmail))).filter(Boolean);
         activitySelectedParticipantEmails = unique;
         participantsEmailsInput.value = unique.join(',');
-        if (unique.length === 0) {
-            selectedBox.innerHTML = '<div class="checklist-dropdown-empty">Niciun participant adăugat</div>';
-            return;
-        }
-        selectedBox.innerHTML = unique.map(email => `
-            <div class="hours-item" style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
-                <span class="hours-item-name" style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(email)}</span>
-                <button type="button" class="volunteer-rank-add-btn" style="padding:6px 10px; background: rgba(244,67,54,0.12); border: 2px solid rgba(244,67,54,0.25);" data-remove="${escapeHtml(email)}">Scoate</button>
-            </div>
-        `).join('');
+        const nume = new Map(getVolunteerItems().map(v => [v.email, v.name]));
+        selectedBox.innerHTML = unique.map(email => {
+            const label = escapeHtml(nume.get(email) || email);
+            return `<button type="button" data-remove="${escapeHtml(email)}" aria-label="Scoate ${label}">${label} <span aria-hidden="true">×</span></button>`;
+        }).join('');
         selectedBox.querySelectorAll('button[data-remove]').forEach(btn => {
             btn.addEventListener('click', () => {
                 const email = normalizeEmail(btn.getAttribute('data-remove'));
@@ -110,11 +106,6 @@ function setupActivityVolunteerPickers() {
             activityOrganiserSelectedEmail = email;
             organiserEmailInput.value = email;
             organiserInput.value = name || email;
-            if (!inchargeEmailInput.value && !inchargeInput.value) {
-                activityInchargeSelectedEmail = email;
-                inchargeEmailInput.value = email;
-                inchargeInput.value = name || email;
-            }
         });
         organiserDropdown.classList.add('open');
     });
@@ -207,55 +198,6 @@ function setupActivityVolunteerPickers() {
     syncSelectedParticipantsUI();
 }
 
-function updateActivityDeptDropdownLabel() {
-    const label = document.getElementById('activity-dept-dropdown-label');
-    if (!label) return;
-    const selected = Array.from(document.querySelectorAll('.activity-dept-checkbox:checked'))
-        .map(cb => cb.value)
-        .filter(d => DEPARTAMENT_OPTIONS.includes(d));
-    label.textContent = selected.length ? selected.join(', ') : 'Alege departament(e)…';
-}
-
-function closeActivityDepartmentDropdown() {
-    const panel = document.getElementById('activity-dept-dropdown-panel');
-    const trigger = document.getElementById('activity-dept-dropdown-trigger');
-    if (panel) panel.hidden = true;
-    if (trigger) {
-        trigger.setAttribute('aria-expanded', 'false');
-        trigger.classList.remove('is-open');
-    }
-}
-
-function setupActivityDepartmentDropdown() {
-    if (window._activityDeptDropdownSetup) return;
-    const wrap = document.getElementById('activity-dept-dropdown');
-    const trigger = document.getElementById('activity-dept-dropdown-trigger');
-    const panel = document.getElementById('activity-dept-dropdown-panel');
-    if (!wrap || !trigger || !panel) return;
-    window._activityDeptDropdownSetup = true;
-
-    function setOpen(open) {
-        panel.hidden = !open;
-        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-        trigger.classList.toggle('is-open', !!open);
-    }
-
-    trigger.addEventListener('click', (e) => {
-        e.stopPropagation();
-        setOpen(panel.hidden);
-    });
-
-    panel.addEventListener('change', (e) => {
-        if (e.target && e.target.classList && e.target.classList.contains('activity-dept-checkbox')) {
-            updateActivityDeptDropdownLabel();
-        }
-    });
-
-    document.addEventListener('click', (e) => {
-        if (!wrap.contains(e.target)) setOpen(false);
-    });
-}
-
 function initActivityDepartmentCheckboxes() {
     const host = document.getElementById('activity-departments-checkboxes');
     if (!host || host.dataset.initialized) return;
@@ -268,7 +210,6 @@ function initActivityDepartmentCheckboxes() {
             <span>${escapeHtml(opt)}</span>
         </label>`;
     }).join('');
-    updateActivityDeptDropdownLabel();
 }
 
 function openActivityModal(type) {
@@ -283,7 +224,7 @@ function openActivityModal(type) {
     const submitBtn = document.getElementById('activity-submit-btn');
     if (submitBtn) submitBtn.textContent = 'Adaugă activitatea';
     const participantsGroup = document.getElementById('activity-participants-group');
-    if (participantsGroup) participantsGroup.hidden = false;
+    if (participantsGroup) participantsGroup.hidden = !isOwner;
     setDefaultDate();
 
     activityOrganiserSelectedEmail = '';
@@ -304,15 +245,8 @@ function openActivityModal(type) {
     const selectedBox = document.getElementById('activity-participants-selected');
     if (selectedBox) selectedBox.innerHTML = '';
 
-    const activitySpecialCheckbox = document.getElementById('activity-is-checklist-special');
-    const activityChecklistSearch = document.getElementById('activity-checklist-search');
-    const activityChecklistValue = document.getElementById('activity-checklist-value');
-    if (activitySpecialCheckbox && activityChecklistSearch) {
-        activitySpecialCheckbox.checked = false;
-        activityChecklistSearch.disabled = true;
-        activityChecklistSearch.value = '';
-        if (activityChecklistValue) activityChecklistValue.value = '';
-    }
+    document.getElementById('activity-time-interval').value = '';
+    modal.querySelectorAll('.checklist-dropdown').forEach(el => el.classList.remove('open'));
 
     // Șeful pune activități doar în departamentele unde e șef.
     const allowedDepts = departmentsICanOrganize();
@@ -325,8 +259,6 @@ function openActivityModal(type) {
         const only = document.querySelector(`.activity-dept-checkbox[value="${allowedDepts[0]}"]`);
         if (only) only.checked = true;
     }
-    closeActivityDepartmentDropdown();
-    updateActivityDeptDropdownLabel();
 
     if (isFacilitator) {
         const me = getCurrentUser();
@@ -338,11 +270,12 @@ function openActivityModal(type) {
     }
 
     if (typeof pregatesteFormularulActivitatii === 'function') pregatesteFormularulActivitatii();
-    modal.classList.add('active');
+    modal.showModal();
+    modal.querySelector('.editor-campuri').scrollTop = 0;
 }
 
 function closeModal() {
-    document.getElementById('activity-modal').classList.remove('active');
+    document.getElementById('activity-modal').close();
     editingActivityId = null;
 }
 
@@ -381,7 +314,6 @@ function openEditActivityModal(id) {
 
     const depts = new Set(activity.departments || []);
     document.querySelectorAll('.activity-dept-checkbox').forEach(cb => { cb.checked = depts.has(cb.value); });
-    updateActivityDeptDropdownLabel();
 
     if (typeof pregatesteFormularulActivitatii === 'function') pregatesteFormularulActivitatii(activity);
 }

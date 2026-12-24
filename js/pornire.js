@@ -8,7 +8,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     const porneste = (nume) => (typeof window[nume] === 'function' ? window[nume]() : null);
     const pasi = [
         porneste('initCotizatie'),
-        porneste('initNotite'),
         porneste('initAnunturi'),
         (async () => {
             await Promise.all([loadData(profil), loadPendingPresenceApprovalsForCurrentUser()]);
@@ -93,14 +92,9 @@ function setupTabs() {
 
 function setupForms() {
     initActivityDepartmentCheckboxes();
-    setupActivityDepartmentDropdown();
+
 
     const addCurrentBtn = document.getElementById('add-current-activity');
-    const addCurrentBox = addCurrentBtn?.closest('.action-box');
-    // Activități noi în calendar pun doar fondatorii și șefii de departament.
-    if (!canCreateActivities()) {
-        addCurrentBox?.style.setProperty('display', 'none');
-    }
     addCurrentBtn?.addEventListener('click', () => {
         if (canCreateActivities()) openActivityModal('current');
     });
@@ -108,17 +102,28 @@ function setupForms() {
         openJoinActivityModal();
     });
 
-    document.getElementById('activity-form').addEventListener('submit', (e) => {
+    const modal = document.getElementById('activity-modal');
+    const submit = document.getElementById('activity-submit-btn');
+    document.getElementById('activity-form').addEventListener('submit', async e => {
         e.preventDefault();
-        const activityType = document.getElementById('modal-title').getAttribute('data-type');
-        addActivity(activityType);
+        if (submit.disabled) return;
+        submit.disabled = true;
+        const label = submit.textContent;
+        submit.textContent = 'Se salvează…';
+        try {
+            await addActivity('current');
+        } finally {
+            submit.disabled = false;
+            submit.textContent = label;
+        }
     });
-
-    document.querySelector('.close').addEventListener('click', closeModal);
+    modal.querySelector('.close').addEventListener('click', closeModal);
+    document.getElementById('activity-cancel').addEventListener('click', closeModal);
+    modal.addEventListener('cancel', e => {
+        e.preventDefault();
+        closeModal();
+    });
     document.getElementById('close-join-modal').addEventListener('click', closeJoinModal);
-    document.getElementById('activity-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'activity-modal') closeModal();
-    });
     document.getElementById('join-activity-modal').addEventListener('click', (e) => {
         if (e.target.id === 'join-activity-modal') closeJoinModal();
     });
@@ -169,21 +174,6 @@ function setupForms() {
     if (joinQuickModal) {
         joinQuickModal.addEventListener('click', (e) => {
             if (e.target.id === 'join-activity-quick-modal') closeQuickJoinModal();
-        });
-    }
-
-    const activitySpecialCheckbox = document.getElementById('activity-is-checklist-special');
-    const activityChecklistSearch = document.getElementById('activity-checklist-search');
-    if (activitySpecialCheckbox && activityChecklistSearch) {
-        activityChecklistSearch.disabled = !activitySpecialCheckbox.checked;
-        activitySpecialCheckbox.addEventListener('change', () => {
-            const checked = activitySpecialCheckbox.checked;
-            activityChecklistSearch.disabled = !checked;
-            if (!checked) {
-                activityChecklistSearch.value = '';
-                const valueInput = document.getElementById('activity-checklist-value');
-                if (valueInput) valueInput.value = '';
-            }
         });
     }
 
