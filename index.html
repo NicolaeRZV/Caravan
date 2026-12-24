@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=77">
+    <link rel="stylesheet" href="styles.css?v=78">
     <meta name="theme-color" content="#07473b">
     <link rel="stylesheet" href="statistici.css?v=3">
     <link rel="manifest" href="manifest.webmanifest">
@@ -134,7 +134,7 @@
         <nav class="tabs" role="tablist" aria-label="Secțiuni">
             <button class="tab-btn filtru-grup" data-tab="acasa" style="display:none">Acasă</button>
             <button class="tab-btn filtru-grup active" data-tab="current-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Toate</span></button>
-            <button class="tab-btn filtru-grup not-owner" data-tab="my-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span>Înscrieri</span></button>
+            <button class="tab-btn filtru-grup" data-tab="my-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span>Înscrieri</span></button>
             <button class="tab-btn filtru-grup" data-tab="my-activitys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14l2 2 4-4"/></svg><span>Organizez</span></button>
             <button class="tab-btn filtru-grup not-owner" data-tab="total-hours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Ore</span></button>
             <button class="tab-btn filtru-grup not-owner not-facilitator" data-tab="checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M3 20l2 2 3-3M12 6h9M12 13h9M12 20h9"/></svg><span>Checklist</span></button>
@@ -173,7 +173,7 @@
                                 <option value="">Toate departamentele</option>
                             </select>
                         </div>
-                        <label class="owner-only program-arhiva">
+                        <label class="program-arhiva">
                             <input type="checkbox" id="program-arhiva"> Include activitățile încheiate
                         </label>
                         <div id="calendar-program" hidden>
@@ -199,7 +199,7 @@
 
         <div class="tab-content" id="my-activities">
             <div class="content-box">
-                <div class="activities-container not-owner">
+                <div class="activities-container">
                     <div class="activities-grid" id="my-activities-list">
                     </div>
                 </div>
@@ -209,6 +209,10 @@
                         <span>Înscrie-te la o activitate</span>
                     </button>
                 </div>
+                <details id="istoric-activitati" class="sectiune-pliabila">
+                    <summary>Istoricul meu</summary>
+                    <div id="istoric-activitati-lista" aria-live="polite"></div>
+                </details>
             </div>
         </div>
 
@@ -755,11 +759,11 @@
     <script src="js/comun.js?v=31"></script>
     <script src="js/cont.js?v=27"></script>
     <script src="js/activitati.js?v=29"></script>
-    <script src="js/activitati-ui.js?v=44"></script>
+    <script src="js/activitati-ui.js?v=45"></script>
     <script src="js/formular-activitate.js?v=3"></script>
     <script src="js/checklist.js?v=28"></script>
     <script src="js/ore.js?v=35"></script>
-    <script src="js/parcurs.js?v=37"></script>
+    <script src="js/parcurs.js?v=38"></script>
     <script src="js/fondatori.js?v=36"></script>
     <script src="js/pornire.js?v=32"></script>
     <script src="js/cotizatie.js?v=30"></script>
@@ -767,7 +771,7 @@
     <script src="js/export-excel.js?v=1"></script>
     <script src="js/statistici.js?v=34"></script>
     <script src="js/pwa.js?v=22"></script>
-    <script src="js/situatie.js?v=38"></script>
+    <script src="js/situatie.js?v=39"></script>
     <script src="js/rezumat.js?v=6"></script>
     <script src="js/profil-elev.js?v=8"></script>
     <script src="js/insigne.js?v=6"></script>
@@ -776,6 +780,6 @@
     <script src="js/notificari.js?v=3"></script>
     <script src="js/conturi.js?v=1"></script>
     <script src="js/profil.js?v=4"></script>
-    <script src="js/feedback.js?v=4"></script>
+    <script src="js/feedback.js?v=5"></script>
 </body>
 </html>

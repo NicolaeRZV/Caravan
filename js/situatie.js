@@ -170,7 +170,6 @@ function renderActivitatileMele() {
         aplicaSectiuneaFac();
         return;
     }
-    const azi = ziuaDeAzi();
     const grupe = new Map();
     participantiiMei.forEach(r => {
         if (!grupe.has(r.activitate_id)) {
@@ -179,8 +178,12 @@ function renderActivitatileMele() {
         if (r.nume || r.email) grupe.get(r.activitate_id).oameni.push(r);
     });
     const toate = [...grupe.values()];
-    const viitoare = toate.filter(a => !a.data || a.data >= azi).sort((a, b) => String(a.data || '').localeCompare(String(b.data || '')));
-    const trecute = toate.filter(a => a.data && a.data < azi).sort((a, b) => String(b.data).localeCompare(String(a.data))).slice(0, 10);
+    const activitati = new Map(currentActivities.map(a => [String(a.supabase_id), a]));
+    const incheiate = new Set(toate.filter(a => feedbackActivitateTrecuta(
+        activitati.get(String(a.id)) || { date: a.data, timeInterval: a.ora }
+    )));
+    const viitoare = toate.filter(a => !incheiate.has(a)).sort((a, b) => String(a.data || '').localeCompare(String(b.data || '')));
+    const trecute = [...incheiate].sort((a, b) => String(b.data).localeCompare(String(a.data))).slice(0, 10);
 
     const nrV = document.getElementById('fac-nr-viitoare');
     const nrT = document.getElementById('fac-nr-trecute');

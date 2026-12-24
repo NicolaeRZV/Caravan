@@ -298,7 +298,7 @@ function openJoinActivityModal() {
     confirmBtn.style.display = 'none';
     if (availabilitySelect) availabilitySelect.value = '';
     
-    const disponibile = currentActivities.filter(a => !isJoinedActivity(a) && !feedbackActivitateTrecuta(a));
+    const disponibile = currentActivities.filter(a => !isJoinedActivity(a) && activitateViitoare(a)).sort(ordineActivitati);
     if (!disponibile.length) {
         listContainer.innerHTML = '<div class="empty-state"><p>Nu există activități deschise momentan.</p></div>';
         modal.classList.add('active');
@@ -343,6 +343,10 @@ function selectActivityForJoin(activityId, cardElement) {
 
 async function performJoinActivity(activity, availability) {
     if (!activity) return false;
+    if (!activitateViitoare(activity)) {
+        alert('Înscrierile s-au încheiat.');
+        return false;
+    }
 
     const user = getCurrentUser();
     const email = (user && user.email) ? user.email.trim().toLowerCase() : '';
@@ -402,9 +406,10 @@ function openQuickJoinModal(activityId) {
     const modal = document.getElementById('join-activity-quick-modal');
     const inscris = isJoinedActivity(activity);
     const trecut = feedbackActivitateTrecuta(activity);
-    const detalii = trecut || inscris;
+    const detalii = !activitateViitoare(activity) || inscris;
     modal.querySelector('h2').textContent = detalii ? 'Detalii activitate' : 'Înscriere';
     document.getElementById('join-quick-prompt').textContent = trecut ? 'Activitatea s-a încheiat.'
+        : !activitateViitoare(activity) ? 'Activitatea a început.'
         : inscris ? 'Ești deja înscris la această activitate.' : 'Vrei să te înscrii la această activitate?';
     document.getElementById('join-quick-confirm-btn').hidden = detalii;
     document.getElementById('join-quick-cancel-btn').textContent = detalii ? 'Închide' : 'Renunță';
@@ -661,13 +666,13 @@ function tabelActivitati(lista, inscrieri = false) {
     const randuri = lista.map(a => {
         const id = a.supabase_id || a.id;
         const admin = !inscrieri && canManageActivity(a);
-        const trecut = feedbackActivitateTrecuta(a);
+        const viitoare = activitateViitoare(a);
         const inscris = inscrieri || isJoinedActivity(a);
         const actiune = inscris ? 'Înscris ✓' : 'Înscrie-mă';
         const info = [...(a.departments || []), a.organiser, isMyFacilitatedActivity(a) ? 'Organizezi' : '']
             .filter(Boolean).join(' · ');
         const nr = a.participantsCount || 0;
-        const feedback = inscrieri ? feedbackButonHtml(a) : feedbackRezumatHtml(a);
+        const feedback = inscrieri && !isOwner && !isMyFacilitatedActivity(a) ? feedbackButonHtml(a) : feedbackRezumatHtml(a);
         return `<article class="agenda-item">
             <details>
                 <summary>
@@ -681,13 +686,13 @@ function tabelActivitati(lista, inscrieri = false) {
                     ${eticheteChecklist(a)}${feedback}
                     <div class="agenda-actiuni">
                         <button type="button" onclick="showParticipants(${id})">${nr} ${nr === 1 ? 'participant' : 'participanți'}</button>
-                ${inscrieri ? `<button type="button" onclick="deleteActivity('my', ${a.my_activity_id || a.id})">Renunță</button>` : ''}
+                ${inscrieri && viitoare ? `<button type="button" onclick="deleteActivity('my', ${a.my_activity_id || a.id})">Renunță</button>` : ''}
                 ${admin ? `<button type="button" onclick="openEditActivityModal(${id})">Modifică</button>
                     <button type="button" onclick="deleteActivity('current', ${id})">Șterge</button>` : ''}
                     </div>
                 </div>
             </details>
-            ${!trecut ? `<button type="button" class="agenda-principal${!inscris ? ' agenda-inscrie' : ''}"
+            ${viitoare ? `<button type="button" class="agenda-principal${!inscris ? ' agenda-inscrie' : ''}"
                 aria-label="${escapeHtml(actiune + ' · ' + a.name)}" onclick="openQuickJoinModal(${id})">${actiune}</button>` : ''}
         </article>`;
     });
@@ -695,32 +700,44 @@ function tabelActivitati(lista, inscrieri = false) {
 }
 
 
+function ordineActivitati(a, b) {
+    return a.date.localeCompare(b.date) ||
+        String(a.timeInterval || '').localeCompare(String(b.timeInterval || ''), 'ro', { numeric: true });
+}
+
+// Recalculăm când se închid înscrierile și când se termină activitatea.
 let timerProgram;
-function actualizeazaLaFinal(program) {
-    clearTimeout(timerProgram);
-    let urmatorulFinal = Infinity;
-    for (const activitate of program) {
-        const final = feedbackSfarsitActivitate(activitate);
-        if (final) urmatorulFinal = Math.min(urmatorulFinal, final.getTime());
-    }
-    if (!Number.isFinite(urmatorulFinal)) return;
-    timerProgram = setTimeout(() => {
-        renderCurrentActivities();
-        renderJourney();
-    }, Math.min(2147483647, Math.max(0, urmatorulFinal - Date.now()) + 100));
+function actualizeazaProgramul() {
+    renderCurrentActivities();
+    renderMyActivities();
+    renderJourney();
+    if (isFacilitator) renderActivitatileMele();
 }
 
 function renderCurrentActivities() {
     const container = document.getElementById('current-activities-list');
-
-    const trecute = new Set(currentActivities.filter(feedbackActivitateTrecuta));
-    const program = [...currentActivities].sort((a, b) => {
-        if (trecute.has(a) !== trecute.has(b)) return trecute.has(a) ? 1 : -1;
-        const ordine = a.date.localeCompare(b.date)
-            || String(a.timeInterval || '').localeCompare(String(b.timeInterval || ''), 'ro', { numeric: true });
-        return trecute.has(a) ? -ordine : ordine;
-    });
-    const urmatoarea = program.find(a => !trecute.has(a) &&
+    const echipa = isOwner || isFacilitator;
+    const active = [], arhiva = [];
+    const acum = Date.now();
+    let schimbare = Infinity;
+    for (const a of currentActivities) {
+        const interval = intervalActivitate(a);
+        if (!interval) continue;
+        const {start, final} = interval;
+        if (final <= acum) {
+            if (echipa && arhivaProgram.checked) arhiva.push(a);
+            continue;
+        }
+        schimbare = Math.min(schimbare, final.getTime());
+        if (start && start > acum) schimbare = Math.min(schimbare, start.getTime());
+        if (echipa || !start || start > acum) active.push(a);
+    }
+    clearTimeout(timerProgram);
+    if (Number.isFinite(schimbare)) {
+        timerProgram = setTimeout(actualizeazaProgramul, Math.min(2147483647, schimbare - acum + 100));
+    }
+    active.sort(ordineActivitati);
+    const urmatoarea = active.find(a => activitateViitoare(a) &&
         (isFacilitator ? isMyFacilitatedActivity(a) : isJoinedActivity(a)));
     const buton = document.getElementById('program-urmator');
     buton.hidden = !urmatoarea || isOwner;
@@ -732,7 +749,7 @@ function renderCurrentActivities() {
     }
     if (!isOwner && !isFacilitator) {
         const lista = document.getElementById('acasa-lista');
-        const viitoare = program.filter(a => !trecute.has(a) && a !== urmatoarea).slice(0, 3);
+        const viitoare = active.filter(a => a !== urmatoarea).slice(0, 3);
         lista.replaceChildren();
         lista.hidden = !viitoare.length && !!urmatoarea;
         document.querySelector('.acasa-cap h2').textContent = lista.hidden ? 'Activități' : 'În curând';
@@ -753,9 +770,7 @@ function renderCurrentActivities() {
     const organizez = document.querySelector('[data-tab="my-activitys"]');
     organizez.classList.toggle('fara-prezente', !isOwner && !isFacilitator && !pendingPresenceApprovalsForIncharge.length && !organizez.classList.contains('active'));
 
-    const active = program.filter(a => !trecute.has(a));
-    if (isOwner) actualizeazaLaFinal(active);
-    const listaProgram = isOwner && !arhivaProgram.checked ? active : program;
+    const listaProgram = active.concat(arhiva.sort(ordineActivitati).reverse());
     const vizibile = filtreazaProgram(listaProgram);
     if (!vizibile.length) {
         const mesaj = listaProgram.length ? 'Nicio activitate pentru filtrele alese.' : 'Nu sunt activități programate.';
@@ -766,14 +781,39 @@ function renderCurrentActivities() {
     container.innerHTML = tabelActivitati(vizibile);
 }
 
+const istoricActivitati = document.getElementById('istoric-activitati');
+istoricActivitati.addEventListener('toggle', afiseazaIstoricPersonal);
+let cerereIstoric = 0;
+
+async function afiseazaIstoricPersonal() {
+    const cerere = ++cerereIstoric;
+    if (!istoricActivitati.open) return;
+    const host = document.getElementById('istoric-activitati-lista');
+    host.textContent = 'Se încarcă…';
+    try {
+        const email = getCurrentUser().email.trim().toLowerCase();
+        const coloane = encodeURIComponent('ActivityId,Status,Organiser Aproved');
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=${coloane}&VolunteerEmail=eq.${encodeURIComponent(email)}&order=id.desc`);
+        if (!res.ok) throw new Error(String(res.status));
+        const randuri = await res.json();
+        if (cerere !== cerereIstoric) return;
+        const confirmate = new Set(randuri.filter(r => r.ActivityId != null && !esteAbsenta(r) &&
+            (r.Status === 'Approved' || (r.Status === 'Pending' && r['Organiser Aproved'] === 'Acepted')))
+            .map(r => String(r.ActivityId)));
+        const lista = currentActivities.filter(a => feedbackActivitateTrecuta(a) &&
+            confirmate.has(String(a.supabase_id)) && (isOwner || isFacilitator || isJoinedActivity(a)))
+            .sort(ordineActivitati).reverse();
+        host.innerHTML = lista.length ? tabelActivitati(lista, true) : '<p>Nu ai încă participări confirmate.</p>';
+    } catch (err) {
+        if (cerere === cerereIstoric) host.textContent = 'Istoricul nu s-a încărcat. Redeschide secțiunea pentru a reîncerca.';
+    }
+}
+
 function renderMyActivities() {
     const container = document.getElementById('my-activities-list');
-    
-    if (myActivities.length === 0) {
-        container.innerHTML = '<div class="empty-state"><p>Nu te-ai înscris încă la nicio activitate.</p></div>';
-        return;
-    }
-
-    container.innerHTML = tabelActivitati(myActivities, true);
+    const inscrieri = myActivities.filter(a => !feedbackActivitateTrecuta(a)).sort(ordineActivitati);
+    container.innerHTML = inscrieri.length ? tabelActivitati(inscrieri, true)
+        : '<div class="empty-state"><p>Nu ai înscrieri active.</p></div>';
+    afiseazaIstoricPersonal();
     if (typeof feedbackAmintire === 'function') feedbackAmintire();
 }

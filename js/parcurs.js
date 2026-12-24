@@ -124,9 +124,8 @@ function renderFacilitatorOverview(host) {
     const user = getCurrentUser();
     const name = getUserDisplayName(user);
     const greeting = `Salut${name && !name.includes('@') ? `, ${escapeHtml(name)}` : ''}!`;
-    const today = ziuaDeAzi();
     const mine = (currentActivities || []).filter(isMyFacilitatedActivity);
-    const upcoming = mine.filter(a => String(a.date || '') >= today);
+    const upcoming = mine.filter(activitateViitoare);
     const participants = upcoming.reduce((sum, a) => sum + Number(a.participantsCount || 0), 0);
     const next = upcoming.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
 

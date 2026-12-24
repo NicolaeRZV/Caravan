@@ -23,7 +23,7 @@ function feedbackLipsa(status, text) {
 // Când se termină activitatea: din „Intervalul orar” (ex. „10:00 - 12:00”, „10-12”,
 // „10.30–12”). Dacă e scrisă doar ora de început, adunăm durata (orele activității).
 // Fără oră deloc: considerăm că s-a terminat la 20:00 în ziua ei.
-function feedbackSfarsitActivitate(activity) {
+function intervalActivitate(activity) {
     if (!activity || !activity.date) return null;
     const [an, luna, zi] = String(activity.date).slice(0, 10).split('-').map(Number);
     if (!an || !luna || !zi) return null;
@@ -31,17 +31,22 @@ function feedbackSfarsitActivitate(activity) {
         .map(m => ({ h: Number(m[1]), m: Number(m[2] || 0) }))
         .filter(t => t.h <= 23 && t.m <= 59);
     const laOra = (h, m) => new Date(an, luna - 1, zi, h, m, 0, 0);
-    if (ore.length >= 2) {
-        const start = laOra(ore[0].h, ore[0].m);
-        let sfarsit = laOra(ore[ore.length - 1].h, ore[ore.length - 1].m);
-        if (sfarsit <= start) sfarsit = new Date(sfarsit.getTime() + 24 * 3600 * 1000); // trece de miezul nopții
-        return sfarsit;
-    }
-    if (ore.length === 1) {
-        const durata = Number(activity.hours) > 0 ? Number(activity.hours) : 2;
-        return new Date(laOra(ore[0].h, ore[0].m).getTime() + durata * 3600 * 1000);
-    }
-    return laOra(20, 0);
+    if (!ore.length) return { start: null, final: laOra(20, 0) };
+    const start = laOra(ore[0].h, ore[0].m);
+    const final = ore.length > 1
+        ? laOra(ore.at(-1).h, ore.at(-1).m)
+        : new Date(start.getTime() + (Number(activity.hours) || 2) * 3600000);
+    if (final <= start) final.setDate(final.getDate() + 1);
+    return { start, final };
+}
+
+function feedbackSfarsitActivitate(activity) {
+    return intervalActivitate(activity)?.final || null;
+}
+
+function activitateViitoare(activity) {
+    const interval = intervalActivitate(activity);
+    return !!interval && (interval.start || interval.final).getTime() > Date.now();
 }
 
 function feedbackActivitateTrecuta(activity) {

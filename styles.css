@@ -3098,7 +3098,9 @@ body.is-owner #journey::before { display: none; }
 .asociatie-cap h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); color: white; letter-spacing: -.035em; }
 .asociatie-cap p { color: #d2e8de; font-size: .9rem; margin-top: 2px; }
 .asociatie-cap > div { min-width: 0; overflow-wrap: anywhere; }
-body.is-owner .program-arhiva { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.program-arhiva { display: none; }
+#istoric-activitati-lista { margin-top: 12px; }
+body:is(.is-owner, .is-facilitator) .program-arhiva { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
 .program-arhiva input { accent-color: var(--brand-700); width: 18px; height: 18px; flex: none; }
 .asociatie-statistici {
     min-height: 44px;
