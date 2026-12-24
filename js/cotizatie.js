@@ -10,6 +10,7 @@ const COTIZATIE_FUNCTIE_PLATA = 'creeaza-plata';
 
 let cotizatiiMele = [];
 let cotizatiiToate = [];
+let cotizatiiOwnerIncarcate = false;
 let cotizatieIndisponibila = false;
 
 function cotAzi() {
@@ -90,6 +91,7 @@ async function cotIncarcaMele() {
 }
 
 async function cotIncarcaToate() {
+    cotizatiiOwnerIncarcate = false;
     if (!isOwner || cotizatieIndisponibila) return;
     const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${COTIZATIE_TABLE}?select=*&order=creat_la.desc`);
     if (!res.ok) {
@@ -98,6 +100,7 @@ async function cotIncarcaToate() {
         return;
     }
     cotizatiiToate = await res.json();
+    cotizatiiOwnerIncarcate = true;
 }
 
 function cotCaleFisier(path) {
@@ -595,6 +598,7 @@ async function cotReincarca() {
     await Promise.all([cotIncarcaMele(), cotIncarcaToate()]);
     cotUmplePerioade();
     cotRenderTot();
+    if (isOwner) renderJourney();
 }
 
 async function initCotizatie() {

@@ -71,9 +71,17 @@ function renderOwnerOverview(host) {
     host.style.display = '';
     host.setAttribute('aria-label', 'Situația asociației');
 
+    const user = getCurrentUser();
+    const profil = allVolunteers.find(v => v.Email?.trim().toLowerCase() === user?.email?.toLowerCase());
+    const nume = getUserDisplayName(user);
+    const numeAfisat = nume && !nume.includes('@') ? nume : profil?.NumeComplet?.trim();
+    const salut = numeAfisat && !numeAfisat.includes('@') ? `Bună, ${escapeHtml(numeAfisat.split(/\s+/)[0])}!` : 'Bună!';
     const head = `
         <div class="asociatie-cap">
-            <h2>Situația asociației</h2>
+            <div>
+                <h2>${salut}</h2>
+                <p>Situația asociației</p>
+            </div>
             <button type="button" class="asociatie-statistici">Statistici <span aria-hidden="true">→</span></button>
         </div>`;
     let continut;
@@ -93,11 +101,17 @@ function renderOwnerOverview(host) {
             aprobate += Number(v.OreVoluntariat || 0) + Number(v.OreAprobateV2 || 0);
             inAsteptare += Number(v.OreNeaprobate || 0) + Number(v.OreNeaprobateV2 || 0);
         }
+        const active = currentActivities.filter(a => !feedbackActivitateTrecuta(a)).length;
+        const plati = cotizatiiOwnerIncarcate
+            ? cotizatiiToate.filter(p => p.status === 'In verificare').length
+            : null;
         continut = `<dl class="asociatie-cifre">
             <div><dt>Voluntari</dt><dd>${voluntari}</dd></div>
             <div><dt>Facilitatori</dt><dd>${facilitatori}</dd></div>
+            <div><dt>Activități active</dt><dd>${active}</dd></div>
             <div><dt>Ore aprobate</dt><dd>${formatHours(aprobate)}</dd></div>
             <div><dt>Ore în așteptare</dt><dd class="${inAsteptare > 0 ? 'asociatie-atentie' : ''}">${formatHours(inAsteptare)}</dd></div>
+            <div><dt>Plăți de verificat</dt><dd class="${plati > 0 ? 'asociatie-atentie' : ''}">${plati ?? '—'}</dd></div>
         </dl>`;
     }
     host.innerHTML = head + continut;

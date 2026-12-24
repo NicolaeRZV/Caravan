@@ -674,6 +674,8 @@ const calendarProgram = document.getElementById('calendar-program');
 const butonCalendar = document.getElementById('arata-calendar');
 const filtruDepartament = document.getElementById('filtru-departament');
 const zileProgram = document.getElementById('zile-program');
+const arhivaProgram = document.getElementById('program-arhiva');
+arhivaProgram.addEventListener('change', renderCurrentActivities);
 let luniProgram;
 let ziSelectata = '';
 
@@ -694,6 +696,7 @@ function comutaCalendar(deschis) {
 butonCalendar.addEventListener('click', () => comutaCalendar(calendarProgram.hidden));
 function reseteazaProgram() {
     filtruDepartament.value = '';
+    arhivaProgram.checked = false;
     comutaCalendar(false);
 }
 
@@ -740,7 +743,7 @@ function filtreazaProgram(program) {
         lista = lista.filter(a => incluse.has(a.date.slice(0, 10)));
     }
     const rezultat = document.getElementById('numar-program');
-    rezultat.parentElement.hidden = calendarProgram.hidden && !departament;
+    rezultat.parentElement.hidden = calendarProgram.hidden && !departament && !arhivaProgram.checked;
     rezultat.textContent = lista.length === 1 ? '1 activitate' : `${lista.length} activități`;
     return lista;
 }
@@ -791,6 +794,21 @@ function tabelActivitati(lista, inscrieri = false) {
 }
 
 
+let timerProgram;
+function actualizeazaLaFinal(program) {
+    clearTimeout(timerProgram);
+    let urmatorulFinal = Infinity;
+    for (const activitate of program) {
+        const final = feedbackSfarsitActivitate(activitate);
+        if (final) urmatorulFinal = Math.min(urmatorulFinal, final.getTime());
+    }
+    if (!Number.isFinite(urmatorulFinal)) return;
+    timerProgram = setTimeout(() => {
+        renderCurrentActivities();
+        renderJourney();
+    }, Math.min(2147483647, Math.max(0, urmatorulFinal - Date.now()) + 100));
+}
+
 function renderCurrentActivities() {
     const container = document.getElementById('current-activities-list');
 
@@ -834,9 +852,12 @@ function renderCurrentActivities() {
     const organizez = document.querySelector('[data-tab="my-activitys"]');
     organizez.classList.toggle('fara-prezente', !isOwner && !isFacilitator && !pendingPresenceApprovalsForIncharge.length && !organizez.classList.contains('active'));
 
-    const vizibile = filtreazaProgram(program);
+    const active = program.filter(a => !trecute.has(a));
+    if (isOwner) actualizeazaLaFinal(active);
+    const listaProgram = isOwner && !arhivaProgram.checked ? active : program;
+    const vizibile = filtreazaProgram(listaProgram);
     if (!vizibile.length) {
-        const mesaj = currentActivities.length ? 'Nicio activitate pentru filtrele alese.' : 'Nu există activități încă.';
+        const mesaj = listaProgram.length ? 'Nicio activitate pentru filtrele alese.' : 'Nu sunt activități programate.';
         container.innerHTML = `<div class="empty-state"><p>${mesaj}</p></div>`;
         return;
     }
