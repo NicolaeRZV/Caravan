@@ -71,85 +71,22 @@ function renderOwnerOverview(host) {
     host.style.display = '';
     host.setAttribute('aria-label', 'Situația asociației');
 
-    const user = getCurrentUser();
-    const name = getUserDisplayName(user);
-    const greeting = `Salut${name && !name.includes('@') ? `, ${escapeHtml(name)}` : ''}!`;
-    const head = `
-        <div class="journey-top">
-            <div>
-                <div class="journey-greeting">${greeting}</div>
-                <h2 class="journey-title">Situația asociației</h2>
-            </div>
-        </div>`;
-
+    const head = '<h2>Situația asociației</h2>';
     if (!ownerVolunteersReady) {
-        host.innerHTML = head + `
-            <div class="journey-next">${ownerVolunteersFailed
-                ? 'Nu am putut încărca datele despre voluntari.'
-                : 'Se încarcă datele despre asociație…'}</div>`;
+        const mesaj = ownerVolunteersFailed
+            ? 'Date indisponibile.'
+            : 'Se încarcă…';
+        host.innerHTML = head + `<p class="asociatie-stare" role="status">${mesaj}</p>`;
         return;
     }
 
-    const rows = allVolunteers || [];
-    if (rows.length === 0) {
-        host.innerHTML = head + '<div class="journey-next">Nu există oameni în asociație încă.</div>';
-        return;
-    }
-
-    const ownerCount = rows.filter(v => (v.Privilegii || '').trim() === 'Owner').length;
-    const volunteerCount = rows.length - ownerCount;
-
-    let approvedAct = 0;
-    let approvedVol = 0;
-    let pendingAct = 0;
-    let pendingVol = 0;
-    let peopleWithPending = 0;
-
-    rows.forEach(v => {
-        const pendingRow = Number(v.OreNeaprobate || 0) + Number(v.OreNeaprobateV2 || 0);
-        approvedAct += Number(v.OreVoluntariat || 0);
-        approvedVol += Number(v.OreAprobateV2 || 0);
-        pendingAct += Number(v.OreNeaprobate || 0);
-        pendingVol += Number(v.OreNeaprobateV2 || 0);
-        if (pendingRow > 0) peopleWithPending += 1;
-    });
-
-    const deptCards = facilitatorsByDepartment(rows).map(({ dep, nr, sefi }) => {
-        const label = nr === 0 ? 'niciun facilitator' : (nr === 1 ? '1 facilitator' : `${nr} facilitatori`);
-        const sef = sefi.length ? ` · șef: ${escapeHtml(sefi.join(', '))}` : (nr ? ' · fără șef' : '');
-        return `
-            <li class="journey-step">
-                <div class="journey-step-body">
-                    <div class="journey-step-title">${escapeHtml(dep)}</div>
-                    <div class="journey-step-meta">${label}${sef}</div>
-                </div>
-            </li>`;
-    }).join('');
-
-    const peoplePendingLabel = peopleWithPending === 1 ? 'o persoană' : 'persoane';
-
-    host.innerHTML = `
-        <div class="journey-top">
-            <div>
-                <div class="journey-greeting">${greeting}</div>
-                <h2 class="journey-title">Situația asociației</h2>
-            </div>
-            <div class="journey-total">
-                <div class="journey-total-value">${rows.length}</div>
-                <div class="journey-total-label">${rows.length === 1 ? 'persoană' : 'oameni'}</div>
-            </div>
-        </div>
-        <ol class="journey-steps journey-steps--overview">
-            ${ownerStatTile(String(rows.length), 'Oameni', 'în total')}
-            ${ownerStatTile(String(ownerCount), ownerCount === 1 ? 'Owner' : 'Owneri', 'în asociație')}
-            ${ownerStatTile(String(volunteerCount), volunteerCount === 1 ? 'Voluntar' : 'Voluntari', 'în asociație')}
-            ${ownerStatTile(formatHours(approvedAct + approvedVol), 'Ore aprobate', `${formatHours(approvedAct)} activități, ${formatHours(approvedVol)} voluntariat`)}
-            ${ownerStatTile(formatHours(pendingAct + pendingVol), 'Ore în așteptare', `${formatHours(pendingAct)} activități, ${formatHours(pendingVol)} voluntariat`)}
-            ${ownerStatTile(String(peopleWithPending), 'Cu ore în așteptare', peoplePendingLabel)}
-        </ol>
-        <h3 class="journey-kicker">Facilitatori pe departamente</h3>
-        <ul class="journey-people">${deptCards}</ul>
-    `;
+    const voluntari = allVolunteers.filter(profilEsteElev).length;
+    const facilitatori = allVolunteers.filter(v => persoanaAreDepartament(v.Privilegii)).length;
+    host.innerHTML = head + `
+        <dl class="asociatie-ranguri">
+            <div><dt>Voluntari</dt><dd>${voluntari}</dd></div>
+            <div><dt>Facilitatori</dt><dd>${facilitatori}</dd></div>
+        </dl>`;
 }
 
 function renderFacilitatorOverview(host) {
@@ -213,10 +150,7 @@ function renderJourney() {
     }
 
     if (isOwner) {
-        const persoane = (allVolunteers || []).filter(v => Number(v.OreNeaprobate) > 0 || Number(v.OreNeaprobateV2) > 0);
-        sumar.textContent = allVolunteers?.length
-            ? `Voluntari cu ore în așteptare · ${persoane.length}`
-            : 'Situația asociației';
+        sumar.textContent = 'Situația asociației';
         renderOwnerOverview(host);
         return;
     }

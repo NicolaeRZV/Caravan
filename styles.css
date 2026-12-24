@@ -398,20 +398,6 @@ button, input, select, textarea {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.journey-kicker {
-    margin: 18px 0 10px;
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: #fff;
-}
-
-.journey-people {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 10px;
-}
-
 .journey-step--stat {
     display: block;
 }
@@ -3200,6 +3186,20 @@ nav.tabs .fara-prezente { display: none; }
 #acasa .rezumat-toggle:has(.acasa-ore-aprobate) .rezumat-actiune { position: static; display: block; padding: 0 var(--inset) 14px; text-align: center; }
 #acasa .journey { margin: 0 0 12px; background: white; color: var(--ink); padding: 4px var(--inset); box-shadow: var(--shadow-sm); border: 1px solid var(--line); }
 #acasa .journey::before { display: none; }
+body.is-owner #acasa #rezumat-toggle { display: none; }
+body.is-owner #acasa #journey { padding: .875rem var(--inset); }
+body.is-owner #acasa #journey h2 { font-size: var(--section-title); }
+.asociatie-ranguri {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+    gap: .5rem 1rem;
+    margin-top: .65rem;
+    font-size: .9rem;
+}
+.asociatie-ranguri > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .5rem; }
+.asociatie-ranguri dt, .asociatie-stare { color: var(--muted); }
+.asociatie-ranguri dd { font-weight: 750; color: var(--ink); }
+.asociatie-stare { margin-top: .5rem; }
 .pas { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: var(--row-padding) 0; font-size: .9375rem; }
 .pas span { text-align: right; }
 button.pas { background: none; border: 0; width: 100%; color: var(--brand-600); font-weight: 650; cursor: pointer; }
