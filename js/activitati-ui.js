@@ -728,10 +728,10 @@ function tabelActivitati(lista, inscrieri = false) {
         const listaPrincipala = echipa && !editare;
         const inscriere = viitoare && !inscris;
         let principal = '';
-        if (editare) principal = `<button type="button" class="agenda-inscrie" onclick="openEditActivityModal(${id})">Modifică</button>`;
-        else if (listaPrincipala) principal = `<button type="button" class="agenda-inscrie" onclick="showParticipants(${id})">${participanti}</button>`;
-        else if (inscriere) principal = `<button type="button" class="agenda-inscrie" onclick="openQuickJoinModal(${id})">Înscrie-mă</button>`;
-        return `<article class="agenda-item">
+        if (editare) principal = `<button type="button" class="agenda-inscrie" aria-label="Modifică · ${escapeHtml(a.name)}" onclick="openEditActivityModal(${id})">Modifică</button>`;
+        else if (listaPrincipala) principal = `<button type="button" class="agenda-inscrie" aria-label="${participanti} · ${escapeHtml(a.name)}" onclick="showParticipants(${id})">${participanti}</button>`;
+        else if (inscriere) principal = `<button type="button" class="agenda-inscrie" aria-label="Înscrie-mă · ${escapeHtml(a.name)}" onclick="openQuickJoinModal(${id})">Înscrie-mă</button>`;
+        return `<article class="agenda-item" aria-label="${escapeHtml(a.name)}">
             <details>
                 <summary>
                     <span class="agenda-data">${dataProgram(a)}<small>${escapeHtml(a.timeInterval || 'Oră neprecizată')}</small></span>

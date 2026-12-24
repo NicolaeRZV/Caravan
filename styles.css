@@ -3339,7 +3339,6 @@ button.activity-participants { background: transparent; text-align: left; border
 .activity-dept-badge--cooking { color: #135c80; background: #e4f3fc; }
 .activity-dept-badge--book-club { color: #845b03; background: var(--sun-50); }
 #filtre-program button, #filtru-departament { min-height: 44px; border-radius: var(--radius); }
-#filtre-program #arata-calendar { flex: none; white-space: nowrap; padding-inline: 8px; }
 #filtru-departament { min-width: 0; }
 #checklist .history-box { border: none; padding: 0; background: none; box-shadow: none; }
 .hours-circles { display: grid; grid-template-columns: minmax(0,1fr); padding: 0; gap: 0; border: 0; }
