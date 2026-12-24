@@ -100,7 +100,12 @@ function deschideProfilElev(email) {
     const total = act + vol;
     const asteptare = Number(v.OreNeaprobate || 0) + Number(v.OreNeaprobateV2 || 0);
     const ck = profilChecklistElev(e);
-    const unde = profilUndeEste(act, vol, ck, e);
+    const facilitator = persoanaAreDepartament(v.Privilegii);
+    const unde = facilitator ? { text: '' } : profilUndeEste(act, vol, ck, e);
+    const nume = String(v.NumeComplet || '').trim().toLowerCase();
+    const facilitate = facilitator
+        ? bilantFacilitare(currentActivities.filter(a => activitateFacilitataDe(a, e, nume)))
+        : null;
 
     const contact = [
         v.Telefon ? `<a href="tel:${escapeHtml(String(v.Telefon).replace(/\s+/g, ''))}">${escapeHtml(v.Telefon)}</a>` : '',
@@ -141,7 +146,11 @@ function deschideProfilElev(email) {
         </header>
         ${unde.text ? `<p class="pe-unde${unde.ton ? ' pe-unde--ok' : ''}">${escapeHtml(unde.text)}</p>` : ''}
 
-        <section class="pe-sectiune">
+        ${facilitator ? `<section class="pe-sectiune">
+            <h3>Ore facilitate</h3>
+            <strong>${textOre(facilitate.total)}</strong>
+            <span class="pe-mic"> · ${facilitate.incheiate.length === 1 ? 'o activitate încheiată' : facilitate.incheiate.length + ' activități încheiate'}</span>
+        </section>` : `<section class="pe-sectiune">
             <h3>Ore</h3>
             <div class="pe-ore">
                 <div><span>Activități</span><strong>${formatHours(act)}</strong><small>aprobate</small></div>
@@ -158,7 +167,7 @@ function deschideProfilElev(email) {
         <section class="pe-sectiune">
             <h3>Cotizație</h3>
             ${cotHtml}
-        </section>
+        </section>`}
 
         ${profilEsteElev(v) ? `<section class="pe-sectiune">
             <h3>Checklist <span class="pe-h-nr">${ck.gata} din ${ck.total}</span></h3>

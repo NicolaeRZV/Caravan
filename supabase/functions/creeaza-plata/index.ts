@@ -111,8 +111,8 @@ Deno.serve(async (req) => {
     (v: { Email?: string }) => String(v.Email ?? '').trim().toLowerCase() === email,
   );
   if (!voluntar) return raspuns(403, { eroare: 'Contul tău nu este încă în lista de membri.' });
-  if (String(voluntar.Privilegii ?? '').trim().toLowerCase() === 'owner') {
-    return raspuns(400, { eroare: 'Fondatorii nu plătesc cotizație.' });
+  if (['owner', 'facilitator'].includes(String(voluntar.Privilegii ?? '').trim().toLowerCase())) {
+    return raspuns(400, { eroare: 'Fondatorii și facilitatorii nu plătesc cotizație.' });
   }
 
   const resPer = await fetch(`${SUPABASE_URL}/rest/v1/rpc/ausf_cotizatie_urmatoarea`, {

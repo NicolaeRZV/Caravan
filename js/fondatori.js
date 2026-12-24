@@ -136,6 +136,16 @@ async function changeVolunteerRank(volunteerId, newRank) {
     showLoading('Schimbăm rangul...');
     try {
         const normalizedRank = (newRank || '').trim() || 'Voluntar';
+        const persoana = allVolunteers.find(v => v.id === volunteerId);
+        if (persoanaAreDepartament(normalizedRank) && !persoanaAreDepartament(persoana?.Privilegii)) {
+            const email = String(persoana?.Email || '').trim().toLowerCase();
+            await hkIncarca();
+            if (!email || hkIndisponibil || !hkFinalizatElev(email) ||
+                !hkCertificate.some(c => String(c.email || '').trim().toLowerCase() === email)) {
+                alert('Pentru rolul de facilitator sunt necesare Hackathonul finalizat și certificatul emis.');
+                return;
+            }
+        }
         const payload = {
             Privilegii: normalizedRank
         };
@@ -168,6 +178,7 @@ async function changeVolunteerRank(volunteerId, newRank) {
         }
 
         renderVolunteerStats();
+        cotRenderFondatori();
         renderJourney();
     } catch (err) {
         console.error('Error updating volunteer rank', err);

@@ -560,7 +560,7 @@ function cotRenderFondatori() {
 
         const ordine = { restant: 0, niciuna: 1, lazi: 2 };
         const randuri = [...membri]
-            .filter(email => String(persoane.get(email)?.Privilegii || '').trim().toLowerCase() !== 'owner')
+            .filter(email => profilEsteElev(persoane.get(email)))
             .map(email => {
                 const plati = cotizatiiToate.filter(p => cotEmail(p.email) === email);
                 return { nume: cotNumeAfisat(persoane.get(email)), s: cotSituatie(plati) };
@@ -597,6 +597,7 @@ async function cotReincarca() {
 }
 
 async function initCotizatie() {
+    if (isFacilitator) return;
     const form = document.getElementById('cotizatie-form');
     if (!form) return;
     cotInitSume();

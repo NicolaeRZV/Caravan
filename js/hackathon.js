@@ -284,12 +284,7 @@ function hkSesiuniElev(elig, terminat) {
 }
 
 function hkRenderElev(elig, terminat) {
-    const host = document.getElementById('hk-elev');
-    const progres = document.getElementById('etapa-progres');
     const total = checklistActivities.length;
-    const gata = checklistActivities.filter(i => i.isCompletedByCurrentUser).length;
-    progres.textContent = total ? `${elig.checklistComplet ? 'Complet' : 'Bifate'} · ${gata} din ${total}` : 'Indisponibil';
-    progres.classList.toggle('gata', elig.checklistComplet);
     afiseazaCertificatProfil();
 
     const inscris = hkInscrierileMele.some(i => i.status === 'Inscris');
@@ -330,15 +325,12 @@ function hkRenderElev(elig, terminat) {
         certificat = `<p>Mai ai nevoie de ${ramase.join(' · ')}.</p>
             ${terminat ? checklist || (lipsa ? program : '') : link('hackathon', 'Vezi Hackathonul')}`;
     }
-    host.innerHTML = `
-        <section class="etapa" id="etapa-hackathon" tabindex="-1">
-            <h3 class="etapa-cap">Hackathon <span class="etapa-stare ${terminat ? 'gata' : ''}">${stare}</span></h3>
-            ${detalii}${sesiuni}
-        </section>
-        <section class="etapa" id="etapa-certificat" tabindex="-1">
-            <h3 class="etapa-cap">Certificat <span class="etapa-stare ${certificatulMeu ? 'gata' : ''}">${stareCert}</span></h3>
-            ${certificat}
-        </section>`;
+    document.getElementById('etapa-hackathon').innerHTML = `
+        <h3 class="etapa-cap">Hackathon <span class="etapa-stare ${terminat || elig.ok || inscris ? 'gata' : ''}">${stare}</span></h3>
+        ${detalii}${sesiuni}`;
+    document.getElementById('etapa-certificat').innerHTML = `
+        <h3 class="etapa-cap">Certificat <span class="etapa-stare ${certificatulMeu ? 'gata' : ''}">${stareCert}</span></h3>
+        ${certificat}`;
 }
 
 function hkUmpleFormularSesiune() {

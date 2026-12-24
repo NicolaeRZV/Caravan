@@ -106,8 +106,13 @@ function isMyFacilitatedActivity(activity) {
     const user = getCurrentUser();
     const email = (user?.email || '').trim().toLowerCase();
     const name = (getUserDisplayName(user) || '').trim().toLowerCase();
+    return activitateFacilitataDe(activity, email, name);
+}
+
+function activitateFacilitataDe(activity, email, name) {
+    if (activity.facilitatorEmail) return activity.facilitatorEmail === email;
     const org = String(activity.organiser || '').trim().toLowerCase();
-    return (!!email && (activity.facilitatorEmail === email || org === email))
+    return (!!email && org === email)
         || (!!name && !name.includes('@') && org === name);
 }
 let activityInchargeColumnAvailable = false;

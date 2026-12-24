@@ -376,3 +376,9 @@ Fără cont nu se mai poate citi nimic, nici numerele de telefon.
 
 - Orele în așteptare (`OreNeaprobate`) sunt încă un număr pe care elevul îl poate schimba. Nu poate să și le aprobe, dar fondatorul vede un număr pe care nu se poate baza. În etapele următoare orele se vor calcula direct din `Participari`.
 - Cheia `service_role` (cea secretă) nu trebuie pusă niciodată în aplicație.
+
+### Facilitatori
+
+După configurarea cotizațiilor și a Hackathonului, rulează în ordine [certificat-checklist.sql](supabase/certificat-checklist.sql), [reguli-facilitatori.sql](supabase/reguli-facilitatori.sql) și [statistici-hackathon.sql](supabase/statistici-hackathon.sql). Republică funcția `creeaza-plata` pentru a aplica scutirea și la plățile cu cardul.
+
+Promovarea necesită Hackathonul finalizat și certificatul emis. Facilitatorii existenți își păstrează rangul și istoricul plăților. Orele facilitate se calculează din durata activităților încheiate din calendar, separat de orele aprobate.

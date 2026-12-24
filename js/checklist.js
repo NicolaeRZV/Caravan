@@ -263,6 +263,7 @@ function renderChecklist() {
         `<button type="button" class="ck-chip${checklistFiltru === k ? ' is-on' : ''}" data-ck-filtru="${k}" aria-pressed="${checklistFiltru === k}">${text} <span>${n}</span></button>`;
 
     container.innerHTML = `
+        ${checklistHeroHtml(gata, items.length)}
         <div class="ck-chips" role="group" aria-label="Arată">
             ${chip('toate', 'Toate', items.length)}${chip('defacut', 'De făcut', deFacut)}${chip('bifate', 'Bifate', gata)}
         </div>

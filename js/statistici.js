@@ -213,6 +213,10 @@ function stRender() {
         ).ok;
     }).length;
     const deVerificat = Number(s.cereri_ore_in_asteptare || 0);
+    const restanti = cotizatiiOwnerIncarcate ? profilElevi().filter(v => {
+        const plati = cotizatiiToate.filter(p => cotEmail(p.email) === cotEmail(v.Email));
+        return cotSituatie(plati).tip !== 'lazi';
+    }).length : null;
     const cotDeVerificat = Number(s.cotizatii_de_verificat || 0);
     const actualizat = s.generat_la
         ? new Date(s.generat_la).toLocaleTimeString('ro-RO', { hour: '2-digit', minute: '2-digit' })
@@ -229,7 +233,7 @@ function stRender() {
             ${stCard(stNr(s.elevi_total), eticheta(s.elevi_total, 'elev înscris', 'elevi înscriși'), { hint: `Activi în 60 de zile · ${stNr(s.elevi_activi_60z)}` })}
             ${stCard(stNr(s.ore_luna_asta), eticheta(s.ore_luna_asta, 'oră aprobată luna aceasta', 'ore aprobate luna aceasta'), { hint: `${stNr(s.ore_totale)} ore aprobate în total` })}
             ${stCard(stNr(deVerificat), eticheta(deVerificat, 'cerere de ore în așteptare', 'cereri de ore în așteptare'), { ton: deVerificat ? 'warn' : '', tab: 'volunteer-stats' })}
-            ${stCard(stNr(cotDeVerificat), eticheta(cotDeVerificat, 'plată de verificat', 'plăți de verificat'), { ton: cotDeVerificat ? 'warn' : '', tab: 'payments', hint: `Elevi restanți · ${stNr(s.cotizatie_restanta)}` })}
+            ${stCard(stNr(cotDeVerificat), eticheta(cotDeVerificat, 'plată de verificat', 'plăți de verificat'), { ton: cotDeVerificat ? 'warn' : '', tab: 'payments', hint: `Elevi restanți · ${restanti === null ? '—' : stNr(restanti)}` })}
             ${stCard(ownerVolunteersReady && !hkIndisponibil && checklistActivities.length ? stNr(eligibili) : '—', eticheta(eligibili, 'eligibil pentru hackathon', 'eligibili pentru hackathon'), { hint: hkConditiiInscriere(), tab: 'hackathon' })}
             ${stCard(stNr(s.gata_de_certificat), 'cu 120+ ore, fără certificat', { hint: `Certificate emise · ${stNr(s.certificate_emise)}`, tab: 'hackathon' })}
             ${profilChecklistStatsHtml()}

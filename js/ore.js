@@ -348,6 +348,35 @@ function hourRequestDate(row) {
     return act?.date || '';
 }
 
+function bilantFacilitare(activitati) {
+    const incheiate = activitati.filter(feedbackActivitateTrecuta)
+        .sort((a, b) => feedbackSfarsitActivitate(b) - feedbackSfarsitActivitate(a));
+    const total = incheiate.reduce((suma, a) => suma + Math.max(0, Number(a.hours) || 0), 0);
+    return { incheiate, total };
+}
+
+function renderOreFacilitate() {
+    if (!isFacilitator) return;
+    const { incheiate, total } = bilantFacilitare(currentActivities.filter(isMyFacilitatedActivity));
+    const host = document.getElementById('ore-facilitate');
+    host.innerHTML = `
+        <div class="bilant">
+            <div>
+                <div class="impact-label">Ore facilitate</div>
+                <strong class="impact-total">${formatHours(total)}</strong>
+                <span>${incheiate.length === 1 ? 'O activitate încheiată' : incheiate.length + ' activități încheiate'}</span>
+            </div>
+        </div>
+        <div class="vol-history-list">${incheiate.map(a => `
+            <div class="vol-history-item">
+                <div class="vol-history-main">
+                    <div class="vol-history-place">${escapeHtml(a.name)}</div>
+                    <div class="vol-history-meta">${escapeHtml(formatDate(a.date))}</div>
+                </div>
+                <strong>${a.hours > 0 ? textOre(a.hours) : 'Durată nespecificată'}</strong>
+            </div>`).join('')}</div>`;
+}
+
 function renderTotalHours() {
     if (isOwner) return;
 

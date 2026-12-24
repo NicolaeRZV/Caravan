@@ -71,7 +71,7 @@
         if (punct) {
             let restant = false;
             try {
-                restant = !isOwner && typeof cotSituatie === 'function' && Array.isArray(cotizatiiMele)
+                restant = !isOwner && !isFacilitator && typeof cotSituatie === 'function' && Array.isArray(cotizatiiMele)
                     && cotSituatie(cotizatiiMele).tip === 'restant';
             } catch (e) { restant = false; }
             punct.hidden = !restant;
@@ -84,7 +84,7 @@
         requestAnimationFrame(actualizeaza);
     }
 
-    function deschideGrup(grup, sectiuneOre = 'ore') {
+    function deschideGrup(grup, sectiuneOre = isFacilitator ? 'facilitare' : 'ore') {
         const permise = subTaburi().filter(b => {
             b.classList.remove('alt-grup');
             return getComputedStyle(b).display !== 'none' && GRUP[b.getAttribute('data-tab')] === grup;
@@ -211,6 +211,7 @@ document.getElementById('ore-sectiuni')?.addEventListener('click', (e) => {
     const sectiune = b.dataset.oreSectiune;
     document.getElementById('total-hours').dataset.oreArata = sectiune;
     if (sectiune === 'ore') renderIstoricOre();
+    if (sectiune === 'facilitare') renderOreFacilitate();
     b.parentElement.querySelectorAll('[data-ore-sectiune]').forEach(x => {
         const activ = x === b;
         x.classList.toggle('activ', activ);

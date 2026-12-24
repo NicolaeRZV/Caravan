@@ -48,14 +48,23 @@ function formatHours(n) {
     return Number(n || 0).toLocaleString('ro-RO', { maximumFractionDigits: 1 });
 }
 
+const butoaneParcurs = document.querySelectorAll('.parcurs-meniu [data-etapa]');
+for (const buton of butoaneParcurs) {
+    buton.addEventListener('click', () => {
+        for (const optiune of butoaneParcurs) {
+            const activa = optiune === buton;
+            optiune.setAttribute('aria-pressed', String(activa));
+            document.getElementById(optiune.getAttribute('aria-controls')).hidden = !activa;
+        }
+    });
+}
+
 function goToTab(tabId) {
     if (!isOwner && !isFacilitator && ['checklist', 'hackathon', 'certificat'].includes(tabId)) {
         document.querySelector('.tab-btn[data-tab="checklist"]').click();
-        const etapa = document.getElementById('etapa-' + tabId);
-        if (!etapa) return;
-        if (tabId === 'checklist') etapa.open = true;
-        (etapa.querySelector('summary') || etapa).focus({ preventScroll: true });
-        etapa.scrollIntoView({ block: 'start' });
+        const buton = document.querySelector(`.parcurs-meniu [data-etapa="${tabId}"]`);
+        buton.click();
+        buton.focus({ preventScroll: true });
         return;
     }
     const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
@@ -156,14 +165,16 @@ function renderOwnerOverview(host) {
     host.querySelector('.asociatie-statistici').onclick = () => goToTab('statistici');
 }
 
-function renderFacilitatorOverview(host) {
+function renderFacilitatorOverview(host, sumar) {
     host.style.display = '';
     host.setAttribute('aria-label', 'Activitățile tale de facilitator');
     const user = getCurrentUser();
     const name = getUserDisplayName(user);
     const greeting = `Salut${name && !name.includes('@') ? `, ${escapeHtml(name)}` : ''}!`;
     const mine = (currentActivities || []).filter(isMyFacilitatedActivity);
+    const { total, incheiate } = bilantFacilitare(mine);
     const upcoming = mine.filter(activitateViitoare);
+    sumar.textContent = `${formatHours(total)} h facilitate · ${upcoming.length === 1 ? 'o activitate viitoare' : upcoming.length + ' activități viitoare'}`;
     const participants = upcoming.reduce((sum, a) => sum + Number(a.participantsCount || 0), 0);
     const next = upcoming.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
 
@@ -171,13 +182,13 @@ function renderFacilitatorOverview(host) {
         <div class="journey-top">
             <div>
                 <div class="journey-greeting">${greeting}</div>
-                <h2 class="journey-title">Facilitator · programul terminat</h2>
+                <h2 class="journey-title">Activitățile tale</h2>
             </div>
         </div>
         <ol class="journey-steps journey-steps--overview">
             ${ownerStatTile(String(upcoming.length), upcoming.length === 1 ? 'Activitate viitoare' : 'Activități viitoare', 'organizate de tine')}
             ${ownerStatTile(String(participants), participants === 1 ? 'Participant înscris' : 'Participanți înscriși', 'la activitățile viitoare')}
-            ${ownerStatTile(String(mine.length), 'Activități în total', 'conduse de tine')}
+            ${ownerStatTile(formatHours(total), 'Ore facilitate', incheiate.length === 1 ? 'o activitate încheiată' : incheiate.length + ' activități încheiate')}
         </ol>
         <div class="journey-next">
             <span>${next
@@ -209,9 +220,7 @@ function renderJourney() {
 
     const sumar = document.getElementById('sumar-scurt');
     if (isFacilitator) {
-        const numar = currentActivities.filter(a => isMyFacilitatedActivity(a) && !feedbackActivitateTrecuta(a)).length;
-        sumar.textContent = numar === 1 ? 'Organizezi o activitate' : `Activități de organizat · ${numar}`;
-        renderFacilitatorOverview(host);
+        renderFacilitatorOverview(host, sumar);
         return;
     }
 
