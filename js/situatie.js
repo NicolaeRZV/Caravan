@@ -22,7 +22,6 @@ function animaBifaChecklist(id) {
     if (!btn || !item) return;
     const box = btn.querySelector('.ck-box');
     btn.classList.remove('ck-anim-bifa', 'ck-anim-jumatate', 'ck-anim-debifa');
-    void btn.offsetWidth; // repornește animația
     if (item.isCompletedByCurrentUser) {
         btn.classList.remove('ck-row--done', 'ck-row--half');
         btn.classList.add('ck-anim-debifa');
@@ -36,6 +35,9 @@ function animaBifaChecklist(id) {
         if (box) box.innerHTML = CHECKLIST_BIFA_SVG;
     }
     btn.setAttribute('aria-busy', 'true');
+    // La mișcare redusă nu există animații de așteptat.
+    const animatii = box?.getAnimations?.({ subtree: true }) || [];
+    return Promise.allSettled(animatii.map(a => a.finished));
 }
 
 async function comutaBifaChecklist(id) {
@@ -51,11 +53,10 @@ async function comutaBifaChecklist(id) {
         if (!res.ok) throw new Error(await res.text());
         return (await res.json())[0] || null;
     };
-    const inceput = Date.now();
-    animaBifaChecklist(id);
     try {
+        const animatie = animaBifaChecklist(id);
         let row = await citeste();
-        if (!row) return;
+        if (!row) return renderChecklist();
 
         // Ce vrea elevul, stabilit o singură dată: bifat, „1 din 2” sau debifat.
         const terminat0 = listaDinText(row[CHECKLIST_FINISHED_COLUMN]);
@@ -86,16 +87,14 @@ async function comutaBifaChecklist(id) {
             if (incercare >= 3) throw new Error(text);
             await new Promise(r => setTimeout(r, 300 * incercare));
             row = await citeste();
-            if (!row) return;
+            if (!row) return renderChecklist();
         }
 
         await loadChecklistFromSupabase();
         renderCurrentActivities();
         renderMyActivities();
         hkRenderTot();
-        // lăsăm animația să se termine înainte să redesenăm lista
-        const ramas = 700 - (Date.now() - inceput);
-        if (ramas > 0) await new Promise(r => setTimeout(r, ramas));
+        await animatie;
         renderChecklist();
         const toateGata = (checklistActivities || []).length > 0 && checklistActivities.every(x => x.isCompletedByCurrentUser);
         if (tinta === 'gata' && toateGata) document.querySelector('.ck-hero')?.classList.add('ck-hero--sarbatoare');

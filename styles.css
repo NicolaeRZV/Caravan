@@ -51,6 +51,8 @@
     --dark-gray: var(--ink-2);
 
     --header-h: 64px;
+    --ease-out: cubic-bezier(.2, .7, .3, 1);
+    --feedback: 140ms ease-out;
 }
 
 html {
@@ -443,16 +445,65 @@ nav.tabs { margin-bottom: 18px; }
 .tab-btn.active, .fac-sectiune.activ { background: var(--brand-700); color: white; }
 .fac-sectiuni[hidden], nav.tabs .tab-btn.alt-grup, nav.tabs.tabs--singur { display: none; }
 
-.tab-content {
-    display: none;
-    animation: fadeIn 0.25s ease;
-}
-
+.tab-content { display: none; }
 .tab-content.active { display: block; }
 
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(6px); }
-    to { opacity: 1; transform: none; }
+@keyframes aparitie {
+    from { opacity: 0; }
+}
+@keyframes deschidere {
+    from { opacity: 0; transform: translateY(5px); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .tab-content.active { animation: aparitie 160ms ease-out; }
+    #checklist-list, #hk-elev .etapa, .ore-parte, #calendar-program,
+    .agenda details[open] > .agenda-continut, .ore-cerere[open] > p,
+    .anunt-form, .st-istoric-rand[open] .st-istoric-detalii {
+        animation: deschidere 170ms var(--ease-out);
+    }
+
+    /* În browserele care pot interpola înălțimea naturală, rândurile
+       următoare se deplasează împreună cu detaliile activității. */
+    @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+        .agenda details::details-content {
+            interpolate-size: allow-keywords;
+            height: 0;
+            overflow: clip;
+            transition: height 180ms var(--ease-out), content-visibility 180ms allow-discrete;
+        }
+        .agenda details[open]::details-content { height: auto; }
+    }
+
+    .modal.active { animation: aparitie 150ms ease-out; }
+    dialog[open]::backdrop { animation: aparitie 150ms ease-out; }
+    .modal.active > .modal-content, dialog[open] {
+        animation: deschidere 190ms var(--ease-out);
+    }
+
+    .agenda-chevron, .ore-cerere summary::after, .st-istoric-sageata,
+    .verificare-sageata, #anunturi-scurt b {
+        transition: transform 170ms var(--ease-out);
+    }
+    .nav-grup, .tab-btn, .fac-sectiune, .parcurs-meniu button,
+    .cot-alegere button, .ore-filtre button, #zile-program button,
+    .date-rapide button, .pas-ore button, .agenda summary, .fac-act-head,
+    .st-istoric-rand summary, .acasa-eveniment, #anunturi-scurt,
+    .fac-decizie button, .asociatie-verificare, #creeaza-anunt,
+    #adauga-ore, #quick-vol-submit, .agenda-inscrie {
+        transition: background-color var(--feedback), border-color var(--feedback),
+                    color var(--feedback), transform 110ms ease-out;
+    }
+    :is(.add-btn, .submit-btn, #creeaza-anunt, .agenda-inscrie, #adauga-ore,
+        #quick-vol-submit, .fac-decizie button, .asociatie-verificare):enabled:active {
+        transform: translateY(1px);
+        transition-duration: 70ms;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .asociatie-verificare:enabled:hover .verificare-sageata,
+    #anunturi-scurt:hover b { transform: translateX(3px); }
 }
 
 .content-box {
@@ -682,7 +733,7 @@ nav.tabs { margin-bottom: 18px; }
     display: grid;
     place-items: center;
     z-index: 2;
-    transition: all 0.15s ease;
+    transition: background-color var(--feedback), border-color var(--feedback), color var(--feedback);
 }
 
 .delete-btn:hover {
@@ -714,11 +765,11 @@ nav.tabs { margin-bottom: 18px; }
     transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 }
 
-.add-btn:hover,
-.submit-btn:hover {
-    background: var(--brand-600);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(11, 138, 67, 0.28);
+@media (hover: hover) and (pointer: fine) {
+    .add-btn:enabled:hover, .submit-btn:enabled:hover {
+        background: var(--brand-600);
+        box-shadow: 0 4px 12px rgba(11, 138, 67, .2);
+    }
 }
 
 .submit-btn { width: 100%; padding: 12px 20px; }
@@ -1080,7 +1131,6 @@ nav.tabs { margin-bottom: 18px; }
     background: rgba(15, 23, 42, 0.5);
     backdrop-filter: blur(3px);
     padding: 16px;
-    animation: fadeIn 0.2s ease;
 }
 
 .modal.active {
@@ -2188,9 +2238,8 @@ a.cot-btn { text-decoration: none; display: inline-block; }
     padding: 13px 14px; border-radius: var(--radius); border: 1px solid var(--line);
     background: var(--surface); font: inherit; color: inherit;
 }
-button.ck-row { cursor: pointer; transition: background .15s, border-color .15s, transform .1s; }
+button.ck-row { cursor: pointer; }
 button.ck-row:hover { border-color: var(--brand-100); background: #fbfdfc; }
-button.ck-row:active { transform: scale(0.99); }
 button.ck-row:focus-visible { outline: none; box-shadow: var(--ring); }
 .ck-box {
     flex-shrink: 0; width: 26px; height: 26px; border-radius: 8px; margin-top: 1px;
@@ -2268,7 +2317,7 @@ button.ck-row:focus-visible { outline: none; box-shadow: var(--ring); }
     box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
     padding: 8px;
     z-index: 200;
-    animation: cont-apare 0.12s ease-out;
+    animation: cont-apare 150ms var(--ease-out);
 }
 .cont-dropdown[hidden] { display: none; }
 @keyframes cont-apare {
@@ -2636,45 +2685,28 @@ html, body { touch-action: pan-x pan-y; }
     input, select, textarea { font-size: max(16px, 1rem) !important; }
 }
 
-/* ---------- Checklist: animații la bifare ---------- */
-.ck-row { position: relative; overflow: hidden; }
-button.ck-row { transition: background .35s ease, border-color .35s ease, transform .12s ease; }
-.ck-box { transition: background .25s ease, border-color .25s ease, transform .2s ease; }
-.ck-name { transition: color .3s ease; }
+/* Checklist: răspuns local pe căsuță, fără deplasarea rândului. */
 .ck-row[aria-busy="true"] { pointer-events: none; }
+button.ck-row, .ck-box { transition: background-color var(--feedback), border-color var(--feedback); }
+.ck-name { transition: color var(--feedback); }
 
-/* bifa se „desenează” */
-.ck-anim-bifa .ck-box { animation: ck-pop .45s cubic-bezier(.34, 1.56, .64, 1); }
-.ck-anim-bifa .ck-box path { stroke-dasharray: 24; stroke-dashoffset: 24; animation: ck-deseneaza .35s .12s ease-out forwards; }
-/* un val verde care trece peste rând */
-.ck-anim-bifa::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgba(34, 197, 94, .18), transparent);
-    transform: translateX(-100%); animation: ck-val .7s ease-out;
+@media (prefers-reduced-motion: no-preference) {
+    .ck-anim-bifa .ck-box, .ck-anim-jumatate .ck-box, .ck-anim-debifa .ck-box {
+        animation: ck-apasa 200ms var(--ease-out);
+    }
+    .ck-anim-bifa .ck-box path {
+        stroke-dasharray: 24;
+        animation: ck-deseneaza 180ms 30ms ease-out backwards;
+    }
+    .ck-hero--sarbatoare .ck-ring { animation: ck-complet 320ms var(--ease-out); }
 }
-/* inel care se extinde din căsuță */
-.ck-anim-bifa .ck-box { box-shadow: 0 0 0 0 rgba(34, 197, 94, .45); animation: ck-pop .45s cubic-bezier(.34, 1.56, .64, 1), ck-inel .6s ease-out; }
 
-.ck-anim-jumatate .ck-box { animation: ck-pop .4s cubic-bezier(.34, 1.56, .64, 1); }
-.ck-anim-jumatate .ck-half { animation: ck-apare .3s ease-out; }
-.ck-anim-debifa .ck-box { animation: ck-scade .3s ease; }
-
-.ck-hero--sarbatoare { animation: ck-sarbatoare 1s ease; }
-
-@keyframes ck-pop { 0% { transform: scale(.8); } 60% { transform: scale(1.18); } 100% { transform: scale(1); } }
-@keyframes ck-deseneaza { to { stroke-dashoffset: 0; } }
-@keyframes ck-val { to { transform: translateX(100%); } }
-@keyframes ck-inel { to { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); } }
-@keyframes ck-apare { from { opacity: 0; transform: scale(.5); } to { opacity: 1; transform: scale(1); } }
-@keyframes ck-scade { 0% { transform: scale(1); } 40% { transform: scale(.85); } 100% { transform: scale(1); } }
-@keyframes ck-sarbatoare {
-    0%, 100% { transform: scale(1); box-shadow: none; }
-    40% { transform: scale(1.02); box-shadow: 0 0 0 6px rgba(34, 197, 94, .18); }
+@keyframes ck-apasa {
+    0% { transform: scale(.9); }
+    55% { transform: scale(1.05); }
 }
-@media (prefers-reduced-motion: reduce) {
-    .ck-anim-bifa .ck-box, .ck-anim-bifa::after, .ck-anim-jumatate .ck-box, .ck-anim-debifa .ck-box, .ck-hero--sarbatoare { animation: none; }
-    .ck-anim-bifa .ck-box path { animation: none; stroke-dashoffset: 0; }
-}
+@keyframes ck-deseneaza { from { stroke-dashoffset: 24; } }
+@keyframes ck-complet { 45% { transform: scale(1.045); } }
 
 /* ===== Profilul elevului (fondatori) și checklistul în Statistici ===== */
 .pe-cap { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding-right: 28px; }
@@ -2819,7 +2851,7 @@ button.ck-row { transition: background .35s ease, border-color .35s ease, transf
     width: 340px; max-width: calc(100vw - 24px);
     background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
     box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16); padding: 8px; z-index: 200;
-    animation: cont-apare 0.12s ease-out;
+    animation: cont-apare 150ms var(--ease-out);
 }
 .notif-panou[hidden] { display: none; }
 .notif-panou-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 8px; }
@@ -3501,10 +3533,6 @@ button.activity-participants { background: transparent; text-align: left; border
     #today { display: none; }
 
 }
-@media (prefers-reduced-motion: reduce) {
-    .tab-content.active, .modal-content { animation: none; }
-    .hours-circles-ring, .nav-grup, .activity-card { transition: none; }
-}
 
 /* Cotizații */
 #payments #cotizatie-status {
@@ -3777,15 +3805,17 @@ nav.tabs, .fac-sectiuni { flex-wrap: wrap; }
 }
 #creeaza-anunt:hover { background: var(--brand); }
 #creeaza-anunt:focus-visible { outline: none; box-shadow: var(--ring); }
-#add-current-activity { width: auto; min-height: 54px; padding: 14px 24px; font-size: 1.05rem; flex-shrink: 0; }
-#add-current-activity svg { width: 22px; height: 22px; }
+#add-current-activity { width: auto; min-height: 64px; padding: 16px 32px; font-size: 1.2rem; gap: 10px; flex-shrink: 0; }
+#add-current-activity svg { width: 28px; height: 28px; }
 @media (max-width: 720px) {
     body.is-owner .user-menu { gap: 4px; }
     #creeaza-anunt { width: 44px; }
-    #add-current-activity { min-height: 50px; padding: 12px 16px; font-size: 1rem; }
+    #add-current-activity { min-height: 58px; padding: 14px 20px; font-size: 1.125rem; }
+}
+@media (max-width: 480px) {
+    #add-current-activity { width: 100%; }
 }
 @media (max-width: 390px) {
-    #add-current-activity { width: 100%; }
     body.is-owner .brand-text { display: none; }
 }
 body:has(#activity-modal[open]) { overflow: hidden; }
@@ -3979,3 +4009,32 @@ body.is-facilitator #my-activitys-list { gap: 0; }
     color: var(--ink-2);
     cursor: pointer;
 }
+
+#anunturi-scurt:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--brand-50);
+    color: var(--brand-700);
+    font: inherit;
+    font-size: .86rem;
+    cursor: pointer;
+}
+#anunturi-scurt:hover { background: var(--brand-100); }
+#anunturi-scurt > * { flex: none; }
+#anunturi-scurt span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: left;
+    color: var(--ink-2);
+}
+#anunturi-scurt b { font-size: 1.2rem; line-height: 1; }
+#anunturi-scurt:not([hidden]) + .page-heading { margin-top: 12px; }

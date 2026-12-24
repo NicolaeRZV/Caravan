@@ -30,6 +30,13 @@ function anunturiRender() {
     if (!host) return;
 
     const active = anunturiActive();
+    const scurt = document.getElementById('anunturi-scurt');
+    scurt.hidden = !active.length;
+    scurt.innerHTML = active.length ? `
+        ${iconita('anunt')}
+        <strong>Anunțuri (${active.length})</strong>
+        <span>${escapeHtml(active[0].text)}</span>
+        <b aria-hidden="true">›</b>` : '';
     host.hidden = false;
     if (anunturiIndisponibile && !active.length) {
         host.innerHTML = '<p class="anunt-nota">Anunțurile nu sunt disponibile.</p>';
@@ -115,7 +122,19 @@ async function anunturiSterge(id) {
     }
 }
 
+async function deschideAnunturi() {
+    const dialog = document.getElementById('anunturi-dialog');
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+    if (anunturiFormDeschis) return;
+    await anunturiIncarca();
+    if (anunturiFormDeschis) return;
+    anunturiToate = true;
+    anunturiRender();
+}
+
 async function initAnunturi() {
+    document.getElementById('anunturi-scurt').addEventListener('click', deschideAnunturi);
     const host = document.getElementById('anunturi');
     if (!host) return;
     if (isOwner) {

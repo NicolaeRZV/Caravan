@@ -138,7 +138,7 @@ async function conturiCreeaza(e) {
                 if (typeof renderVolunteerStats === 'function') renderVolunteerStats();
             }
         }
-        box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        box.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     } catch (err) {
         console.error('Crearea conturilor a eșuat', err);
         conturiMesaj(err.message, true);

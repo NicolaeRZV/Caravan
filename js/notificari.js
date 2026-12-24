@@ -126,19 +126,8 @@
         if (!pornit) { destinatie = tab; return; }
         if (tab === 'anunturi') {
             deschidePanou(false);
-            const dialog = $('anunturi-dialog');
-            if (!dialog.open) {
-                $('notif-clopotel').focus({ preventScroll: true });
-                dialog.showModal();
-            }
-            dialog.scrollTop = 0;
-            if (!anunturiFormDeschis) {
-                await anunturiIncarca();
-                if (anunturiFormDeschis) return;
-                anunturiToate = true;
-                anunturiRender();
-            }
-            return;
+            $('notif-clopotel').focus({ preventScroll: true });
+            return deschideAnunturi();
         }
         if (isOwner && (tab === 'volunteer-stats' || tab === 'payments')) {
             deschideVerificari(tab === 'volunteer-stats' ? 'ore' : 'cotizatie');

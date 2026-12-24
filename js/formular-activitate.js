@@ -119,7 +119,7 @@
         const el = $('activity-form-eroare');
         if (!el) { alert(text); return; }
         el.textContent = text || '';
-        if (text) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        if (text) el.scrollIntoView({ block: 'nearest', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     }
 
     document.addEventListener('DOMContentLoaded', () => {

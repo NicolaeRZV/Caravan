@@ -21,7 +21,10 @@
     color: inherit;
 }
 button.st-kpi { cursor: pointer; transition: border-color .15s ease, transform .15s ease; }
-button.st-kpi:hover { border-color: var(--brand); transform: translateY(-1px); }
+button.st-kpi:hover { border-color: var(--brand); }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    button.st-kpi:hover { transform: translateY(-1px); }
+}
 button.st-kpi:focus-visible { outline: none; box-shadow: var(--ring); }
 .st-kpi-val { font-size: 1.9rem; font-weight: 800; color: var(--ink); line-height: 1.1; font-variant-numeric: tabular-nums; }
 .st-kpi-lbl { font-size: 0.88rem; font-weight: 600; color: var(--ink-2); }
@@ -55,6 +58,16 @@ button.st-kpi:focus-visible { outline: none; box-shadow: var(--ring); }
 .st-hbar-lbl { color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .st-hbar-track { height: 10px; background: var(--line-2); border-radius: 999px; overflow: hidden; }
 .st-hbar-fill { display: block; height: 100%; background: var(--brand); border-radius: 999px; }
+@media (prefers-reduced-motion: no-preference) {
+    .st-bar-fill, .st-hbar-fill {
+        animation: st-crestere 280ms var(--ease-out);
+        transform-origin: bottom;
+    }
+    .st-hbar-fill { transform-origin: left; --scara: .75 1; }
+}
+@keyframes st-crestere {
+    from { scale: var(--scara, 1 .75); opacity: .6; }
+}
 .st-hbar-nr { font-weight: 700; color: var(--ink); min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
 
 .st-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
