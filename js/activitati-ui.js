@@ -742,7 +742,9 @@ function tabelActivitati(lista, inscrieri = false) {
                             ${checklist}
                         </span>
                     </span>
-                    <span class="agenda-chevron" aria-hidden="true">⌄</span>
+                    <svg class="agenda-chevron" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="m3 5.5 5 5 5-5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
                 </summary>
                 <div class="agenda-continut">
                     ${!viitoare && (echipa || inscris) ? `<p data-prezenta="${id}" data-echipa="${echipa}"></p>` : ''}

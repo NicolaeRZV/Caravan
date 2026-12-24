@@ -18,6 +18,24 @@
 
     const subTaburi = () => [...document.querySelectorAll('nav.tabs .tab-btn')];
 
+    // Folosim ordinea actuală a meniului, inclusiv după rearanjare, fără măsurători.
+    function directieIntrare(buton) {
+        let anterior = buton.parentElement?.querySelector(':scope > :is(.active, [aria-selected="true"], [aria-pressed="true"])');
+        if (!anterior || anterior === buton) return;
+
+        const tab = buton.dataset.tab;
+        const panou = tab ? document.getElementById(tab) : buton.closest('.tab-content');
+        let urmator = buton;
+        const grup = GRUP[tab];
+        if (grup && grup !== GRUP[anterior.dataset.tab]) {
+            anterior = document.querySelector('.nav-grup.active');
+            urmator = document.querySelector(`.nav-grup[data-grup="${grup}"]`);
+        }
+        if (!panou || !anterior || !urmator) return;
+        const inainte = anterior.compareDocumentPosition(urmator) & Node.DOCUMENT_POSITION_FOLLOWING;
+        panou.dataset.intrare = inainte ? 'dreapta' : 'stanga';
+    }
+
     function actualizeaza() {
         programat = false;
         const nav = document.querySelector('nav.tabs');
@@ -115,6 +133,10 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+        // În faza de captură, selecția anterioară este încă disponibilă.
+        document.querySelectorAll('nav.tabs .tab-btn, [data-etapa], [data-ore-sectiune]').forEach(b =>
+            b.addEventListener('click', () => directieIntrare(b), true));
+
         document.querySelectorAll('.nav-grup').forEach(g =>
             g.addEventListener('click', () => deschideGrup(g.dataset.grup)));
 

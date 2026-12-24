@@ -455,9 +455,28 @@ nav.tabs { margin-bottom: 18px; }
     from { opacity: 0; transform: translateY(5px); }
 }
 
+@keyframes schimbare-sectiune {
+    from { opacity: .3; transform: translateX(var(--intrare-x, 0px)); }
+}
+@keyframes selectare-meniu {
+    from { transform: scale(.9); }
+    55% { transform: scale(1.055); }
+}
+@keyframes deschidere-fereastra {
+    from { opacity: 0; transform: var(--intrare-fereastra); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-    .tab-content.active { animation: aparitie 160ms ease-out; }
-    #checklist-list, #hk-elev .etapa, .ore-parte, #calendar-program,
+    .tab-content[data-intrare="dreapta"] { --intrare-x: 8px; }
+    .tab-content[data-intrare="stanga"] { --intrare-x: -8px; }
+    /* În Parcurs și Ore se mișcă doar conținutul de sub selector. */
+    .tab-content.active:not(#checklist, #total-hours),
+    #checklist-list, #hk-elev .etapa, .ore-parte {
+        animation: schimbare-sectiune 220ms var(--ease-out);
+    }
+    .nav-grup.active svg { animation: selectare-meniu 240ms var(--ease-out); }
+
+    #calendar-program,
     .agenda details[open] > .agenda-continut, .ore-cerere[open] > p,
     .anunt-form, .st-istoric-rand[open] .st-istoric-detalii {
         animation: deschidere 170ms var(--ease-out);
@@ -470,15 +489,62 @@ nav.tabs { margin-bottom: 18px; }
             interpolate-size: allow-keywords;
             height: 0;
             overflow: clip;
-            transition: height 180ms var(--ease-out), content-visibility 180ms allow-discrete;
+            opacity: 0;
+            transition: height 190ms var(--ease-out), opacity 150ms ease-out,
+                        content-visibility 190ms allow-discrete;
         }
-        .agenda details[open]::details-content { height: auto; }
+        .agenda details[open]::details-content { height: auto; opacity: 1; }
+        .agenda details[open] > .agenda-continut { animation: none; }
     }
 
-    .modal.active { animation: aparitie 150ms ease-out; }
-    dialog[open]::backdrop { animation: aparitie 150ms ease-out; }
-    .modal.active > .modal-content, dialog[open] {
-        animation: deschidere 190ms var(--ease-out);
+    .modal-content, dialog { --intrare-fereastra: translateY(9px) scale(.985); }
+    @media (max-width: 720px) {
+        .modal-content { --intrare-fereastra: translateY(20px); }
+    }
+    @media (max-width: 640px) {
+        #activity-modal { --intrare-fereastra: translateY(20px); }
+    }
+    .cont-dropdown, .notif-panou {
+        --intrare-fereastra: translateY(-5px) scale(.975);
+        transform-origin: top right;
+    }
+
+    /* Păstrăm elementul vizibil pe durata închiderii, fără temporizatoare JS. */
+    @supports (transition-behavior: allow-discrete) {
+        .modal, .modal-content, dialog, dialog::backdrop, .cont-dropdown, .notif-panou {
+            transition-property: opacity, transform, display, overlay;
+            transition-duration: 140ms;
+            transition-timing-function: ease-out;
+            transition-behavior: allow-discrete;
+        }
+        .modal.active, .modal.active > .modal-content, dialog[open], dialog[open]::backdrop,
+        .cont-dropdown:not([hidden]), .notif-panou:not([hidden]) {
+            transition-duration: 210ms;
+            transition-timing-function: var(--ease-out);
+        }
+        .modal:not(.active), dialog:not([open]), dialog:not([open])::backdrop,
+        .cont-dropdown[hidden], .notif-panou[hidden] {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .modal:not(.active) > .modal-content, dialog:not([open]),
+        .cont-dropdown[hidden], .notif-panou[hidden] {
+            transform: var(--intrare-fereastra);
+        }
+        @starting-style {
+            .modal.active, dialog[open], dialog[open]::backdrop,
+            .cont-dropdown:not([hidden]), .notif-panou:not([hidden]) { opacity: 0; }
+            .modal.active > .modal-content, dialog[open],
+            .cont-dropdown:not([hidden]), .notif-panou:not([hidden]) {
+                transform: var(--intrare-fereastra);
+            }
+        }
+    }
+    @supports not (transition-behavior: allow-discrete) {
+        .modal.active, dialog[open]::backdrop { animation: aparitie 150ms ease-out; }
+        .modal.active > .modal-content, dialog[open], .cont-dropdown, .notif-panou {
+            animation: deschidere-fereastra 210ms var(--ease-out);
+        }
     }
 
     .agenda-chevron, .ore-cerere summary::after, .st-istoric-sageata,
@@ -1131,13 +1197,11 @@ nav.tabs { margin-bottom: 18px; }
     background: rgba(15, 23, 42, 0.5);
     backdrop-filter: blur(3px);
     padding: 16px;
-}
-
-.modal.active {
-    display: flex;
     align-items: center;
     justify-content: center;
 }
+
+.modal.active { display: flex; }
 
 .modal-content {
     position: relative;
@@ -2317,13 +2381,8 @@ button.ck-row:focus-visible { outline: none; box-shadow: var(--ring); }
     box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16);
     padding: 8px;
     z-index: 200;
-    animation: cont-apare 150ms var(--ease-out);
 }
 .cont-dropdown[hidden] { display: none; }
-@keyframes cont-apare {
-    from { opacity: 0; transform: translateY(-4px); }
-    to { opacity: 1; transform: none; }
-}
 .cont-dropdown-cap {
     display: flex;
     align-items: center;
@@ -2851,7 +2910,6 @@ button.ck-row, .ck-box { transition: background-color var(--feedback), border-co
     width: 340px; max-width: calc(100vw - 24px);
     background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
     box-shadow: 0 16px 40px rgba(15, 23, 42, 0.16); padding: 8px; z-index: 200;
-    animation: cont-apare 150ms var(--ease-out);
 }
 .notif-panou[hidden] { display: none; }
 .notif-panou-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 8px 8px; }
@@ -3657,8 +3715,8 @@ button.activity-participants { background: transparent; text-align: left; border
 .agenda summary { border-radius: 10px; }
 .agenda summary:hover { background: var(--brand-50); }
 .agenda-item--checklist summary:hover { background: #fff3cc; }
-.agenda-chevron { display: inline-block; color: var(--muted); font-size: .85rem; }
-.agenda details[open] .agenda-chevron { transform: rotate(180deg); }
+.agenda-chevron { color: var(--muted); }
+.agenda details[open] .agenda-chevron { color: var(--brand); transform: rotate(180deg); }
 .agenda-data { color: var(--muted); font-size: .84rem; }
 .agenda strong { color: var(--ink); font-size: 1rem; font-weight: 650; }
 .agenda small { display: block; color: var(--muted); font-size: .84rem; margin-top: 3px; }
@@ -3833,7 +3891,8 @@ body:has(#activity-modal[open]) { overflow: hidden; }
     box-shadow: var(--shadow-lg);
     overflow: hidden;
 }
-#activity-modal[open], #activity-form { display: flex; flex-direction: column; min-height: 0; }
+#activity-modal, #activity-form { flex-direction: column; min-height: 0; }
+#activity-modal[open], #activity-form { display: flex; }
 #activity-modal::backdrop { background: rgb(9 34 29 / 46%); }
 .editor-cap, .editor-actiuni {
     display: flex;

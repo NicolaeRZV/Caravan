@@ -60,9 +60,12 @@ button.st-kpi:focus-visible { outline: none; box-shadow: var(--ring); }
 .st-hbar-fill { display: block; height: 100%; background: var(--brand); border-radius: 999px; }
 @media (prefers-reduced-motion: no-preference) {
     .st-bar-fill, .st-hbar-fill {
-        animation: st-crestere 280ms var(--ease-out);
+        animation: st-crestere 260ms var(--ease-out) backwards;
         transform-origin: bottom;
     }
+    .st-bar:nth-child(n+4) .st-bar-fill { animation-delay: 20ms; }
+    .st-bar:nth-child(n+7) .st-bar-fill { animation-delay: 40ms; }
+    .st-bar:nth-child(n+10) .st-bar-fill { animation-delay: 60ms; }
     .st-hbar-fill { transform-origin: left; --scara: .75 1; }
 }
 @keyframes st-crestere {
