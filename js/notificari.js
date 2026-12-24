@@ -92,7 +92,7 @@
     // ---------------- Telefonul ----------------
     const eIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const eInstalata = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    const sePoate = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    const sePoate = () => typeof configuratieDemo === 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 
     function cheieOctetiDin(b64) {
         const pad = '='.repeat((4 - (b64.length % 4)) % 4);
@@ -137,6 +137,7 @@
     }
 
     async function starePush() {
+        if (typeof configuratieDemo !== 'undefined') return { text: 'Notificările pe telefon sunt oprite în prezentare.' };
         if (!sePoate()) {
             if (eIos() && !eInstalata()) return { text: 'Pe iPhone, notificările merg doar din aplicația pusă pe ecranul principal. În Safari apasă Partajare, apoi „Adaugă pe ecranul principal”, și deschide aplicația de acolo.' };
             return { text: 'Browserul acesta nu poate primi notificări. Deschide aplicația în Chrome sau Safari.' };
@@ -294,7 +295,7 @@
             setTimeout(() => mergiLa(tinta), 900);
         }
 
-        if ('serviceWorker' in navigator) {
+        if (typeof configuratieDemo === 'undefined' && 'serviceWorker' in navigator) {
             navigator.serviceWorker.addEventListener('message', (e) => {
                 if (e.data?.tip === 'notificare-noua') incarca();
                 if (e.data?.tip === 'deschide') { incarca(); mergiLa(e.data.tab); }
