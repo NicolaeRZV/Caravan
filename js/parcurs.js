@@ -71,22 +71,37 @@ function renderOwnerOverview(host) {
     host.style.display = '';
     host.setAttribute('aria-label', 'Situația asociației');
 
-    const head = '<h2>Situația asociației</h2>';
-    if (!ownerVolunteersReady) {
-        const mesaj = ownerVolunteersFailed
-            ? 'Date indisponibile.'
-            : 'Se încarcă…';
-        host.innerHTML = head + `<p class="asociatie-stare" role="status">${mesaj}</p>`;
-        return;
-    }
+    const head = `
+        <div class="asociatie-cap">
+            <h2>Situația asociației</h2>
+            <button type="button" class="asociatie-statistici">Statistici <span aria-hidden="true">→</span></button>
+        </div>`;
+    let continut;
+    if (!ownerVolunteersReady || ownerVolunteersFailed) {
+        const mesaj = ownerVolunteersFailed ? 'Date indisponibile.' : 'Se încarcă…';
+        continut = `<p class="asociatie-stare" role="status">${mesaj}</p>`;
+    } else {
+        let voluntari = 0;
+        let facilitatori = 0;
+        let aprobate = 0;
+        let inAsteptare = 0;
+        for (const v of allVolunteers) {
+            if (persoanaAreDepartament(v.Privilegii)) facilitatori++;
+            else if (profilEsteElev(v)) voluntari++;
+            else continue;
 
-    const voluntari = allVolunteers.filter(profilEsteElev).length;
-    const facilitatori = allVolunteers.filter(v => persoanaAreDepartament(v.Privilegii)).length;
-    host.innerHTML = head + `
-        <dl class="asociatie-ranguri">
+            aprobate += Number(v.OreVoluntariat || 0) + Number(v.OreAprobateV2 || 0);
+            inAsteptare += Number(v.OreNeaprobate || 0) + Number(v.OreNeaprobateV2 || 0);
+        }
+        continut = `<dl class="asociatie-cifre">
             <div><dt>Voluntari</dt><dd>${voluntari}</dd></div>
             <div><dt>Facilitatori</dt><dd>${facilitatori}</dd></div>
+            <div><dt>Ore aprobate</dt><dd>${formatHours(aprobate)}</dd></div>
+            <div><dt>Ore în așteptare</dt><dd class="${inAsteptare > 0 ? 'asociatie-atentie' : ''}">${formatHours(inAsteptare)}</dd></div>
         </dl>`;
+    }
+    host.innerHTML = head + continut;
+    host.querySelector('.asociatie-statistici').onclick = () => goToTab('statistici');
 }
 
 function renderFacilitatorOverview(host) {
