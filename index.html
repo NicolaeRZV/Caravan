@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=91">
+    <link rel="stylesheet" href="styles.css?v=92">
     <meta name="theme-color" content="#07473b">
     <link rel="stylesheet" href="statistici.css?v=3">
     <link rel="manifest" href="manifest.webmanifest">
@@ -39,6 +39,9 @@
             <div class="user-menu">
                 <span id="user-rank" class="user-rank" style="display:none"></span>
                 <button id="pwa-install-btn" class="logout-btn" type="button" hidden title="Instalează aplicația pe telefon">Instalează</button>
+                <button type="button" class="owner-only" id="creeaza-anunt" style="display:none" aria-label="Anunț nou" title="Anunț nou" aria-haspopup="dialog" aria-controls="anunturi-dialog">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>
+                </button>
                 <div class="notif-meniu" id="notif-meniu">
                     <button type="button" class="notif-clopotel" id="notif-clopotel" aria-haspopup="true" aria-expanded="false" aria-controls="notif-panou" aria-label="Notificări">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
@@ -55,7 +58,7 @@
                         </div>
                         <div class="notif-lista" id="notif-lista"></div>
                         <div class="notif-actiuni">
-                            <button type="button" class="notif-setari-btn" id="notif-anunturi" aria-haspopup="dialog" aria-controls="anunturi-dialog">Anunțuri</button>
+                            <button type="button" class="notif-setari-btn not-owner" id="notif-anunturi" aria-haspopup="dialog" aria-controls="anunturi-dialog">Anunțuri</button>
                             <button type="button" class="notif-setari-btn" data-notif-setari>Setări notificări</button>
                         </div>
                     </div>
@@ -807,7 +810,7 @@
     <script src="js/rezumat.js?v=8"></script>
     <script src="js/profil-elev.js?v=10"></script>
     <script src="js/insigne.js?v=7"></script>
-    <script src="js/anunturi.js?v=3"></script>
+    <script src="js/anunturi.js?v=4"></script>
     <script src="js/navigare.js?v=15"></script>
     <script src="js/notificari.js?v=5"></script>
     <script src="js/conturi.js?v=1"></script>

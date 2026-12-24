@@ -53,7 +53,7 @@ function anunturiRender() {
 
     const fondatoare = isOwner ? (anunturiFormDeschis ? `
         <form class="anunt-form" id="anunt-form">
-            <textarea id="anunt-text" rows="3" maxlength="600" required placeholder="Ex.: Sâmbătă nu avem activitate la sediu. Ne vedem duminică la 10!"></textarea>
+            <textarea id="anunt-text" aria-label="Textul anunțului" rows="3" maxlength="600" required placeholder="Ex.: Sâmbătă nu avem activitate la sediu. Ne vedem duminică la 10!"></textarea>
             <div class="anunt-form-rand">
                 <label for="anunt-pana">Afișează până pe <span>(opțional)</span></label>
                 <input type="date" id="anunt-pana" min="${anunturiAzi()}">
@@ -66,9 +66,10 @@ function anunturiRender() {
         </form>` : `<button type="button" class="anunt-link anunt-nou" data-anunt="nou">+ Anunț nou</button>`) : '';
 
     host.innerHTML = `
-        <h2>Anunțuri</h2>
+        <h2>${anunturiFormDeschis ? 'Anunț nou' : 'Anunțuri'}</h2>
+        ${anunturiFormDeschis ? fondatoare : ''}
         ${lista || (!anunturiFormDeschis ? '<p class="anunt-nota">Niciun anunț.</p>' : '')}
-        <div class="anunt-subsol">${mai}${fondatoare}</div>`;
+        <div class="anunt-subsol">${mai}${anunturiFormDeschis ? '' : fondatoare}</div>`;
 
     if (anunturiFormDeschis) document.getElementById('anunt-text')?.focus();
 }
@@ -117,6 +118,18 @@ async function anunturiSterge(id) {
 async function initAnunturi() {
     const host = document.getElementById('anunturi');
     if (!host) return;
+    if (isOwner) {
+        document.getElementById('creeaza-anunt').addEventListener('click', () => {
+            const dialog = document.getElementById('anunturi-dialog');
+            dialog.showModal();
+            dialog.scrollTop = 0;
+            if (!anunturiFormDeschis) {
+                anunturiFormDeschis = true;
+                anunturiRender();
+            }
+            document.getElementById('anunt-text')?.focus();
+        });
+    }
     host.addEventListener('click', (e) => {
         const b = e.target.closest('[data-anunt],[data-anunt-sterge]');
         if (!b) return;
@@ -131,6 +144,6 @@ async function initAnunturi() {
         if (e.target.id === 'anunt-form') anunturiPublica(e);
     });
     await anunturiIncarca();
-    anunturiRender();
+    if (!anunturiFormDeschis) anunturiRender();
 }
 window.initAnunturi = initAnunturi;
