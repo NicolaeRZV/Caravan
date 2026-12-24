@@ -71,12 +71,6 @@ function renderQuickVolunteerHours() {
                 </button>
                 <div id="quick-vol-hint" class="form-hint" role="status"></div>
             </form>
-            <div class="vol-history">
-                <h4 class="vol-history-title">Voluntariatul meu</h4>
-                <div id="vol-history-list" class="vol-history-list">
-                    <div class="vol-history-empty">Se încarcă…</div>
-                </div>
-            </div>
         </div>
     `;
 
@@ -101,10 +95,6 @@ function renderQuickVolunteerHours() {
     host.querySelectorAll('[data-pas-ore]').forEach(b => {
         b.onclick = () => Number(b.dataset.pasOre) > 0 ? ore.stepUp() : ore.stepDown();
     });
-    if (document.getElementById('total-hours').dataset.oreArata === 'voluntariat') {
-        loadMyVolunteeringHistory();
-    }
-
     const form = document.getElementById('quick-vol-form');
     const otherWrap = document.getElementById('quick-vol-other-wrap');
     const otherInput = document.getElementById('quick-vol-other');
@@ -154,21 +144,23 @@ function renderQuickVolunteerHours() {
             hint.classList.add('form-hint--error');
             return;
         }
-        if (!hours || hours <= 0 || hours > 24) {
-            hint.textContent = 'Scrie un număr de ore între 0,5 și 24.';
+        if (!ore.validity.valid || !hours) {
+            hint.textContent = 'Alege între 0,5 și 24 de ore, în pași de 0,5.';
             hint.classList.add('form-hint--error');
             return;
         }
         hint.textContent = '';
         showLoading('Trimitem spre aprobare...');
         try {
-            await createCustomPendingParticipation(`${type} · ${place}`, hours, dateIso);
+            const trimis = await createCustomPendingParticipation(`${type} · ${place}`, hours, dateIso);
+            if (!trimis) return;
+            filtruOre = 'Pending';
             await loadCurrentVolunteerHoursFromSupabase();
             if (isOwner) await loadPendingParticipationsForOwner();
             renderAll();
             const newHint = document.getElementById('quick-vol-hint');
             if (newHint) {
-                newHint.textContent = `Trimis! ${formatHours(hours)} ore la ${place} (${formatShortDate(dateIso)}) așteaptă aprobarea fondatorilor.`;
+                newHint.textContent = `Trimis! ${textOre(hours)} la ${place} (${formatShortDate(dateIso)}) așteaptă aprobarea fondatorilor.`;
                 newHint.classList.add('form-hint--ok');
             }
         } finally {
@@ -182,55 +174,6 @@ const PARTICIPATION_STATUS_LABELS = {
     Approved: { text: 'Aprobat', cls: 'approved' },
     Declined: { text: 'Respins', cls: 'declined' }
 };
-
-async function loadMyVolunteeringHistory() {
-    const list = document.getElementById('vol-history-list');
-    if (!list || list.dataset.incarcat) return;
-    const user = getCurrentUser();
-    const email = (user && user.email) ? user.email.trim().toLowerCase() : '';
-    if (!email) return;
-
-    list.dataset.incarcat = '1';
-    let rows = [];
-    try {
-        const res = await supaFetch(
-            `${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*&VolunteerEmail=eq.${encodeURIComponent(email)}&ActivityId=is.null&order=id.desc&limit=50`,
-            { method: 'GET', headers: { 'Content-Type': 'application/json' } }
-        );
-        if (!res.ok) throw new Error(String(res.status));
-        rows = (await res.json()).filter(isVolunteeringEntry);
-    } catch (err) {
-        delete list.dataset.incarcat;
-        list.textContent = 'Istoricul nu s-a încărcat. Redeschide secțiunea pentru a reîncerca.';
-        return;
-    }
-
-    if (!list.isConnected) return;
-    if (!rows.length) {
-        list.innerHTML = '<div class="vol-history-empty">Nu ai trimis încă ore de voluntariat.</div>';
-        return;
-    }
-
-    list.innerHTML = rows.map(row => {
-        const parts = String(row.ActivityName || '').split(' · ');
-        const type = (parts[0] || '').replace('Voluntariat ', '');
-        const place = parts[1] || 'Loc nespecificat';
-        const dateText = row[PARTICIPATION_DATE_COLUMN]
-            ? formatShortDate(row[PARTICIPATION_DATE_COLUMN])
-            : (parts[2] || (row.created_at ? formatShortDate(row.created_at) : '—'));
-        const st = PARTICIPATION_STATUS_LABELS[row.Status] || { text: row.Status || '—', cls: 'pending' };
-        return `
-            <div class="vol-history-item">
-                <div class="vol-history-date">${escapeHtml(dateText)}</div>
-                <div class="vol-history-main">
-                    <div class="vol-history-place">${escapeHtml(place)}</div>
-                    <div class="vol-history-meta">${escapeHtml(type)} · ${formatHours(row.Hours)} ore</div>
-                </div>
-                <span class="vol-status vol-status--${st.cls}">${escapeHtml(st.text)}</span>
-            </div>
-        `;
-    }).join('');
-}
 
 async function loadPendingPresenceApprovalsForCurrentUser() {
     const user = getCurrentUser();
@@ -369,14 +312,19 @@ async function loadMyHourRequests() {
     if (!email || versiuneInCurs === versiune) return;
     versiuneInCurs = versiune;
     try {
-        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*&VolunteerEmail=eq.${encodeURIComponent(email)}&Status=in.(Approved,Pending,Declined)&order=id.desc&limit=500`, {
-            method: 'GET',
-            headers: { 'Content-Type': 'application/json' },
-        });
-        if (!res.ok) throw new Error(String(res.status));
-        const rows = await res.json();
-        if (versiune !== versiuneOre) return;
-        myHourRequests = rows.filter(r => r.Status !== 'Declined' || esteAbsenta(r));
+        const url = `${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?select=*&VolunteerEmail=eq.${encodeURIComponent(email)}&Status=in.(Approved,Pending,Declined)&order=id.desc`;
+        const rows = [];
+        const limit = 500;
+        while (true) {
+            const res = await supaFetch(`${url}&limit=${limit}&offset=${rows.length}`);
+            if (!res.ok) throw new Error(String(res.status));
+            const page = await res.json();
+            if (versiune !== versiuneOre) return;
+            rows.push(...page);
+            if (page.length < limit) break;
+        }
+        myHourRequests = rows.map(row => ({ ...row, data: hourRequestDate(row) }))
+            .sort((a, b) => b.data.localeCompare(a.data));
     } catch (err) {
         if (versiune === versiuneOre) {
             document.getElementById('hours-breakdown').textContent =
@@ -386,7 +334,7 @@ async function loadMyHourRequests() {
     } finally {
         if (versiuneInCurs === versiune) versiuneInCurs = null;
     }
-    renderTotalHours();
+    renderIstoricOre();
 }
 
 function esteAbsenta(row) {
@@ -396,62 +344,8 @@ function esteAbsenta(row) {
 function hourRequestDate(row) {
     if (row.DataActivitate) return row.DataActivitate;
     const act = (typeof currentActivities !== 'undefined' ? currentActivities : [])
-        .find(a => String(a.id) === String(row.ActivityId));
+        .find(a => String(a.supabase_id ?? a.id) === String(row.ActivityId));
     return act?.date || '';
-}
-
-function renderHourRequestGroup(title, rows) {
-    const approved = rows.filter(r => r.Status === 'Approved').reduce((s, r) => s + Number(r.Hours || 0), 0);
-    const pending = rows.filter(r => r.Status === 'Pending').reduce((s, r) => s + Number(r.Hours || 0), 0);
-    const absente = rows.filter(esteAbsenta).length;
-    const sorted = rows.map(row => {
-        const iso = String(hourRequestDate(row)).slice(0, 10);
-        return { row, iso: formatShortDate(iso) ? iso : '' };
-    }).sort((a, b) => b.iso.localeCompare(a.iso));
-
-    const items = sorted.length
-        ? sorted.map(({row: r, iso}, index) => {
-            const month = iso.slice(0, 7);
-            let heading = '';
-            if (!index || month !== sorted[index - 1].iso.slice(0, 7)) {
-                const label = month ? new Date(iso + 'T12:00:00').toLocaleDateString('ro-RO', {
-                    month: 'long', year: 'numeric'
-                }) : 'Fără dată';
-                heading = `<h4 class="ore-luna">${escapeHtml(label)}</h4>`;
-            }
-            const isVol = isVolunteeringEntry(r);
-            const name = isVol
-                ? (String(r.ActivityName || '').replace(/^Voluntariat (Intern|Extern)\s*·?\s*/, '').trim()
-                    || (/^Voluntariat Intern/.test(r.ActivityName || '') ? 'Voluntariat intern' : 'Voluntariat extern'))
-                : (r.ActivityName || 'Activitate');
-            const kind = isVol ? (/^Voluntariat Intern/.test(r.ActivityName || '') ? 'Intern' : 'Extern') : '';
-            const date = formatShortDate(iso);
-            const meta = [kind, date].filter(Boolean).join(' · ');
-            if (esteAbsenta(r)) {
-                return `${heading}
-                <div class="hours-item hours-item--absent">
-                    <span class="hours-item-name">${escapeHtml(name)}<small class="hours-item-meta">${escapeHtml([date, 'organizatorul a marcat că nu ai venit'].filter(Boolean).join(' · '))}</small></span>
-                    <span class="hours-item-value">−2 ore <span class="vol-status vol-status--absent">Nu ai venit</span></span>
-                </div>`;
-            }
-            const status = r.Status === 'Approved'
-                ? '<span class="vol-status vol-status--approved">Aprobat</span>'
-                : '<span class="vol-status vol-status--pending">În așteptare</span>';
-            return `${heading}
-                <div class="hours-item">
-                    <span class="hours-item-name">${escapeHtml(name)}${meta ? `<small class="hours-item-meta">${escapeHtml(meta)}</small>` : ''}</span>
-                    <span class="hours-item-value">${formatHours(Number(r.Hours || 0))} ore ${status}</span>
-                </div>`;
-        }).join('')
-        : '<div class="hours-item hours-item--empty"><span class="hours-item-name">Nimic încă.</span></div>';
-    return `
-        <div class="hours-group">
-            <div class="hours-group-head">
-                <strong>${escapeHtml(title)}</strong>
-                <span>${formatHours(approved)} aprobate${pending ? ` · ${formatHours(pending)} în așteptare` : ''}${absente ? ` · −${absente * 2} pentru absențe` : ''}</span>
-            </div>
-            ${items}
-        </div>`;
 }
 
 function renderTotalHours() {
@@ -474,22 +368,63 @@ function renderTotalHours() {
     });
     if (typeof renderInsigne === 'function') renderInsigne();
 
-    const breakdown = document.getElementById('hours-breakdown');
-    if (!breakdown) return;
+    if (document.querySelector('#total-hours.active[data-ore-arata="ore"]')) renderIstoricOre();
+}
 
-    if (myHourRequests === null) {
-        breakdown.innerHTML = '<div class="empty-state"><p>Se încarcă orele…</p></div>';
-        if (document.getElementById('total-hours').dataset.oreArata === 'detalii') loadMyHourRequests();
+let filtruOre = '';
+const filtreOre = document.querySelector('.ore-filtre');
+filtreOre.addEventListener('click', e => {
+    const buton = e.target.closest('[data-stare]');
+    if (!buton) return;
+    filtruOre = buton.dataset.stare;
+    renderIstoricOre();
+});
+
+function renderIstoricOre() {
+    const lista = document.getElementById('hours-breakdown');
+    const totaluri = {
+        Approved: currentVolunteerHoursApproved + currentVolunteerHoursApprovedV2,
+        Pending: currentVolunteerHoursPending + currentVolunteerHoursPendingV2,
+        Declined: myHourRequests?.reduce((sum, r) => r.Status === 'Declined' ? sum + Number(r.Hours || 0) : sum, 0)
+    };
+    for (const b of filtreOre.querySelectorAll('[data-stare]')) {
+        const stare = b.dataset.stare;
+        b.setAttribute('aria-pressed', stare === filtruOre);
+        if (stare) b.querySelector('strong').textContent = totaluri[stare] == null ? '…' : formatHours(totaluri[stare]) + ' h';
+    }
+    if (!myHourRequests) {
+        lista.textContent = 'Se încarcă orele…';
+        loadMyHourRequests();
         return;
     }
-    if (myHourRequests.length === 0) {
-        breakdown.innerHTML = '<div class="empty-state"><p>Nu ai încă ore trimise. Înscrie-te la activități sau adaugă ore de voluntariat.</p></div>';
-        return;
-    }
+    const rows = myHourRequests.filter(r => !filtruOre || r.Status === filtruOre);
+    lista.innerHTML = rows.length ? rows.map(randIstoricOre).join('')
+        : '<p class="vol-history-empty">Nu există cereri pentru această selecție.</p>';
+}
 
-    const vol = myHourRequests.filter(isVolunteeringEntry);
-    const act = myHourRequests.filter(r => !isVolunteeringEntry(r));
-    breakdown.innerHTML = renderHourRequestGroup('Activități', act) + renderHourRequestGroup('Voluntariat', vol);
+function randIstoricOre(row) {
+    const stare = PARTICIPATION_STATUS_LABELS[row.Status];
+    const voluntariat = isVolunteeringEntry(row);
+    const parti = String(row.ActivityName || '').split(' · ');
+    const nume = voluntariat && parti[1] ? parti[1] : row.ActivityName || 'Activitate';
+    const data = formatShortDate(row.data) || (voluntariat && parti[2]) || 'Fără dată';
+    const decizie = formatShortDate(row.DataDecizie || row.data_decizie || row.decided_at || row.DecisionDate);
+    const motiv = row.MotivRespingere || row.motiv_respingere || row.RejectionReason || row.rejection_reason;
+    const detalii = [];
+    if (voluntariat) detalii.push(escapeHtml(parti[0]));
+    if (row.Status === 'Pending') detalii.push('Cererea așteaptă o decizie.');
+    else if (decizie) detalii.push('Data deciziei · ' + escapeHtml(decizie));
+    if (esteAbsenta(row)) detalii.push('Organizatorul a marcat absența. Penalizare de 2 ore.');
+    if (row.Status === 'Declined' && motiv) detalii.push('Motivul respingerii · ' + escapeHtml(motiv));
+    return `
+        <details class="ore-cerere">
+            <summary>
+                <strong>${formatHours(row.Hours)} h</strong>
+                <span>${escapeHtml(nume)}<small>${escapeHtml(data)}</small></span>
+                <span class="vol-status vol-status--${stare.cls}">${stare.text}</span>
+            </summary>
+            <p>${detalii.join('<br>') || 'Nu există alte detalii pentru această cerere.'}</p>
+        </details>`;
 }
 
 function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
@@ -656,6 +591,7 @@ async function createCustomPendingParticipation(activityName, hoursValue, dateIs
             alert('Nu s-a putut trimite spre aprobare. Încearcă din nou.');
             return;
         }
+        return true;
     } catch (err) {
         console.error('Error creating custom participation record', err);
         alert('Nu s-a putut trimite spre aprobare. Încearcă din nou.');

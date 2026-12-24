@@ -201,13 +201,16 @@
     window.actualizeazaNavigarea = actualizeaza;
 })();
 
+document.querySelector('[data-tab="total-hours"]').addEventListener('click', () => {
+    if (document.getElementById('total-hours').dataset.oreArata === 'ore') renderIstoricOre();
+});
+
 document.getElementById('ore-sectiuni')?.addEventListener('click', (e) => {
     const b = e.target.closest('[data-ore-sectiune]');
     if (!b) return;
     const sectiune = b.dataset.oreSectiune;
     document.getElementById('total-hours').dataset.oreArata = sectiune;
-    if (sectiune === 'voluntariat') loadMyVolunteeringHistory();
-    if (sectiune === 'detalii') renderTotalHours();
+    if (sectiune === 'ore') renderIstoricOre();
     b.parentElement.querySelectorAll('[data-ore-sectiune]').forEach(x => {
         const activ = x === b;
         x.classList.toggle('activ', activ);

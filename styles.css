@@ -1823,11 +1823,59 @@ body.is-facilitator .not-facilitator { display: none !important; }
 .activity-edit-btn:hover { background: var(--brand-50); border-color: var(--brand-100); }
 .activity-edit-btn:focus-visible { outline: none; box-shadow: var(--ring); }
 
-.hours-group { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
-.hours-group:last-child { margin-bottom: 0; }
-.hours-group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; padding: 0 2px; }
-.hours-group-head strong { color: var(--ink); font-size: 0.98rem; }
-.hours-group-head span { color: var(--muted); font-size: 0.84rem; }
+.ore-filtre {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.ore-filtre button {
+    background: var(--surface);
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    min-height: 44px;
+    padding: 10px 2px;
+    font: inherit;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.ore-filtre strong { display: block; font-size: 1.35rem; margin-bottom: 3px; }
+.ore-filtre [data-stare=""] { grid-column: 1/-1; justify-self: start; padding: 6px 16px; }
+.ore-filtre button:hover { border-color: var(--brand-700); }
+.ore-filtre [aria-pressed="true"] { background: var(--brand-700); color: white; }
+.ore-cerere { border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.ore-cerere summary {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto 12px;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 0;
+    font-size: .91rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+.ore-cerere summary::-webkit-details-marker { display: none; }
+.ore-cerere summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+.ore-cerere[open] summary::after { transform: rotate(225deg); }
+.ore-cerere small { display: block; margin-top: 3px; color: var(--muted); font-weight: 500; }
+.ore-cerere p { font-size: .88rem; padding: 0 0 12px; color: var(--ink-2); }
+@media (max-width: 420px) {
+    .ore-filtre { gap: 5px; }
+    .ore-filtre button { font-size: .76rem; }
+    .ore-cerere summary { grid-template-columns: 3rem minmax(0, 1fr) auto 12px; gap: 5px; font-size: .85rem; }
+    .ore-cerere .vol-status { padding: 4px 6px; font-size: .7rem; }
+}
+
 .hours-item-name { display: flex; flex-direction: column; gap: 2px; }
 .hours-item-meta { font-weight: 500; font-size: 0.8rem; color: var(--muted); }
 .hours-item-value { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
@@ -2516,7 +2564,7 @@ button.fac-act-head:hover { background: var(--line-2); }
 .ore-cap .profil-link { margin: 0; width: auto; }
 #total-hours[data-ore-arata="ore"] .ore-parte:not([data-ore-parte="ore"]),
 #total-hours[data-ore-arata="voluntariat"] .ore-parte:not([data-ore-parte="voluntariat"]),
-#total-hours[data-ore-arata="detalii"] .ore-parte:not([data-ore-parte="detalii"]) { display: none !important; }
+#total-hours[data-ore-arata="progres"] .ore-parte:not([data-ore-parte="progres"]) { display: none !important; }
 
 /* ---------- Telefon: fără zoom accidental ---------- */
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }

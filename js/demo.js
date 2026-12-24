@@ -69,12 +69,16 @@ const demo = (() => {
             }
         });
     }
+    Object.assign(ore(elevi[23], null, zi(-2), 'Voluntariat Extern · Biblioteca', 1.5, 'Declined'), {
+        DataDecizie: zi(-1), MotivRespingere: 'Cererea a fost deja înregistrată.'
+    });
     db.hackathoane = [{id:1,nume:'Idei pentru cartier',data_start:zi(-23),data_sfarsit:zi(-21),inscrieri_deschise:false},
         {id:2,nume:'Orașul tinerilor',data_start:zi(17),data_sfarsit:zi(19),inscrieri_deschise:true}];
     elevi.forEach((v,i)=>{
         const email=v.Email;
         for(let j=0;j<(i<14?6:1+i%6);j++) {
-            ore(v,null,zi(-12-j*37-i%9),j%2?'Voluntariat Intern · Pregătirea atelierelor':'Voluntariat Extern · Banca de alimente',4);
+            const cerere = ore(v,null,zi(-12-j*37-i%9),j%2?'Voluntariat Intern · Pregătirea atelierelor':'Voluntariat Extern · Banca de alimente',4);
+            if (i===23 && j===0) cerere.DataDecizie = zi(-16);
         }
         if(i%11===1) ore(v,null,zi(-1),'Voluntariat Intern · Inventar materiale',3,'Pending');
         if(i<14) adauga('hackathon_inscrieri',{email,nume:v.NumeComplet,hackathon_id:i<9?1:2,

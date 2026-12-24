@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=80">
+    <link rel="stylesheet" href="styles.css?v=81">
     <meta name="theme-color" content="#07473b">
     <link rel="stylesheet" href="statistici.css?v=3">
     <link rel="manifest" href="manifest.webmanifest">
@@ -246,22 +246,24 @@
             <div class="content-box">
 
                 <div class="fac-sectiuni ore-sectiuni personal-progress" id="ore-sectiuni" role="tablist" aria-label="Secțiuni ore">
-                    <button type="button" role="tab" class="fac-sectiune activ" data-ore-sectiune="ore" aria-selected="true">Progres</button>
+                    <button type="button" role="tab" class="fac-sectiune activ" data-ore-sectiune="ore" aria-selected="true">Istoric</button>
                     <button type="button" role="tab" class="fac-sectiune" data-ore-sectiune="voluntariat" aria-selected="false">Adaugă ore</button>
-                    <button type="button" role="tab" class="fac-sectiune" data-ore-sectiune="detalii" aria-selected="false">Istoric</button>
+                    <button type="button" role="tab" class="fac-sectiune" data-ore-sectiune="progres" aria-selected="false">Progres</button>
                 </div>
 
                 <div id="quick-volunteer-hours" class="not-owner personal-progress ore-parte" data-ore-parte="voluntariat"></div>
 
-                <div id="hours-circles" class="personal-progress ore-parte" data-ore-parte="ore"></div>
-                <div id="insigne" class="insigne-box personal-progress ore-parte" data-ore-parte="ore"></div>
-                <div class="breakdown-box personal-progress ore-parte" data-ore-parte="detalii">
-                    <div class="box-header">
-                        <h3>Istoricul orelor</h3>
+                <div id="hours-circles" class="personal-progress ore-parte" data-ore-parte="progres"></div>
+                <div id="insigne" class="insigne-box personal-progress ore-parte" data-ore-parte="progres"></div>
+                <section class="personal-progress ore-parte" data-ore-parte="ore" aria-label="Istoricul orelor">
+                    <div class="ore-filtre" role="group" aria-label="Filtrează istoricul după stare">
+                        <button type="button" data-stare="Approved" aria-pressed="false"><strong>…</strong>Aprobate</button>
+                        <button type="button" data-stare="Pending" aria-pressed="false"><strong>…</strong>În așteptare</button>
+                        <button type="button" data-stare="Declined" aria-pressed="false"><strong>…</strong>Respinse</button>
+                        <button type="button" data-stare="" aria-pressed="true">Toate</button>
                     </div>
-                    <div class="breakdown-content" id="hours-breakdown">
-                    </div>
-                </div>
+                    <div id="hours-breakdown"></div>
+                </section>
             </div>
         </div>
 
@@ -764,7 +766,7 @@
     <script src="js/activitati-ui.js?v=45"></script>
     <script src="js/formular-activitate.js?v=3"></script>
     <script src="js/checklist.js?v=28"></script>
-    <script src="js/ore.js?v=35"></script>
+    <script src="js/ore.js?v=36"></script>
     <script src="js/parcurs.js?v=39"></script>
     <script src="js/fondatori.js?v=36"></script>
     <script src="js/pornire.js?v=32"></script>
@@ -778,7 +780,7 @@
     <script src="js/profil-elev.js?v=8"></script>
     <script src="js/insigne.js?v=6"></script>
     <script src="js/anunturi.js?v=2"></script>
-    <script src="js/navigare.js?v=12"></script>
+    <script src="js/navigare.js?v=13"></script>
     <script src="js/notificari.js?v=3"></script>
     <script src="js/conturi.js?v=1"></script>
     <script src="js/profil.js?v=4"></script>
