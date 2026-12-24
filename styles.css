@@ -253,167 +253,6 @@ button, input, select, textarea {
 
 .journey > * { position: relative; }
 
-.journey-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
-}
-
-.journey-greeting {
-    font-size: 0.9rem;
-    opacity: 0.85;
-    margin-bottom: 2px;
-}
-
-.journey-title {
-    color: #fff;
-    font-size: 1.45rem;
-    font-weight: 750;
-}
-
-.journey-total {
-    text-align: right;
-}
-
-.journey-total-value {
-    font-size: 2rem;
-    font-weight: 800;
-    line-height: 1;
-    font-variant-numeric: tabular-nums;
-}
-
-.journey-total-value span {
-    font-size: 1rem;
-    font-weight: 600;
-    opacity: 0.75;
-}
-
-.journey-total-label {
-    font-size: 0.8rem;
-    opacity: 0.8;
-    margin-top: 4px;
-}
-
-.journey-steps {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 20px;
-}
-
-.journey-steps--overview {
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-}
-
-.journey-step {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: var(--radius);
-    padding: 12px 14px;
-    display: flex;
-    gap: 10px;
-    align-items: flex-start;
-    min-width: 0;
-}
-
-.journey-step-icon {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    font-size: 0.8rem;
-    font-weight: 800;
-    background: rgba(255, 255, 255, 0.18);
-    color: #fff;
-}
-
-.journey-step-icon svg { width: 16px; height: 16px; }
-
-.journey-step-body { min-width: 0; }
-
-.journey-step-title {
-    font-weight: 700;
-    font-size: 0.9rem;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-}
-
-.journey-step-meta {
-    font-size: 0.76rem;
-    opacity: 0.82;
-    margin-top: 2px;
-    line-height: 1.3;
-}
-
-.journey-step--done .journey-step-icon {
-    background: #fff;
-    color: var(--brand);
-}
-
-.journey-step--current {
-    background: rgba(255, 255, 255, 0.2);
-    border-color: rgba(255, 255, 255, 0.55);
-}
-
-.journey-step--current .journey-step-icon {
-    background: var(--sun);
-    color: #3b2f00;
-}
-
-.journey-step--locked { opacity: 0.7; }
-
-.journey-next {
-    margin-top: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    background: rgba(0, 0, 0, 0.14);
-    border-radius: var(--radius);
-    padding: 12px 14px;
-    font-size: 0.9rem;
-}
-
-.journey-next strong { color: #fff; }
-
-.journey-next-btn {
-    border: none;
-    background: #fff;
-    color: var(--brand-700);
-    font-weight: 700;
-    font-size: 0.85rem;
-    padding: 8px 14px;
-    border-radius: 999px;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.journey-next-btn:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-}
-
-.journey-step--stat {
-    display: block;
-}
-
-.journey-step--stat .journey-step-title {
-    font-size: 1.35rem;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.02em;
-}
-
-.journey-step--stat .journey-step-meta {
-    font-size: 0.78rem;
-}
-
 nav.tabs, .fac-sectiuni {
     display: flex;
     gap: 4px;
@@ -698,42 +537,6 @@ nav.tabs { margin-bottom: 18px; }
     color: var(--brand);
 }
 
-.activity-card-body-clickable {
-    cursor: pointer;
-    border-radius: var(--radius);
-    margin: -6px -8px 0;
-    padding: 6px 8px 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    transition: background 0.15s ease;
-}
-
-.activity-card-body-clickable:hover {
-    background: var(--line-2);
-}
-
-.activity-join-cta {
-    align-self: flex-start;
-    margin-top: 10px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: #fff;
-    background: var(--brand);
-    padding: 6px 12px;
-    border-radius: 999px;
-    transition: background 0.15s ease;
-}
-
-.activity-card-body-clickable:hover .activity-join-cta { background: var(--brand-600); }
-
-.activity-join-cta--joined {
-    color: var(--brand-700);
-    background: var(--brand-50);
-}
-
-.activity-card-body-clickable:hover .activity-join-cta--joined { background: var(--brand-100); }
-
 .activity-card-special {
     background: linear-gradient(180deg, var(--sun-50) 0%, var(--surface) 60%);
 }
@@ -783,31 +586,6 @@ nav.tabs { margin-bottom: 18px; }
     box-shadow: var(--ring) !important;
 }
 
-.delete-btn {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--muted);
-    font-size: 1.1rem;
-    line-height: 1;
-    cursor: pointer;
-    display: grid;
-    place-items: center;
-    z-index: 2;
-    transition: background-color var(--feedback), border-color var(--feedback), color var(--feedback);
-}
-
-.delete-btn:hover {
-    background: var(--c-danger-50);
-    border-color: #fecaca;
-    color: var(--c-danger);
-}
-
 .action-box {
     display: flex;
     justify-content: flex-start;
@@ -845,9 +623,6 @@ nav.tabs { margin-bottom: 18px; }
     line-height: 1;
 }
 
-.btn-arrow { transition: transform 0.15s ease; }
-.submit-btn:hover .btn-arrow { transform: translateX(3px); }
-
 .form-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -867,8 +642,6 @@ nav.tabs { margin-bottom: 18px; }
     color: var(--ink);
     margin-bottom: 6px;
 }
-
-.label-icon { font-size: 0.95rem; }
 
 .form-group input,
 .form-group select,
@@ -907,8 +680,6 @@ nav.tabs { margin-bottom: 18px; }
 }
 
 .form-group textarea { resize: vertical; min-height: 80px; }
-
-.checklist-search-wrapper { min-width: 0; }
 
 .checklist-combobox { position: relative; }
 
@@ -1046,12 +817,6 @@ nav.tabs { margin-bottom: 18px; }
     font-variant-numeric: tabular-nums;
 }
 
-.payment-item .delete-btn,
-.hours-item .delete-btn {
-    position: static;
-    margin-left: 8px;
-}
-
 .payment-item-info { min-width: 0; flex: 1; }
 
 .payment-item-description {
@@ -1093,58 +858,6 @@ nav.tabs { margin-bottom: 18px; }
     font-size: 0.82rem;
     color: var(--muted);
     min-height: 1.2em;
-}
-
-.checklist-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 14px;
-    border-radius: var(--radius);
-    border: 1px solid var(--line);
-    background: var(--surface);
-}
-
-.checklist-item-completed {
-    background: var(--brand-50);
-    border-color: var(--brand-100);
-}
-
-.checklist-item-completed .checklist-name { color: var(--brand-700); }
-
-.checklist-item-in-progress {
-    background: #fffbeb;
-    border-color: #fde68a;
-}
-
-.checklist-main {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-}
-
-.checklist-check { font-size: 1.1rem; }
-
-.checklist-name {
-    font-weight: 600;
-    color: var(--ink);
-}
-
-.checklist-badge {
-    font-size: 0.7rem;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: var(--sun-50);
-    color: #6b5500;
-}
-
-.checklist-meta {
-    font-size: 0.8rem;
-    color: var(--muted);
-    white-space: nowrap;
 }
 
 .volunteer-rank-select {
@@ -1394,10 +1107,6 @@ nav.tabs { margin-bottom: 18px; }
     color: var(--muted);
 }
 
-@media (max-width: 900px) {
-    .journey-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 @media (max-width: 720px) {
     body { font-size: .9375rem; }
 
@@ -1411,20 +1120,6 @@ nav.tabs { margin-bottom: 18px; }
         padding: 14px 12px calc(88px + env(safe-area-inset-bottom));
     }
 
-    .journey {
-        padding: 20px 18px 18px;
-        border-radius: 16px;
-    }
-
-    .journey-title { font-size: 1.2rem; }
-    .journey-total-value { font-size: 1.6rem; }
-    .journey-step--stat .journey-step-title { font-size: 1.15rem; }
-    .journey-steps { gap: 8px; }
-    .journey-step { padding: 10px; }
-    .journey-step-meta { font-size: 0.72rem; }
-    .journey-step-icon { width: 24px; height: 24px; }
-    .journey-top { flex-wrap: nowrap; }
-    .journey-total-label { display: none; }
     .brand-text strong { font-size: 0.98rem; white-space: normal; }
     .brand-mark { width: 32px; height: 32px; }
 
@@ -1444,11 +1139,6 @@ nav.tabs { margin-bottom: 18px; }
         padding: 22px 18px calc(22px + env(safe-area-inset-bottom));
     }
 
-    .checklist-item { flex-direction: column; align-items: flex-start; }
-}
-
-@media (max-width: 340px) {
-    .journey-steps { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1748,8 +1438,6 @@ nav.tabs { margin-bottom: 18px; }
 
 .hk-link-btn:hover { text-decoration: underline; }
 
-
-
 .hk-admin-session {
     border: 1px solid var(--line);
     border-radius: var(--radius-lg);
@@ -1889,27 +1577,7 @@ body.is-owner .not-owner { display: none !important; }
 }
 .notite-avertisment { margin-bottom: 12px; }
 
-.checklist-toggle {
-    background: none; border: 0; padding: 2px; margin: -2px;
-    font-size: 1.25rem; line-height: 1; cursor: pointer; border-radius: 6px;
-}
-.checklist-toggle:hover { transform: scale(1.12); }
-.checklist-toggle:focus-visible { outline: 2px solid var(--brand-600); outline-offset: 2px; }
-
 body.is-facilitator .not-facilitator { display: none !important; }
-
-.activity-mine-badge {
-    position: absolute;
-    top: 12px;
-    right: 44px;
-    z-index: 2;
-    padding: 2px 10px;
-    border-radius: 999px;
-    background: var(--brand-50);
-    color: var(--brand-700);
-    font-size: 0.75rem;
-    font-weight: 700;
-}
 
 .fac-activitati { margin-bottom: 28px; }
 .fac-act {
@@ -1976,24 +1644,6 @@ body.is-facilitator .not-facilitator { display: none !important; }
 .fac-unealta:hover { background: var(--line-2); }
 .fac-act-unelte--modal { padding: 0 0 12px; border-top: 0; }
 .fac-gol { padding: 10px 16px; color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line-2); }
-.fac-trecute-titlu { margin: 20px 0 10px; font-size: 0.95rem; color: var(--muted); }
-
-.activity-edit-btn {
-    display: block;
-    width: 100%;
-    margin-top: 10px;
-    padding: 8px 12px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    color: var(--brand-700);
-    font: inherit;
-    font-size: 0.88rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-.activity-edit-btn:hover { background: var(--brand-50); border-color: var(--brand-100); }
-.activity-edit-btn:focus-visible { outline: none; box-shadow: var(--ring); }
 
 .ore-filtre {
     display: grid;
@@ -2181,7 +1831,6 @@ body.is-facilitator .profil-link-dept { display: inline; }
     }
     .nav-grup svg { width: 23px; height: 23px; }
     .nav-punct { top: 4px; right: calc(50% - 18px); }
-
 
 }
 
@@ -3099,7 +2748,6 @@ nav.tabs .fara-prezente { display: none; }
     font-size: .86rem;
     font-weight: 600;
 }
-.program-actiuni .activity-join-cta { margin: 0 0 0 auto; padding: 9px 16px; }
 #detalii-inscriere { white-space: pre-line; overflow-wrap: anywhere; margin-bottom: 12px; }
 @media (max-width: 720px) {
     .rezumat--minimizat .rezumat-toggle { padding: 14px; margin-bottom: 12px; }
@@ -3485,15 +3133,12 @@ body.is-owner #journey::before { display: none; }
 .eveniment-cap { display: flex; align-items: center; gap: 14px; margin: 2px 0 8px; }
 .eveniment-cap .acasa-data { flex-shrink: 0; }
 .eveniment-cap h3 { margin: 2px 0; font-size: 1.16rem; letter-spacing: -.025em; }
-.activity-card:has(.delete-btn) .eveniment-cap { padding-right: 26px; }
 .eveniment-cap .program-data { font-size: .82rem; margin: 0; color: var(--muted); }
 .activities-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,324px),1fr)); }
 .activities-grid .activity-card { gap: 7px; min-width: 0; overflow-wrap: anywhere; }
 .activity-card-body-clickable { gap: 7px; }
 .activity-card-body-clickable:hover { background: transparent; }
 button.activity-participants { background: transparent; text-align: left; border: 0; min-height: 40px; }
-.activity-join-cta { background: var(--brand-700); border-radius: 12px; }
-.activity-join-cta--joined { background: var(--brand-50); }
 .activity-dept-badge { text-transform: none; font-size: .77rem; letter-spacing: 0; padding: 3px 10px; }
 .activity-dept-badge--steam { color: #5943a0; background: #eeeafb; }
 .activity-dept-badge--diy { color: #99491b; background: #fff0dc; }

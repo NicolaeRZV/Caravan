@@ -50,10 +50,6 @@ function normalizePhone(raw) {
   return p;
 }
 
-function isValidPhone(p) {
-  return /^0\d{9}$/.test(p) || /^\+\d{8,15}$/.test(p);
-}
-
 async function afterLogin(session) {
   try {
     await ensureVolunteerProfile(session.user);
