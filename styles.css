@@ -2638,8 +2638,8 @@ button.fac-act-head:hover { background: var(--line-2); }
 #total-hours[data-ore-arata="detalii"] .ore-parte:not([data-ore-parte="detalii"]) { display: none !important; }
 
 /* ---------- Telefon: fără zoom accidental ---------- */
-html { touch-action: pan-x pan-y; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-button, a, input, select, textarea, label, [role="tab"] { touch-action: manipulation; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { touch-action: pan-x pan-y; }
 /* iPhone mărește pagina când apeși într-un câmp cu text mai mic de 16px */
 @media (max-width: 768px) {
     input, select, textarea { font-size: max(16px, 1rem) !important; }
@@ -3338,7 +3338,6 @@ button.activity-participants { background: transparent; text-align: left; border
 .auth-body { background: var(--brand-700) url(icons/rasarit.svg) no-repeat right bottom / min(60vw, 720px) auto; }
 .auth-card { box-shadow: var(--shadow-lg); border: 0; padding: clamp(20px,4vw,36px); }
 
-button, a, input, select, textarea, label, [role=button] { touch-action: manipulation; }
 :focus-visible { outline: 3px solid #269975; outline-offset: 3px; }
 @media (min-width: 901px) {
     .hours-circles { grid-template-columns: 1fr 1fr; }
