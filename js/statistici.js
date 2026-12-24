@@ -1,4 +1,4 @@
-const ST_PAGINA_ISTORIC = 30;
+const ST_PAGINA_ISTORIC = 5;
 
 let stDate = null;
 let stIstoric = [];
@@ -129,12 +129,12 @@ function stStatusRo(v) {
     return ST_STATUS_RO[v] || String(v);
 }
 
-function stDetaliiIstoric(r, concis = false) {
+function stDetaliiIstoric(r) {
     const d = r.detalii || {};
     const parti = [];
     if (d.activitate) parti.push(d.activitate);
     if (d.ore != null) parti.push(`${formatHours(Number(d.ore))} ore`);
-    if (!(concis && /^Ore (aprobate|respinse)$/.test(r.actiune)) && d.din !== undefined && d.in !== undefined && d.din !== d.in) parti.push(`${stStatusRo(d.din)} → ${stStatusRo(d.in)}`);
+    if (d.din !== undefined && d.in !== undefined && d.din !== d.in) parti.push(`${stStatusRo(d.din)} → ${stStatusRo(d.in)}`);
     if (d.suma != null) parti.push(`${stNr(d.suma)} lei`);
     if (d.cod) parti.push(d.cod);
     if (d.motiv) parti.push(`motiv: ${d.motiv}`);
@@ -154,17 +154,30 @@ function stRenderIstoric() {
         box.innerHTML = `<div class="vol-history-empty">${stFiltru ? 'Nimic găsit pentru această căutare.' : 'Istoric gol.'}</div>`;
         return;
     }
-    const fmt = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-    box.innerHTML = `<ul class="vol-history-list">${stIstoric.map(r => `
-        <li class="vol-history-item">
-            <div class="vol-history-main">
-                <div class="vol-history-title">${escapeHtml(stNumeDupaEmail(r.persoana) || '—')}</div>
-                <div class="vol-history-meta">${escapeHtml(stDetaliiIstoric(r, true))}</div>
-                <div class="vol-history-meta">${escapeHtml(r.autor === 'sistem' ? 'Sistem' : stNumeDupaEmail(r.autor) || '—')} · ${escapeHtml(fmt.format(new Date(r.creat_la)))}</div>
-            </div>
-            <span class="vol-status vol-status--${stTonActiune(r.actiune)}">${escapeHtml(r.actiune)}</span>
-        </li>`).join('')}</ul>
-        ${stIstoricGata ? '' : '<button type="button" class="hk-link-btn st-mai-multe" data-st="mai-multe">Încarcă mai multe</button>'}`;
+    const dataScurta = new Intl.DateTimeFormat('ro-RO', { day: 'numeric', month: 'short' });
+    const dataCompleta = new Intl.DateTimeFormat('ro-RO', {
+        dateStyle: 'medium', timeStyle: 'short'
+    });
+    box.innerHTML = `<ul class="st-istoric-randuri">${stIstoric.map(r => {
+        const data = new Date(r.creat_la);
+        const autor = r.autor === 'sistem' ? 'Sistem' : stNumeDupaEmail(r.autor) || '—';
+        const detalii = stDetaliiIstoric(r);
+        return `<li>
+            <details class="st-istoric-rand">
+                <summary>
+                    <span class="st-istoric-actiune st-istoric-actiune--${stTonActiune(r.actiune)}">${escapeHtml(r.actiune)}</span>
+                    <span class="st-istoric-persoana">${escapeHtml(stNumeDupaEmail(r.persoana) || '—')}</span>
+                    <time datetime="${escapeHtml(r.creat_la)}">${escapeHtml(dataScurta.format(data))}</time>
+                    <span class="st-istoric-sageata" aria-hidden="true"></span>
+                </summary>
+                <div class="st-istoric-detalii">
+                    ${detalii ? `<p>${escapeHtml(detalii)}</p>` : ''}
+                    <p>${escapeHtml(autor)} · ${escapeHtml(dataCompleta.format(data))}</p>
+                </div>
+            </details>
+        </li>`;
+    }).join('')}</ul>
+    ${stIstoricGata ? '' : '<button type="button" class="hk-link-btn st-mai-multe" data-st="mai-multe">Arată mai multe</button>'}`;
 }
 
 function stRender() {
@@ -242,11 +255,13 @@ function stRender() {
         </div>
 
 
-        <div class="history-box st-section">
-            <div class="box-header"><h3>Istoric aprobări</h3></div>
-            <input type="search" class="st-cauta" id="st-cauta" aria-label="Caută în istoric" placeholder="Email sau acțiune" value="${escapeHtml(stFiltru)}">
+        <section class="history-box st-section st-istoric" aria-labelledby="st-istoric-titlu">
+            <div class="st-istoric-cap">
+                <h3 id="st-istoric-titlu">Istoric aprobări</h3>
+                <input type="search" class="st-cauta" id="st-cauta" aria-label="Caută în istoric" placeholder="Email sau acțiune" value="${escapeHtml(stFiltru)}">
+            </div>
             <div id="st-istoric-lista"></div>
-        </div>
+        </section>
 
         ${exportBox}`;
     stRenderIstoric();
@@ -407,8 +422,16 @@ async function initStatistici() {
         if (act.dataset.st === 'reincarca') { stIncarcaTot(); return; }
         if (act.dataset.st === 'mai-multe') {
             act.disabled = true;
-            try { await stIncarcaIstoric(true); } catch (err) { console.error(err); }
-            stRenderIstoric();
+            const index = stIstoric.length;
+            try {
+                await stIncarcaIstoric(true);
+                stRenderIstoric();
+                const randuri = panel.querySelectorAll('.st-istoric-rand summary');
+                (randuri[index] || randuri[index - 1])?.focus({ preventScroll: true });
+            } catch (err) {
+                console.error(err);
+                act.disabled = false;
+            }
         }
     });
 }
