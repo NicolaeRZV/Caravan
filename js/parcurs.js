@@ -182,9 +182,6 @@ function renderJourney() {
         renderOwnerOverview(host);
         return;
     }
-    host.style.display = '';
-    host.setAttribute('aria-label', 'Progresul tău în AUSF');
-
     const act = Math.max(0, Number(currentVolunteerHoursApproved || 0));
     const vol = Math.max(0, Number(currentVolunteerHoursApprovedV2 || 0));
     const pending = Math.max(0, Number(currentVolunteerHoursPending || 0) + Number(currentVolunteerHoursPendingV2 || 0));
@@ -193,33 +190,47 @@ function renderJourney() {
     const aprobate = act + vol;
     const elig = getHackathonEligibility(act, vol);
     const terminat = hackathonOreMele >= JOURNEY_HACKATHON_MIN_HOURS;
-    const certificat = certificatulMeu;
-    const poateParticipa = elig.ok && !terminat;
-    const etapa = terminat ? 'Hackathon finalizat' : poateParticipa ? 'Te poți înscrie'
-        : elig.missingVol ? `Mai ai nevoie de ${textOre(elig.missingVol)} de voluntariat`
-        : elig.missingTotal ? `Mai ai nevoie de ${textOre(elig.missingTotal)}`
-        : 'Completează checklistul';
+    const prag = JOURNEY_HACKATHON_UNLOCK / JOURNEY_GOAL_TOTAL * 100;
 
-    sumar.innerHTML = `
+    document.getElementById('acasa-ore').innerHTML = `
         <span class="acasa-ore-aprobate">
             <strong class="impact-total">${formatHours(aprobate)}</strong>
             <span>${aprobate === 1 ? 'oră aprobată' : 'ore aprobate'}</span>
+            <span class="acasa-link">Ore <span aria-hidden="true">›</span></span>
         </span>
-        <span class="impact-obiectiv">
-            <span class="sumar-linie"><span>Progres</span> <strong>${formatHours(total)} / ${JOURNEY_GOAL_TOTAL} ore</strong></span>
-            <span class="sumar-bara"><span style="width:${Math.min(100, total / JOURNEY_GOAL_TOTAL * 100)}%"></span></span>
-            ${pending ? `<span class="sumar-ore">${textOre(pending)} în așteptare</span>` : ''}
-        </span>`;
-    host.innerHTML = `
-        <div class="pas"><strong>Activități</strong><span>${formatHours(act)} / ${JOURNEY_GOAL_ACTIVITIES} ore</span></div>
-        <div class="pas"><strong>Voluntariat</strong><span>${formatHours(vol)} / ${JOURNEY_GOAL_VOLUNTEERING} ore</span></div>
-        <button type="button" class="pas" data-pas="hackathon"><strong>Hackathon</strong><span>${etapa} ›</span></button>
-        ${certificat ? `<div class="pas"><strong>Certificat</strong><span>Emis pe ${escapeHtml(formatShortDate(certificat.data_emiterii))}</span></div>` : ''}
-        <button type="button" class="pas" data-pas="total-hours">Vezi toate orele <span aria-hidden="true">→</span></button>`;
-    host.querySelectorAll('[data-pas]').forEach(b => {
-        b.onclick = () => {
-            goToTab(b.dataset.pas);
-            if (b.dataset.pas === 'total-hours') document.querySelector('[data-ore-sectiune="ore"]').click();
-        };
-    });
+        <span class="sumar-linie">Progres <strong>${formatHours(total)} / ${JOURNEY_GOAL_TOTAL} ore</strong></span>
+        <span class="acasa-prag" style="--prag:${prag}%">
+            <span class="sumar-bara"><span style="width:${total / JOURNEY_GOAL_TOTAL * 100}%"></span></span>
+            <span class="acasa-prag-label">Hackathon · ${JOURNEY_HACKATHON_UNLOCK} h</span>
+        </span>
+        ${pending ? `<span class="sumar-ore">${textOre(pending)} în așteptare</span>` : ''}`;
+
+    const pas = document.getElementById('acasa-pas');
+    const actiune = urmatorulPas(elig, terminat, total);
+    pas.replaceChildren();
+    if (!actiune) return;
+    if (!actiune.deschide) {
+        pas.textContent = actiune.text;
+        return;
+    }
+    const buton = document.createElement('button');
+    buton.type = 'button';
+    buton.textContent = actiune.text;
+    buton.onclick = actiune.deschide;
+    pas.append(buton);
+}
+
+function urmatorulPas(elig, terminat, total) {
+    if (certificatulMeu) return null;
+    if (!elig.missingTotal && !elig.checklistComplet && checklistActivities.length) {
+        return { text: 'Completează checklistul', deschide: () => goToTab('checklist') };
+    }
+    if (elig.missingVol) {
+        return { text: `Mai ai nevoie de ${textOre(elig.missingVol)} de voluntariat` };
+    }
+    if (elig.missingTotal || (terminat && total < JOURNEY_GOAL_TOTAL)) {
+        return { text: 'Alege o activitate', deschide: () => document.getElementById('vezi-program').click() };
+    }
+    if (!terminat && elig.ok) return { text: 'Vezi sesiunile de Hackathon', deschide: () => goToTab('hackathon') };
+    return null;
 }

@@ -84,7 +84,7 @@
         requestAnimationFrame(actualizeaza);
     }
 
-    function deschideGrup(grup) {
+    function deschideGrup(grup, sectiuneOre = 'ore') {
         const permise = subTaburi().filter(b => {
             b.classList.remove('alt-grup');
             return getComputedStyle(b).display !== 'none' && GRUP[b.getAttribute('data-tab')] === grup;
@@ -94,7 +94,7 @@
             ? permise[0]
             : (permise.find(b => b.getAttribute('data-tab') === ultimul[grup]) || permise[0]);
         if (tinta) tinta.click();
-        if (grup === 'ore') document.querySelector('[data-ore-sectiune="ore"]').click();
+        if (grup === 'ore') document.querySelector(`[data-ore-sectiune="${sectiuneOre}"]`).click();
         if (!tinta) actualizeaza();
     }
 
@@ -182,14 +182,11 @@
 
     window.initAcasa = function () {
         if (isOwner) ordineMeniu();
-        if (isOwner || isFacilitator) return;
-        document.getElementById('acasa-progres').prepend(document.getElementById('rezumat'));
+        if (isOwner || isFacilitator) return actualizeazaRezumat();
         document.getElementById('acasa-program').prepend(document.getElementById('program-urmator'));
         document.getElementById('acasa').append(document.getElementById('anunturi'));
-        document.getElementById('adauga-ore').onclick = () => {
-            deschideGrup('ore');
-            document.querySelector('[data-ore-sectiune="voluntariat"]').click();
-        };
+        document.getElementById('acasa-ore').onclick = () => deschideGrup('ore');
+        document.getElementById('adauga-ore').onclick = () => deschideGrup('ore', 'voluntariat');
         document.getElementById('vezi-program').onclick = () => {
             deschideGrup('activitati');
             reseteazaProgram();
