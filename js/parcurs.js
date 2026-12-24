@@ -67,6 +67,28 @@ function ownerStatTile(value, label, detail) {
         </li>`;
 }
 
+function casetaVerificare(tip, titlu, numar, detaliu) {
+    return `<button type="button" class="asociatie-verificare${numar > 0 ? ' necesita-verificare' : ''}"
+                data-verificare="${tip}" ${numar === null ? 'disabled' : ''}>
+        <span class="verificare-titlu">${titlu}</span>
+        <strong>${numar ?? '—'}</strong>
+        <span class="verificare-detaliu">${detaliu}</span>
+        <span class="verificare-sageata" aria-hidden="true">→</span>
+    </button>`;
+}
+
+function deschideVerificari(tip) {
+    const ore = tip === 'ore';
+    if (ore) {
+        document.getElementById('volunteer-pending-only').checked = true;
+        renderVolunteerStats();
+    }
+    goToTab(ore ? 'volunteer-stats' : 'payments');
+    const lista = document.getElementById(ore ? 'volunteer-verificari' : 'cotizatii-owner-pending-box');
+    lista.focus({ preventScroll: true });
+    lista.scrollIntoView({ block: 'start', behavior: 'instant' });
+}
+
 function renderOwnerOverview(host) {
     host.style.display = '';
     host.setAttribute('aria-label', 'Situația asociației');
@@ -105,16 +127,25 @@ function renderOwnerOverview(host) {
         const plati = cotizatiiOwnerIncarcate
             ? cotizatiiToate.filter(p => p.status === 'In verificare').length
             : null;
-        continut = `<dl class="asociatie-cifre">
-            <div><dt>Voluntari</dt><dd>${voluntari}</dd></div>
-            <div><dt>Facilitatori</dt><dd>${facilitatori}</dd></div>
-            <div><dt>Activități active</dt><dd>${active}</dd></div>
-            <div><dt>Ore aprobate</dt><dd>${formatHours(aprobate)}</dd></div>
-            <div><dt>Ore în așteptare</dt><dd class="${inAsteptare > 0 ? 'asociatie-atentie' : ''}">${formatHours(inAsteptare)}</dd></div>
-            <div><dt>Plăți de verificat</dt><dd class="${plati > 0 ? 'asociatie-atentie' : ''}">${plati ?? '—'}</dd></div>
-        </dl>`;
+        const cereri = pendingParticipationsForOwner === null ? null : getOwnerPendingItems('').length;
+        const detaliuOre = textOre(inAsteptare) + ' în așteptare';
+        continut = `<div class="asociatie-panou">
+            <div class="asociatie-verificari">
+                ${casetaVerificare('ore', 'Cereri de ore de verificat', cereri, detaliuOre)}
+                ${casetaVerificare('plati', 'Plăți de verificat', plati, plati === null ? '—' : plati ? 'Vezi plățile' : 'La zi')}
+            </div>
+            <dl class="asociatie-cifre">
+                <div><dt>Voluntari</dt><dd>${voluntari}</dd></div>
+                <div><dt>Facilitatori</dt><dd>${facilitatori}</dd></div>
+                <div><dt>Activități active</dt><dd>${active}</dd></div>
+                <div><dt>Ore aprobate</dt><dd>${formatHours(aprobate)}</dd></div>
+            </dl>
+        </div>`;
     }
     host.innerHTML = head + continut;
+    host.querySelectorAll('[data-verificare]').forEach(btn => {
+        btn.onclick = () => deschideVerificari(btn.dataset.verificare);
+    });
     host.querySelector('.asociatie-statistici').onclick = () => goToTab('statistici');
 }
 

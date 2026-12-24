@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=81">
+    <link rel="stylesheet" href="styles.css?v=83">
     <meta name="theme-color" content="#07473b">
     <link rel="stylesheet" href="statistici.css?v=3">
     <link rel="manifest" href="manifest.webmanifest">
@@ -133,8 +133,8 @@
         </div>
         <nav class="tabs" role="tablist" aria-label="Secțiuni">
             <button class="tab-btn filtru-grup" data-tab="acasa" style="display:none">Acasă</button>
-            <button class="tab-btn filtru-grup active" data-tab="current-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Toate</span></button>
-            <button class="tab-btn filtru-grup" data-tab="my-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span>Înscrieri</span></button>
+            <button class="tab-btn filtru-grup active" data-tab="current-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Activități active</span></button>
+            <button class="tab-btn filtru-grup" data-tab="my-activities"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg><span>Înscrierile mele</span></button>
             <button class="tab-btn filtru-grup" data-tab="my-activitys"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14l2 2 4-4"/></svg><span>Organizez</span></button>
             <button class="tab-btn filtru-grup not-owner" data-tab="total-hours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Ore</span></button>
             <button class="tab-btn filtru-grup not-owner not-facilitator" data-tab="checklist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l2 2 3-3M3 13l2 2 3-3M3 20l2 2 3-3M12 6h9M12 13h9M12 20h9"/></svg><span>Checklist</span></button>
@@ -175,9 +175,13 @@
                                 <option value="">Toate departamentele</option>
                             </select>
                         </div>
-                        <label class="program-arhiva">
-                            <input type="checkbox" id="program-arhiva"> Include activitățile încheiate
-                        </label>
+                        <select id="program-arhiva" aria-label="Perioada activităților">
+                            <option value="active">În desfășurare și viitoare</option>
+                            <option value="acum">În desfășurare</option>
+                            <option value="viitoare">Viitoare</option>
+                            <option value="incheiate">Încheiate</option>
+                            <option value="toate">Toate activitățile</option>
+                        </select>
                         <div id="calendar-program" hidden>
                             <div class="calendar-cap">
                                 <button type="button" data-pas="-1" aria-label="Săptămâna anterioară">‹</button>
@@ -393,7 +397,7 @@
 
                 </div>
 
-                <div class="history-box owner-only" id="cotizatii-owner-pending-box">
+                <div class="history-box owner-only" id="cotizatii-owner-pending-box" tabindex="-1" role="region" aria-label="Plăți de verificat">
                     <div class="box-header">
                         <h3>Plăți de verificat</h3>
                     </div>
@@ -498,7 +502,10 @@
                             </div>
                         </div>
                     </div>
-                    <div id="volunteer-approve-all"></div>
+                    <div id="volunteer-verificari" tabindex="-1" role="region" aria-label="Cereri de ore">
+                        <label class="filtru-cereri"><input type="checkbox" id="volunteer-pending-only"> Doar cereri de verificat</label>
+                        <div id="volunteer-approve-all"></div>
+                    </div>
                     <div class="history-content" id="volunteer-stats-content">
                     </div>
                 </div>
@@ -760,15 +767,15 @@
     </div>
 
     <script src="js/supabase-api.js?v=26"></script>
-    <script src="js/comun.js?v=31"></script>
+    <script src="js/comun.js?v=32"></script>
     <script src="js/cont.js?v=27"></script>
     <script src="js/activitati.js?v=29"></script>
-    <script src="js/activitati-ui.js?v=45"></script>
+    <script src="js/activitati-ui.js?v=46"></script>
     <script src="js/formular-activitate.js?v=3"></script>
     <script src="js/checklist.js?v=28"></script>
     <script src="js/ore.js?v=36"></script>
-    <script src="js/parcurs.js?v=39"></script>
-    <script src="js/fondatori.js?v=36"></script>
+    <script src="js/parcurs.js?v=40"></script>
+    <script src="js/fondatori.js?v=37"></script>
     <script src="js/pornire.js?v=32"></script>
     <script src="js/cotizatie.js?v=31"></script>
     <script src="js/hackathon.js?v=32"></script>

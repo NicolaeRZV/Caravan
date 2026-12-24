@@ -18,7 +18,7 @@ let currentVolunteerHoursApproved = 0;
 let currentVolunteerHoursPending = 0;
 let currentVolunteerHoursApprovedV2 = 0;
 let currentVolunteerHoursPendingV2 = 0;
-let pendingParticipationsForOwner = [];
+let pendingParticipationsForOwner = null;
 let pendingPresenceApprovalsForIncharge = [];
 
 let activitySelectedParticipantEmails = [];

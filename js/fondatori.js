@@ -95,6 +95,7 @@ function setupVolunteerFilterListeners() {
             }
         });
     }
+    document.getElementById('volunteer-pending-only').addEventListener('change', renderVolunteerStats);
     volunteerFiltersInitialized = true;
 }
 
@@ -255,6 +256,7 @@ function renderVolunteerStats() {
     const searchTerm = (searchInput?.value || '').toLowerCase().trim();
     const selectedRank = (rankSelect?.value || '').trim();
 
+    const doarCereri = document.getElementById('volunteer-pending-only').checked;
     const filtered = allVolunteers.filter(v => {
         const name = (v.NumeComplet || '').toLowerCase();
         const email = (v.Email || '').toLowerCase();
@@ -266,6 +268,7 @@ function renderVolunteerStats() {
 
         const matchesRank = !selectedRank || rank === selectedRank;
 
+        if (doarCereri) return !!email && getOwnerPendingItems(email).length > 0;
         return matchesSearch && matchesRank;
     });
 
@@ -282,7 +285,10 @@ function renderVolunteerStats() {
 
     if (filtered.length === 0) {
         lastFilteredVolunteers = [];
-        container.innerHTML = '<div class="empty-state"><p>Niciun voluntar nu corespunde căutării.</p></div>';
+        const mesaj = doarCereri && !getOwnerPendingItems('').length
+            ? (pendingParticipationsForOwner === null ? 'Cererile nu sunt disponibile.' : 'Nicio cerere de verificat.')
+            : 'Niciun voluntar nu corespunde căutării.';
+        container.innerHTML = `<div class="empty-state"><p>${mesaj}</p></div>`;
         return;
     }
 
@@ -305,8 +311,7 @@ function renderVolunteerStats() {
     container.innerHTML = bulkBar + filtered.map(v => {
         const email = (v.Email || '').toLowerCase();
         const pending = Number(v.OreNeaprobate || 0);
-        const pendingItems = (pendingParticipationsForOwner || [])
-            .filter(p => (p.VolunteerEmail || '').toLowerCase() === email && (p.Status || '').toLowerCase() === 'pending');
+        const pendingItems = email ? getOwnerPendingItems(email) : [];
 
         const pendingHtml = pendingItems.length === 0
             ? ''
@@ -390,13 +395,13 @@ async function loadPendingParticipationsForOwner() {
             },
         });
         if (!res.ok) {
-            pendingParticipationsForOwner = [];
+            pendingParticipationsForOwner = null;
             return;
         }
         pendingParticipationsForOwner = await res.json();
     } catch (err) {
         console.error('Error loading pending participations', err);
-        pendingParticipationsForOwner = [];
+        pendingParticipationsForOwner = null;
     }
 }
 

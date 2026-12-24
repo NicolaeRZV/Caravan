@@ -2968,6 +2968,7 @@ nav.tabs .fara-prezente { display: none; }
     background: white;
     padding: 0 12px;
 }
+#filtre-program #arata-calendar { flex: none; white-space: nowrap; padding-inline: 8px; }
 #filtru-departament { min-width: 0; max-width: 100%; }
 #filtre-program #arata-calendar[aria-expanded="true"],
 #filtre-program button:hover { color: var(--brand-700); background: var(--brand-100); }
@@ -3175,10 +3176,20 @@ body.is-owner #journey::before { display: none; }
 .asociatie-cap h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); color: white; letter-spacing: -.035em; }
 .asociatie-cap p { color: #d2e8de; font-size: .9rem; margin-top: 2px; }
 .asociatie-cap > div { min-width: 0; overflow-wrap: anywhere; }
-.program-arhiva { display: none; }
 #istoric-activitati-lista { margin-top: 12px; }
-body:is(.is-owner, .is-facilitator) .program-arhiva { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
-.program-arhiva input { accent-color: var(--brand-700); width: 18px; height: 18px; flex: none; }
+#program-arhiva {
+    width: 100%;
+    margin-top: 8px;
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    font: inherit;
+    font-size: .88rem;
+    font-weight: 600;
+    color: var(--ink-2);
+    padding: 0 12px;
+}
 .asociatie-statistici {
     min-height: 44px;
     color: var(--sun);
@@ -3189,34 +3200,68 @@ body:is(.is-owner, .is-facilitator) .program-arhiva { display: flex; align-items
     cursor: pointer;
 }
 .asociatie-statistici:hover { text-decoration: underline; }
-.asociatie-cifre {
+.asociatie-panou, .asociatie-verificari, .asociatie-cifre {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
 }
+.asociatie-panou { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: center; }
+.asociatie-verificari { align-self: stretch; }
+.asociatie-verificare {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    gap: 5px;
+    background: #ffffff10;
+    border: 1px solid #ffffff50;
+    border-radius: 12px;
+    color: white;
+    padding: 14px;
+    cursor: pointer;
+    font-size: .9rem;
+    line-height: 1.3;
+}
+.asociatie-verificare.necesita-verificare { color: #173c32; background: #fff3cc; border-color: #ffdc72; }
+.asociatie-verificare:enabled:hover .verificare-titlu { text-decoration: underline; }
+.asociatie-verificare:focus-visible { outline: 3px solid white; outline-offset: 3px; }
+.asociatie-verificare:disabled { cursor: default; }
+.verificare-titlu { font-weight: 650; }
+.asociatie-verificare strong { font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; order: -1; }
+.verificare-sageata { position: absolute; top: 12px; right: 14px; font-size: 1.3rem; }
+.asociatie-verificare:disabled .verificare-sageata { display: none; }
+.verificare-detaliu { font-size: .8rem; opacity: .88; margin-top: auto; }
+.asociatie-cifre { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 0; }
 .asociatie-cifre > div {
     display: flex;
     flex-direction: column-reverse;
     justify-content: flex-end;
-    gap: 4px;
-    padding: 12px;
-    border: 1px solid #ffffff20;
-    border-radius: var(--radius);
-    background: #ffffff10;
+    gap: 5px;
+    padding: 0 12px;
     overflow-wrap: anywhere;
 }
+.asociatie-cifre > div + div { border-left: 1px solid #ffffff38; }
 .asociatie-cifre dt { color: #e2f1e9; font-size: .875rem; line-height: 1.3; }
-.asociatie-cifre dd { font-size: 1.65rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
-.asociatie-atentie { color: var(--sun); }
+.asociatie-cifre dd { font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+#volunteer-stats:has(#volunteer-pending-only:checked) .box-header .form-row { display: none; }
+.filtru-cereri { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.filtru-cereri input { accent-color: var(--brand-700); width: 18px; height: 18px; }
+#volunteer-verificari, #cotizatii-owner-pending-box { scroll-margin-top: calc(var(--header-h) + 88px); }
 @media (max-width: 1050px) {
-    .asociatie-cifre { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .asociatie-panou { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .asociatie-cifre { text-align: center; }
 }
 @media (max-width: 720px) {
-    body.is-owner #journey { padding: 6px 12px 12px; margin-bottom: 14px; }
+    body.is-owner #journey { padding: 6px 12px 14px; margin-bottom: 14px; }
     .asociatie-cap { margin-block: 8px 12px; }
-    .asociatie-cifre { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .asociatie-cifre > div { padding: 10px; }
-    .asociatie-cifre dd { font-size: 1.4rem; }
+    .asociatie-verificari { gap: 8px; }
+    .asociatie-verificare { padding: 10px; font-size: .85rem; }
+    .asociatie-verificare strong { font-size: 1.75rem; }
+    .verificare-sageata { top: 8px; right: 10px; }
+    .asociatie-cifre { grid-template-columns: repeat(2, minmax(0, 1fr)); text-align: left; }
+    .asociatie-cifre > div { padding: 0 10px; }
+    .asociatie-cifre > div:nth-child(odd) { border-left: 0; }
+    .asociatie-cifre dd { font-size: 1.3rem; }
     .asociatie-cifre dt { font-size: .82rem; }
 }
 .acasa-cap { margin: 0 0 8px; }
@@ -3294,6 +3339,7 @@ button.activity-participants { background: transparent; text-align: left; border
 .activity-dept-badge--cooking { color: #135c80; background: #e4f3fc; }
 .activity-dept-badge--book-club { color: #845b03; background: var(--sun-50); }
 #filtre-program button, #filtru-departament { min-height: 44px; border-radius: var(--radius); }
+#filtre-program #arata-calendar { flex: none; white-space: nowrap; padding-inline: 8px; }
 #filtru-departament { min-width: 0; }
 #checklist .history-box { border: none; padding: 0; background: none; box-shadow: none; }
 .hours-circles { display: grid; grid-template-columns: minmax(0,1fr); padding: 0; gap: 0; border: 0; }
@@ -3484,7 +3530,7 @@ button.activity-participants { background: transparent; text-align: left; border
 .agenda-item details { flex: 1 1 10rem; min-width: 0; }
 .agenda summary {
     display: grid;
-    grid-template-columns: 160px minmax(0, 1fr);
+    grid-template-columns: 160px minmax(0, 1fr) 16px;
     align-items: center;
     gap: 8px 16px;
     min-height: 76px;
@@ -3501,7 +3547,7 @@ button.activity-participants { background: transparent; text-align: left; border
 .agenda strong { color: var(--ink); font-size: 1rem; font-weight: 650; }
 .agenda small { display: block; color: var(--muted); font-size: .84rem; margin-top: 3px; }
 .agenda button { cursor: pointer; }
-.agenda-principal, .agenda-actiuni button {
+.agenda-actiuni button {
     background: transparent;
     border: 0;
     color: var(--brand-700);
@@ -3511,7 +3557,12 @@ button.activity-participants { background: transparent; text-align: left; border
     min-height: 40px;
     padding: 5px 8px;
 }
-.agenda-principal { margin: 16px 12px 12px auto; max-width: calc(100% - 24px); }
+.agenda-item > .agenda-inscrie { margin: 16px 12px 12px auto; max-width: calc(100% - 24px); }
+.agenda-stare { display: block; font-size: .8rem; font-weight: 650; color: var(--brand-700); margin-top: 5px; }
+.agenda-continut [data-prezenta] { font-weight: 600; color: var(--brand-700); }
+.agenda-continut .feedback-btn, .agenda-continut .feedback-rezumat { margin: 0 0 12px; }
+.agenda-continut .feedback-stele-mici { white-space: nowrap; }
+.agenda-continut .feedback-btn--trimis { flex-wrap: wrap; color: var(--brand-700); background: var(--brand-50); }
 .agenda .agenda-inscrie { border-radius: 8px; padding: 8px 13px; background: var(--brand-700); color: white; }
 .agenda-continut { padding: 0 12px 16px; overflow-wrap: anywhere; }
 .agenda-continut p { margin: 0 0 8px; white-space: pre-line; }
@@ -3521,11 +3572,14 @@ button.activity-participants { background: transparent; text-align: left; border
 .agenda button:hover { text-decoration: underline; }
 .agenda .activity-special-badge { display: block; white-space: normal; font-size: .8rem; }
 @media (max-width: 800px) {
+    .agenda-chevron { grid-area: 1 / 2 / 3 / 3; }
     .agenda summary {
-        grid-template-columns: minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr) 16px;
         gap: 4px;
         padding-inline: 10px;
     }
+    .agenda-item details { flex-basis: 100%; }
+    .agenda-item > .agenda-inscrie { width: 100%; margin: 0 10px 12px; max-width: calc(100% - 20px); }
     .agenda-data small { display: inline; margin-left: 6px; font-size: inherit; }
 
 }
