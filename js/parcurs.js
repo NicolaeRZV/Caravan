@@ -73,16 +73,6 @@ function goToTab(tabId) {
 }
 window.goToTab = goToTab;
 
-function ownerStatTile(value, label, detail) {
-    return `
-        <li class="journey-step journey-step--stat">
-            <div class="journey-step-body">
-                <div class="journey-step-title">${value}</div>
-                <div class="journey-step-meta">${label}${detail ? `<br>${detail}` : ''}</div>
-            </div>
-        </li>`;
-}
-
 function casetaVerificare(tip, titlu, numar, detaliu) {
     return `<button type="button" class="asociatie-verificare${numar > 0 ? ' necesita-verificare' : ''}"
                 data-verificare="${tip}" ${numar === null ? 'disabled' : ''}>
@@ -165,40 +155,46 @@ function renderOwnerOverview(host) {
     host.querySelector('.asociatie-statistici').onclick = () => goToTab('statistici');
 }
 
-function renderFacilitatorOverview(host, sumar) {
+function renderFacilitatorOverview(host) {
     host.style.display = '';
-    host.setAttribute('aria-label', 'Activitățile tale de facilitator');
-    const user = getCurrentUser();
-    const name = getUserDisplayName(user);
-    const greeting = `Salut${name && !name.includes('@') ? `, ${escapeHtml(name)}` : ''}!`;
-    const mine = (currentActivities || []).filter(isMyFacilitatedActivity);
-    const { total, incheiate } = bilantFacilitare(mine);
+    host.setAttribute('aria-label', 'Activitățile mele');
+    const name = getUserDisplayName(getCurrentUser());
+    const salut = name && !name.includes('@') ? `Bună, ${escapeHtml(name.split(/\s+/)[0])}!` : 'Bună!';
+    const mine = currentActivities.filter(isMyFacilitatedActivity);
+    const { total } = bilantFacilitare(mine);
     const upcoming = mine.filter(activitateViitoare);
-    sumar.textContent = `${formatHours(total)} h facilitate · ${upcoming.length === 1 ? 'o activitate viitoare' : upcoming.length + ' activități viitoare'}`;
     const participants = upcoming.reduce((sum, a) => sum + Number(a.participantsCount || 0), 0);
-    const next = upcoming.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
+    const inceput = a => {
+        const interval = intervalActivitate(a);
+        return interval.start || interval.final;
+    };
+    const next = upcoming.sort((a, b) => inceput(a) - inceput(b))[0];
+    const pending = pendingPresenceApprovalsForIncharge.length;
 
     host.innerHTML = `
-        <div class="journey-top">
-            <div>
-                <div class="journey-greeting">${greeting}</div>
-                <h2 class="journey-title">Activitățile tale</h2>
-            </div>
+        <div class="asociatie-cap">
+            <div><h2>${salut}</h2><p>Activitățile mele</p></div>
+            <button type="button" class="asociatie-statistici" id="journey-fac-part">Participanții mei →</button>
         </div>
-        <ol class="journey-steps journey-steps--overview">
-            ${ownerStatTile(String(upcoming.length), upcoming.length === 1 ? 'Activitate viitoare' : 'Activități viitoare', 'organizate de tine')}
-            ${ownerStatTile(String(participants), participants === 1 ? 'Participant înscris' : 'Participanți înscriși', 'la activitățile viitoare')}
-            ${ownerStatTile(formatHours(total), 'Ore facilitate', incheiate.length === 1 ? 'o activitate încheiată' : incheiate.length + ' activități încheiate')}
-        </ol>
-        <div class="journey-next">
+        <div class="fac-bilant">
+            <button type="button" id="fac-prezente" class="asociatie-verificare${pending ? ' necesita-verificare' : ''}">
+                <strong>${pending}</strong>
+                <span class="verificare-titlu">${pending === 1 ? 'Prezență de confirmat' : 'Prezențe de confirmat'}</span>
+                <span class="verificare-sageata" aria-hidden="true">→</span>
+            </button>
+            <dl class="asociatie-cifre">
+                <div><dt>${upcoming.length === 1 ? 'Activitate viitoare' : 'Activități viitoare'}</dt><dd>${upcoming.length}</dd></div>
+                <div><dt>${participants === 1 ? 'Înscriere' : 'Înscrieri'}</dt><dd>${participants}</dd></div>
+                <div><dt>Ore facilitate</dt><dd>${formatHours(total)}</dd></div>
+            </dl>
+        </div>
+        <div class="fac-urmatoarea">
             <span>${next
-                ? `<strong>Următoarea ta activitate:</strong> ${escapeHtml(next.name)} · ${formatDate(next.date)}${next.timeInterval ? `, ${escapeHtml(next.timeInterval)}` : ''}.`
-                : (canCreateActivities()
-                    ? '<strong>Nu ai activități programate.</strong> Creează una, iar elevii se pot înscrie imediat.'
-                    : '<strong>Nu ai activități programate.</strong> Activitățile le pune în calendar șeful departamentului.')}</span>
-            ${canCreateActivities() ? '<button type="button" class="journey-next-btn" id="journey-fac-add">Adaugă activitate</button>' : ''}
-            <button type="button" class="journey-next-btn" id="journey-fac-part">Participanții mei</button>
+                ? `<strong>${escapeHtml(next.name)}</strong> · ${escapeHtml(formatDate(next.date))} ${escapeHtml(next.timeInterval || '')}`
+                : 'Nu ai activități programate.'}</span>
+            ${canCreateActivities() ? '<button type="button" class="asociatie-statistici" id="journey-fac-add">Adaugă activitate</button>' : ''}
         </div>`;
+    document.getElementById('fac-prezente').onclick = () => goToTab('my-activitys');
     document.getElementById('journey-fac-add')?.addEventListener('click', () => {
         goToTab('current-activities');
         openActivityModal('current');
@@ -220,7 +216,7 @@ function renderJourney() {
 
     const sumar = document.getElementById('sumar-scurt');
     if (isFacilitator) {
-        renderFacilitatorOverview(host, sumar);
+        renderFacilitatorOverview(host);
         return;
     }
 

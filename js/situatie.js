@@ -320,6 +320,7 @@ async function initSituatie() {
     });
     if (poateVedea) {
         await incarcaParticipantiiMei();
+        renderMyActivitys();
         renderActivitatileMele();
     }
 }

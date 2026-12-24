@@ -205,11 +205,54 @@ async function loadPendingPresenceApprovalsForCurrentUser() {
             pendingPresenceApprovalsForIncharge = [];
             return;
         }
-        pendingPresenceApprovalsForIncharge = await res.json();
+        const rows = await res.json();
+        if (isFacilitator && rows.length) await completeazaNumePrezente(rows);
+        pendingPresenceApprovalsForIncharge = rows;
     } catch (err) {
         console.error('Error loading presence approvals for organiser', err);
         pendingPresenceApprovalsForIncharge = [];
     }
+}
+
+function numeParticipant(valoare) {
+    const nume = String(valoare || '').trim();
+    return nume.includes('@') ? '' : nume;
+}
+
+async function completeazaNumePrezente(rows) {
+    const email = r => String(r.VolunteerEmail || '').trim().toLowerCase();
+    const cunoscute = new Set(participantiiMei.filter(p => numeParticipant(p.nume))
+        .map(p => p.email?.trim().toLowerCase()));
+    const adrese = [...new Set(rows.map(email).filter(a => a && !cunoscute.has(a)))];
+    if (!adrese.length) return;
+    try {
+        const filtru = encodeURIComponent(adrese.map(a => JSON.stringify(a)).join(','));
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/rpc/ausf_participanti_lista?select=email,nume&email=in.(${filtru})`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}'
+        });
+        if (!res.ok) return;
+        const nume = new Map((await res.json()).map(p => [p.email, numeParticipant(p.nume)]));
+        for (const row of rows) row.nume = nume.get(email(row));
+    } catch (err) {
+        console.warn('Lista numelor nu este disponibilă.', err);
+    }
+}
+
+function prezentaFacilitator(item) {
+    const email = String(item.VolunteerEmail || '').trim().toLowerCase();
+    const participant = email && participantiiMei.find(p => p.email?.trim().toLowerCase() === email);
+    const nume = escapeHtml(numeParticipant(item.nume) || numeParticipant(participant?.nume) || 'Nume indisponibil');
+    const activitate = escapeHtml(item.ActivityName || 'Activitate');
+    const id = Number(item.id);
+    return `<div class="fac-prezenta">
+        <div class="fac-identitate"><span>Participant</span><strong>${nume}</strong></div>
+        <div class="fac-identitate"><span>Activitate</span><strong>${activitate}</strong></div>
+        <span class="fac-durata">${textOre(Number(item.Hours || 0))}</span>
+        <div class="fac-decizie">
+            <button type="button" onclick="setOrganiserApproval(${id}, 'Acepted')" aria-label="Confirmă prezența pentru ${nume} la ${activitate}">Confirmă</button>
+            <button type="button" onclick="markVolunteerNoShow(${id})" aria-label="Nu a venit · ${nume} · ${activitate} · scade 2 ore">Nu a venit (−2 h)</button>
+        </div>
+    </div>`;
 }
 
 let noShowNotice = '';
@@ -225,6 +268,10 @@ function renderMyActivitys() {
         return;
     }
 
+    if (isFacilitator) {
+        host.innerHTML = note + pendingPresenceApprovalsForIncharge.map(prezentaFacilitator).join('');
+        return;
+    }
     host.innerHTML = note + pendingPresenceApprovalsForIncharge.map(item => `
         <div class="vol-ora">
             <div class="vol-ora-text">

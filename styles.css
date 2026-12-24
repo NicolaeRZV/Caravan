@@ -3847,3 +3847,81 @@ body:has(#activity-modal[open]) { overflow: hidden; }
 #ordine-lista button:first-child { margin-left: auto; }
 #ordine-lista button:disabled { opacity: .3; cursor: default; }
 #ordine-stare { color: var(--muted); }
+
+/* Rezumat și prezențe pentru facilitatori */
+body.is-facilitator #rezumat-toggle,
+body.is-facilitator #journey::before,
+body.is-facilitator #my-activitys .section-header { display: none; }
+body.is-facilitator #journey {
+    padding: 14px var(--inset) 12px;
+    box-shadow: var(--shadow-sm);
+}
+.fac-bilant {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr);
+    gap: 16px;
+    align-items: center;
+}
+.fac-bilant .asociatie-cifre { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fac-bilant .asociatie-cifre > div + div { border-left: 1px solid #ffffff38; }
+.fac-urmatoarea {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-top: 16px;
+    padding-top: 8px;
+    gap: 0 12px;
+    border-top: 1px solid #ffffff38;
+    font-size: .9rem;
+    color: #d2e8de;
+}
+.fac-urmatoarea span { padding-block: 8px; overflow-wrap: anywhere; }
+.fac-urmatoarea strong { color: white; }
+body.is-facilitator #my-activitys-list { gap: 0; }
+.fac-prezenta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto;
+    align-items: center;
+    gap: 16px;
+    padding-block: 16px;
+    border-top: 1px solid var(--line);
+}
+.fac-prezenta:last-child { padding-bottom: 0; }
+.fac-identitate { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.fac-identitate span { color: var(--muted); font-size: .8rem; }
+.fac-identitate strong { font-size: 1.05rem; font-weight: 650; color: var(--ink); line-height: 1.35; }
+.fac-durata { font-size: .9rem; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.fac-decizie { display: flex; gap: 8px; }
+.fac-decizie button {
+    background: var(--brand-700);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: white;
+    cursor: pointer;
+    min-height: 44px;
+    padding: 8px 14px;
+    font: inherit;
+    font-size: .88rem;
+    font-weight: 600;
+}
+.fac-decizie button:hover { background: var(--brand); }
+.fac-decizie button:last-child { color: #9b342c; background: var(--surface); border-color: var(--line); }
+.fac-decizie button:last-child:hover { background: #fff3ef; }
+@media (max-width: 1000px) {
+    .fac-prezenta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fac-decizie { justify-self: end; width: max-content; }
+}
+@media (max-width: 720px) {
+    body.is-facilitator #journey { padding: 6px 12px 12px; }
+    .fac-bilant { grid-template-columns: minmax(0, 1fr); }
+    .fac-bilant .asociatie-cifre > div { padding: 0 6px; }
+    .fac-bilant .asociatie-verificare { flex-direction: row; align-items: center; gap: 10px; padding-right: 32px; }
+    .fac-prezenta { gap: 12px; align-items: start; }
+    .fac-durata, .fac-decizie { grid-column: 1 / -1; }
+    .fac-decizie { width: 100%; }
+    .fac-decizie button { flex: 1; padding-inline: 5px; }
+}
+@media (max-width: 400px) {
+    .fac-prezenta { grid-template-columns: minmax(0, 1fr); }
+}

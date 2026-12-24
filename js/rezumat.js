@@ -12,7 +12,7 @@
         if (!rez) return;
         const minimizat = localStorage.getItem(CHEIE) !== '0';
         rez.hidden = (!isOwner && !isFacilitator) || tabActiv() !== PRIMA_PAGINA;
-        rez.classList.toggle('rezumat--minimizat', !isOwner && minimizat);
+        rez.classList.toggle('rezumat--minimizat', !isOwner && !isFacilitator && minimizat);
         const btn = document.getElementById('rezumat-toggle');
         const act = document.getElementById('rezumat-actiune');
         if (btn) btn.setAttribute('aria-expanded', minimizat ? 'false' : 'true');
