@@ -299,9 +299,6 @@
             if (e.target.closest('[data-profil-deschide]')) deschideProfil();
         });
         document.getElementById('close-profil-modal')?.addEventListener('click', inchideProfil);
-        document.getElementById('profil-modal')?.addEventListener('click', (e) => {
-            if (e.target.id === 'profil-modal') inchideProfil();
-        });
 
         new MutationObserver(programeaza).observe(document.body, { attributes: true, attributeFilter: ['class'] });
         const nav = document.querySelector('nav.tabs');

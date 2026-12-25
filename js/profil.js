@@ -141,6 +141,7 @@
             const cine = $('profil-cine');
             if (cine) cine.textContent = [nume, getCurrentUser()?.email].filter(Boolean).join(' · ');
             $('profil-telefon').value = telefon;
+            delete $('profil-modal').dataset.modificat;
             mesajProfil('Salvat.');
         } catch (err) {
             console.error('Profilul nu s-a putut salva', err);
@@ -235,10 +236,7 @@
             if (meniuDeschis() && !e.target.closest('#cont-meniu')) inchideMeniu();
         });
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                if (meniuDeschis()) inchideMeniu(true);
-                else if ($('parola-modal').classList.contains('active')) inchideParola();
-            }
+            if (e.key === 'Escape' && meniuDeschis()) inchideMeniu(true);
             if (!meniuDeschis() || !['ArrowDown', 'ArrowUp'].includes(e.key)) return;
             const iteme = [...dropdown.querySelectorAll('.cont-item:not([hidden])')];
             const i = iteme.indexOf(document.activeElement);
@@ -263,7 +261,6 @@
             ['parola-veche', 'parola-noua', 'parola-noua-2'].forEach(id => { $(id).type = e.target.checked ? 'text' : 'password'; });
         });
         document.querySelectorAll('[data-parola-inchide]').forEach(b => b.addEventListener('click', inchideParola));
-        $('parola-modal')?.addEventListener('click', (e) => { if (e.target.id === 'parola-modal') inchideParola(); });
 
         if (getCurrentUser()?.user_metadata?.schimba_parola === true) deschideParolaObligatorie();
 

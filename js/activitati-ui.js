@@ -127,6 +127,10 @@ function setupActivityVolunteerPickers() {
             renderVolunteerDropdown(lista, input.value, alege);
             lista.classList.add('open');
             input.setAttribute('aria-expanded', 'true');
+            pozitioneaza();
+        }
+        function pozitioneaza() {
+            if (!lista.classList.contains('open')) return;
             const zona = input.closest('.editor-campuri').getBoundingClientRect();
             const pozitie = input.getBoundingClientRect();
             lista.classList.toggle('deasupra', zona.bottom - pozitie.bottom < lista.offsetHeight &&
@@ -134,6 +138,7 @@ function setupActivityVolunteerPickers() {
         }
         lista.addEventListener('mousedown', e => e.preventDefault());
         input.addEventListener('focus', afiseaza);
+        input.addEventListener('pozitioneaza', pozitioneaza);
         input.addEventListener('click', () => { if (!lista.classList.contains('open')) afiseaza(); });
         input.addEventListener('input', () => {
             if (emailInput) emailInput.value = '';

@@ -38,6 +38,7 @@ function anunturiRender() {
         <span>${escapeHtml(active[0].text)}</span>
         <b aria-hidden="true">›</b>` : '';
     host.hidden = false;
+    document.getElementById('anunturi-titlu').textContent = anunturiFormDeschis ? 'Anunț nou' : 'Anunțuri';
     if (anunturiIndisponibile && !active.length) {
         host.innerHTML = '<p class="anunt-nota">Anunțurile nu sunt disponibile.</p>';
         return;
@@ -73,7 +74,6 @@ function anunturiRender() {
         </form>` : `<button type="button" class="anunt-link anunt-nou" data-anunt="nou">+ Anunț nou</button>`) : '';
 
     host.innerHTML = `
-        <h2>${anunturiFormDeschis ? 'Anunț nou' : 'Anunțuri'}</h2>
         ${anunturiFormDeschis ? fondatoare : ''}
         ${lista || (!anunturiFormDeschis ? '<p class="anunt-nota">Niciun anunț.</p>' : '')}
         <div class="anunt-subsol">${mai}${anunturiFormDeschis ? '' : fondatoare}</div>`;
@@ -125,7 +125,7 @@ async function anunturiSterge(id) {
 async function deschideAnunturi() {
     const dialog = document.getElementById('anunturi-dialog');
     if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
+    dialog.querySelector('.modal-corp').scrollTop = 0;
     if (anunturiFormDeschis) return;
     await anunturiIncarca();
     if (anunturiFormDeschis) return;
@@ -137,11 +137,11 @@ async function initAnunturi() {
     document.getElementById('anunturi-scurt').addEventListener('click', deschideAnunturi);
     const host = document.getElementById('anunturi');
     if (!host) return;
+    document.querySelector('#anunturi-dialog .close').addEventListener('click', () => document.getElementById('anunturi-dialog').close());
     if (isOwner) {
         document.getElementById('creeaza-anunt').addEventListener('click', () => {
             const dialog = document.getElementById('anunturi-dialog');
             dialog.showModal();
-            dialog.scrollTop = 0;
             if (!anunturiFormDeschis) {
                 anunturiFormDeschis = true;
                 anunturiRender();

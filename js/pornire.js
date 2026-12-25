@@ -122,19 +122,10 @@ function setupForms() {
         closeModal();
     });
     document.getElementById('close-join-modal').addEventListener('click', closeJoinModal);
-    document.getElementById('join-activity-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'join-activity-modal') closeJoinModal();
-    });
 
     const closeParticipantsBtn = document.getElementById('close-participants-modal');
     if (closeParticipantsBtn) {
         closeParticipantsBtn.addEventListener('click', closeParticipantsModal);
-    }
-    const participantsModal = document.getElementById('participants-modal');
-    if (participantsModal) {
-        participantsModal.addEventListener('click', (e) => {
-            if (e.target.id === 'participants-modal') closeParticipantsModal();
-        });
     }
 
     const forceAddBtn = document.getElementById('participants-force-add-btn');
@@ -165,15 +156,9 @@ function setupForms() {
     const joinQuickConfirm = document.getElementById('join-quick-confirm-btn');
     const joinQuickCancel = document.getElementById('join-quick-cancel-btn');
     const joinQuickClose = document.getElementById('close-join-quick-modal');
-    const joinQuickModal = document.getElementById('join-activity-quick-modal');
     if (joinQuickConfirm) joinQuickConfirm.addEventListener('click', confirmQuickJoinActivity);
     if (joinQuickCancel) joinQuickCancel.addEventListener('click', closeQuickJoinModal);
     if (joinQuickClose) joinQuickClose.addEventListener('click', closeQuickJoinModal);
-    if (joinQuickModal) {
-        joinQuickModal.addEventListener('click', (e) => {
-            if (e.target.id === 'join-activity-quick-modal') closeQuickJoinModal();
-        });
-    }
 
     setupActivityVolunteerPickers();
 }

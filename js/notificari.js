@@ -281,8 +281,7 @@
         });
         document.addEventListener('keydown', (e) => {
             if (e.key !== 'Escape') return;
-            if ($('notif-setari-modal').classList.contains('active')) inchideSetari();
-            else if (!$('notif-panou').hidden) { deschidePanou(false); $('notif-clopotel').focus(); }
+            if (!$('notif-panou').hidden) { deschidePanou(false); $('notif-clopotel').focus(); }
         });
 
         $('notif-anunturi').addEventListener('click', () => mergiLa('anunturi'));
@@ -302,7 +301,6 @@
             if (e.target.closest('[data-notif-setari]')) { e.preventDefault(); deschideSetari(); }
         });
         document.querySelectorAll('[data-notif-inchide]').forEach(b => b.addEventListener('click', inchideSetari));
-        $('notif-setari-modal').addEventListener('click', (e) => { if (e.target.id === 'notif-setari-modal') inchideSetari(); });
         document.querySelectorAll('[data-notif-tip]').forEach(c => c.addEventListener('change', salveazaSetari));
 
         $('notif-push-btn').addEventListener('click', async (e) => {

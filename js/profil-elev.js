@@ -131,7 +131,7 @@ function deschideProfilElev(email) {
         <header class="pe-cap">
             <div class="pe-avatar" aria-hidden="true">${escapeHtml(getInitials(v.NumeComplet || v.Email))}</div>
             <div class="pe-cap-text">
-                <h2 class="pe-nume">${escapeHtml(v.NumeComplet || v.Email)}</h2>
+                <h3 class="pe-nume">${escapeHtml(v.NumeComplet || v.Email)}</h3>
                 <div class="pe-mic">${contact}</div>
                 ${detalii ? `<div class="pe-mic">${detalii}</div>` : ''}
             </div>
@@ -203,7 +203,7 @@ function deschideFisaFacilitator(email) {
         <header class="pe-cap">
             <div class="pe-avatar" aria-hidden="true">${escapeHtml(getInitials(p.nume || e))}</div>
             <div class="pe-cap-text">
-                <h2 class="pe-nume">${escapeHtml(p.nume || e)}</h2>
+                <h3 class="pe-nume">${escapeHtml(p.nume || e)}</h3>
                 <div class="pe-mic">${tel ? `<a href="tel:${escapeHtml(tel.replace(/[^0-9+]/g, ''))}">${escapeHtml(tel)}</a>` : 'fără telefon'}</div>
             </div>
         </header>
@@ -244,11 +244,7 @@ document.addEventListener('click', (e) => {
         deschideProfilElev(deschide.dataset.profilElev);
         return;
     }
-    if (e.target.closest('[data-profil-elev-inchide]') || e.target.id === 'profil-elev-modal') {
+    if (e.target.closest('[data-profil-elev-inchide]')) {
         inchideProfilElev();
     }
-});
-
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') inchideProfilElev();
 });

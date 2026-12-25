@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Un strop de fericire - AUSF</title>
     <link rel="preconnect" href="https://gtkxleuxhjcmxagfctgb.supabase.co" crossorigin>
-    <link rel="stylesheet" href="styles.css?v=101">
+    <link rel="stylesheet" href="styles.css?v=102">
     <meta name="theme-color" content="#07473b">
     <link rel="stylesheet" href="statistici.css?v=6">
     <link rel="manifest" href="manifest.webmanifest">
@@ -534,13 +534,14 @@
         </div>
     </main>
 
-    <dialog id="activity-modal" aria-labelledby="modal-title">
-        <div class="editor-cap">
+    <dialog class="modal" id="activity-modal">
+        <div class="modal-content modal-content--lat">
+        <div class="modal-cap">
             <h2 id="modal-title">Adaugă activitate</h2>
             <button type="button" class="close" aria-label="Închide">&times;</button>
         </div>
         <form id="activity-form" novalidate>
-            <div class="editor-campuri">
+            <div class="modal-corp editor-campuri">
                 <div class="editor-rand">
                     <div class="form-group">
                         <label for="activity-name">Numele activității</label>
@@ -620,18 +621,22 @@
                     <input type="hidden" id="activity-checklist-value" value="">
                 </div>
             </div>
-            <div class="editor-actiuni">
+            <div class="modal-actiuni">
                 <p class="form-hint form-hint--eroare" id="activity-form-eroare" role="alert"></p>
                 <button type="button" id="activity-cancel">Anulează</button>
                 <button type="submit" class="submit-btn" id="activity-submit-btn">Adaugă activitatea</button>
             </div>
         </form>
+        </div>
     </dialog>
 
     <div class="modal" id="profil-modal">
         <div class="modal-content modal-content--compact">
-            <span class="close" id="close-profil-modal">&times;</span>
-            <h2>Profilul meu</h2>
+            <div class="modal-cap">
+                <h2>Profilul meu</h2>
+                <button type="button" class="close" id="close-profil-modal" aria-label="Închide">&times;</button>
+            </div>
+            <div class="modal-corp">
             <p class="box-subtitle profil-cine" id="profil-cine"></p>
             <div id="profil-certificat" hidden></div>
             <details id="ordine-meniu" hidden>
@@ -672,18 +677,29 @@
                     </div>
                     <p class="user-profile-hint" id="profile-save-hint"></p>
                 </div>
+            </div>
         </div>
     </div>
 
-    <dialog id="anunturi-dialog" aria-label="Anunțuri">
-        <form method="dialog"><button type="submit" aria-label="Închide anunțurile">×</button></form>
-        <section class="anunturi" id="anunturi" tabindex="-1" aria-label="Anunțuri de la fondatoare" hidden></section>
+    <dialog class="modal" id="anunturi-dialog">
+        <div class="modal-content">
+            <div class="modal-cap">
+                <h2 id="anunturi-titlu">Anunțuri</h2>
+                <button type="button" class="close" aria-label="Închide">&times;</button>
+            </div>
+            <div class="modal-corp">
+                <section class="anunturi" id="anunturi" aria-label="Anunțuri de la fondatoare" hidden></section>
+            </div>
+        </div>
     </dialog>
 
     <div class="modal" id="notif-setari-modal">
         <div class="modal-content modal-content--compact">
-            <span class="close" data-notif-inchide>&times;</span>
-            <h2>Notificări</h2>
+            <div class="modal-cap">
+                <h2>Notificări</h2>
+                <button type="button" class="close" data-notif-inchide aria-label="Închide">&times;</button>
+            </div>
+            <div class="modal-corp">
             <div class="notif-setari-telefon">
                 <strong>Pe acest telefon</strong>
                 <p id="notif-push-stare"></p>
@@ -697,13 +713,17 @@
                 <label class="notif-optiune not-facilitator"><input type="checkbox" data-notif-tip="cotizatie"> Cotizație și certificat</label>
                 <p class="form-hint" id="notif-setari-mesaj" role="status"></p>
             </div>
+            </div>
         </div>
     </div>
 
     <div class="modal" id="parola-modal">
         <div class="modal-content modal-content--compact">
-            <span class="close" data-parola-inchide>&times;</span>
-            <h2 id="parola-titlu">Schimbă parola</h2>
+            <div class="modal-cap">
+                <h2 id="parola-titlu">Schimbă parola</h2>
+                <button type="button" class="close" data-parola-inchide aria-label="Închide">&times;</button>
+            </div>
+            <div class="modal-corp">
             <p class="parola-obligatorie-text" id="parola-obligatorie-text" hidden>Alege-ți o parolă nouă.</p>
             <form id="parola-form" novalidate>
                 <div class="form-group" data-parola-veche>
@@ -723,16 +743,21 @@
                 <p class="form-hint" id="parola-mesaj" role="status"></p>
                 <button type="submit" class="submit-btn">Schimbă parola</button>
             </form>
+            </div>
         </div>
     </div>
 
     <div class="modal" id="join-activity-modal">
         <div class="modal-content">
-            <span class="close" id="close-join-modal">&times;</span>
-            <h2>Înscrie-te la o activitate</h2>
-            <div id="join-activity-list" style="max-height: 400px; overflow-y: auto; margin-bottom: 20px;">
+            <div class="modal-cap">
+                <h2>Înscrie-te la o activitate</h2>
+                <button type="button" class="close" id="close-join-modal" aria-label="Închide">&times;</button>
             </div>
-            <div class="form-group" style="margin-bottom: 14px;">
+            <div class="modal-corp">
+                <div id="join-activity-list"></div>
+            </div>
+            <div class="modal-actiuni modal-actiuni--coloana">
+            <div class="form-group">
                 <label for="join-availability">
                     Disponibilitate
                 </label>
@@ -742,15 +767,19 @@
                     <option value="Seara">Seara</option>
                 </select>
             </div>
-            <p style="margin: 10px 0; color: #666; font-size: 14px;">Orele se iau automat din durata activității.</p>
+            <p class="form-hint">Orele se iau automat din durata activității.</p>
             <button type="button" class="submit-btn" id="confirm-join-btn" style="display: none;">Înscrie-mă</button>
+            </div>
         </div>
     </div>
 
     <div class="modal" id="join-activity-quick-modal">
         <div class="modal-content modal-content--compact">
-            <span class="close" id="close-join-quick-modal">&times;</span>
-            <h2>Înscriere</h2>
+            <div class="modal-cap">
+                <h2>Înscriere</h2>
+                <button type="button" class="close" id="close-join-quick-modal" aria-label="Închide">&times;</button>
+            </div>
+            <div class="modal-corp">
             <p class="join-quick-activity-name" id="join-quick-activity-name"></p>
             <p id="detalii-inscriere"></p>
             <p class="join-quick-prompt" id="join-quick-prompt">Vrei să te înscrii la această activitate?</p>
@@ -758,21 +787,30 @@
                 <button type="button" class="submit-btn" id="join-quick-confirm-btn">Da, înscrie-mă</button>
                 <button type="button" class="join-quick-cancel-btn" id="join-quick-cancel-btn">Renunță</button>
             </div>
+            </div>
         </div>
     </div>
 
     <div class="modal" id="profil-elev-modal">
         <div class="modal-content">
-            <span class="close" data-profil-elev-inchide>&times;</span>
+            <div class="modal-cap">
+                <h2>Profil</h2>
+                <button type="button" class="close" data-profil-elev-inchide aria-label="Închide">&times;</button>
+            </div>
+            <div class="modal-corp">
             <div id="profil-elev-continut"></div>
+            </div>
         </div>
     </div>
 
     <div class="modal" id="participants-modal">
         <div class="modal-content">
-            <span class="close" id="close-participants-modal">&times;</span>
-            <h2>Participanți</h2>
-            <div class="owner-only" id="participants-owner-controls" style="margin: 12px 0 16px 0;">
+            <div class="modal-cap">
+                <h2>Participanți</h2>
+                <button type="button" class="close" id="close-participants-modal" aria-label="Închide">&times;</button>
+            </div>
+            <div class="modal-corp">
+            <div class="owner-only" id="participants-owner-controls">
                 <div class="form-group" style="margin-bottom: 10px;">
                     <label for="participants-force-add-input">
                         Adaugă direct un participant (email sau nume)
@@ -784,6 +822,7 @@
                 </div>
             </div>
             <div id="participants-list">
+            </div>
             </div>
         </div>
     </div>
@@ -797,13 +836,13 @@
     <script src="js/comun.js?v=35"></script>
     <script src="js/cont.js?v=28"></script>
     <script src="js/activitati.js?v=32"></script>
-    <script src="js/activitati-ui.js?v=52"></script>
+    <script src="js/activitati-ui.js?v=53"></script>
     <script src="js/formular-activitate.js?v=5"></script>
     <script src="js/checklist.js?v=31"></script>
     <script src="js/ore.js?v=39"></script>
     <script src="js/parcurs.js?v=46"></script>
     <script src="js/fondatori.js?v=39"></script>
-    <script src="js/pornire.js?v=34"></script>
+    <script src="js/pornire.js?v=35"></script>
     <script src="js/cotizatie.js?v=32"></script>
     <script src="js/hackathon.js?v=34"></script>
     <script src="js/export-excel.js?v=2"></script>
@@ -811,13 +850,14 @@
     <script src="js/pwa.js?v=23"></script>
     <script src="js/situatie.js?v=43"></script>
     <script src="js/rezumat.js?v=8"></script>
-    <script src="js/profil-elev.js?v=11"></script>
+    <script src="js/profil-elev.js?v=12"></script>
     <script src="js/insigne.js?v=7"></script>
-    <script src="js/anunturi.js?v=5"></script>
-    <script src="js/navigare.js?v=19"></script>
-    <script src="js/notificari.js?v=7"></script>
+    <script src="js/anunturi.js?v=6"></script>
+    <script src="js/ferestre.js?v=1"></script>
+    <script src="js/navigare.js?v=20"></script>
+    <script src="js/notificari.js?v=8"></script>
     <script src="js/conturi.js?v=2"></script>
-    <script src="js/profil.js?v=6"></script>
-    <script src="js/feedback.js?v=6"></script>
+    <script src="js/profil.js?v=7"></script>
+    <script src="js/feedback.js?v=7"></script>
 </body>
 </html>

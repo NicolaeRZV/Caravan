@@ -288,7 +288,7 @@ function feedbackDeCerutAcum() {
 }
 
 function verificaFeedbackAutomat() {
-    const deschis = document.querySelector('.modal.active');
+    const deschis = document.querySelector('.modal:is(.active, [open])');
     if (deschis || document.hidden) return;
     const lista = feedbackDeCerutAcum();
     if (lista.length) deschideFeedback(Number(lista[0].supabase_id || lista[0].id), true);
@@ -306,8 +306,11 @@ function construiesteFerestreFeedback() {
     const html = `
     <div class="modal" id="feedback-modal">
         <div class="modal-content modal-content--compact">
-            <span class="close" data-fb-inchide>&times;</span>
-            <h2>Cum a fost?</h2>
+            <div class="modal-cap">
+                <h2>Cum a fost?</h2>
+                <button type="button" class="close" data-fb-inchide aria-label="Închide">&times;</button>
+            </div>
+            <div class="modal-corp">
             <p class="box-subtitle feedback-titlu-activitate"></p>
             <form id="feedback-form" novalidate>
                 <div id="feedback-intrebari"></div>
@@ -320,17 +323,23 @@ function construiesteFerestreFeedback() {
                 <button type="button" class="feedback-mai-tarziu" data-fb-mai-tarziu hidden>Mai târziu</button>
                 <p class="user-profile-note feedback-nota">Fondatorii văd cine a scris. Facilitatorii văd părerile fără nume.</p>
             </form>
+            </div>
         </div>
     </div>
     <div class="modal" id="feedback-rezultate-modal">
         <div class="modal-content">
-            <span class="close" data-fb-rez-inchide>&times;</span>
-            <h2>Feedback</h2>
+            <div class="modal-cap">
+                <h2>Feedback</h2>
+                <button type="button" class="close" data-fb-rez-inchide aria-label="Închide">&times;</button>
+            </div>
+            <div class="modal-corp">
             <p class="box-subtitle feedback-titlu-activitate"></p>
             <div id="feedback-rezultate"></div>
+            </div>
         </div>
     </div>`;
     document.body.insertAdjacentHTML('beforeend', html);
+    pregatesteFerestrele();
 
     document.getElementById('feedback-form').addEventListener('submit', trimiteFeedback);
     document.getElementById('feedback-modal').addEventListener('change', e => {
@@ -339,9 +348,6 @@ function construiesteFerestreFeedback() {
     document.querySelector('[data-fb-inchide]').addEventListener('click', inchideFeedback);
     document.querySelector('[data-fb-mai-tarziu]').addEventListener('click', inchideFeedback);
     document.querySelector('[data-fb-rez-inchide]').addEventListener('click', inchideRezultateFeedback);
-    document.getElementById('feedback-modal').addEventListener('click', e => { if (e.target.id === 'feedback-modal') inchideFeedback(); });
-    document.getElementById('feedback-rezultate-modal').addEventListener('click', e => { if (e.target.id === 'feedback-rezultate-modal') inchideRezultateFeedback(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') { inchideFeedback(); inchideRezultateFeedback(); } });
 
     const lista = document.getElementById('my-activities-list');
     const container = lista && lista.closest('.activities-container');
