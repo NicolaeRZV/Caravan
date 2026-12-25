@@ -16,23 +16,140 @@
     const ultimul = {};
     let programat = false;
 
-    const subTaburi = () => [...document.querySelectorAll('nav.tabs .tab-btn')];
+    const subTaburi = () => [...document.querySelector('nav.tabs').querySelectorAll('.tab-btn')];
 
-    function directieIntrare(buton) {
-        let anterior = buton.parentElement?.querySelector(':scope > :is(.active, [aria-selected="true"], [aria-pressed="true"])');
-        if (!anterior || anterior === buton) return;
+    const DURATA = 340;
+    const CURBA = 'cubic-bezier(.32, .16, .08, 1)';
+    const PARTI = '#checklist-list, .etapa, .ore-parte';
+    const SECTIUNE_ACTIVA = '[data-etapa][aria-pressed="true"], [data-ore-sectiune][aria-selected="true"]';
+    const ecranIngust = matchMedia('(max-width: 720px)');
+    const pagina = document.querySelector('.app-main');
+    let interactiune = false;
+    let plecare = null;
+    let miscari = [];
+    let urme = [];
 
-        const tab = buton.dataset.tab;
-        const panou = tab ? document.getElementById(tab) : buton.closest('.tab-content');
-        let urmator = buton;
-        const grup = GRUP[tab];
-        if (grup && grup !== GRUP[anterior.dataset.tab]) {
-            anterior = document.querySelector('.nav-grup.active');
-            urmator = document.querySelector(`.nav-grup[data-grup="${grup}"]`);
+    const seVede = el => el.getClientRects().length > 0;
+    const esteUrma = el => urme.some(u => u.el === el);
+    const pieseVizibile = () => [...pagina.children].filter(el => el.id !== 'nav-grupuri' && !esteUrma(el) && seVede(el));
+    const partiVizibile = panou => [...panou.querySelectorAll(PARTI)].filter(el => !esteUrma(el) && seVede(el));
+    const directie = (vechi, nou) => vechi.compareDocumentPosition(nou) & Node.DOCUMENT_POSITION_FOLLOWING ? 1 : -1;
+
+    function stareNavigare() {
+        const panou = pagina.querySelector('.tab-content.active');
+        return {
+            panou,
+            tab: document.querySelector('nav.tabs .tab-btn.active'),
+            grup: document.querySelector('.nav-grup.active'),
+            sectiune: panou.querySelector(SECTIUNE_ACTIVA)
+        };
+    }
+
+    function masoara(el) {
+        const cadru = el.getBoundingClientRect();
+        const stil = getComputedStyle(el);
+        const decalaj = stil.transform === 'none' ? 0 : new DOMMatrix(stil.transform).m41;
+        const peEcran = cadru.bottom > 0 && cadru.top < innerHeight;
+        const copie = peEcran && el.parentElement === pagina && !el.matches('.tab-content') ? el.cloneNode(true) : null;
+        return { el, cadru, decalaj, opacitate: stil.opacity, peEcran, copie };
+    }
+
+    function pregatesteTranzitia() {
+        if (plecare || !interactiune || miscareRedusa.matches) return;
+        const stare = stareNavigare();
+        const susMeniu = document.getElementById('nav-grupuri').getBoundingClientRect().top;
+        plecare = { ...stare, susMeniu, piese: pieseVizibile().map(masoara), parti: partiVizibile(stare.panou).map(masoara) };
+        requestAnimationFrame(pornesteTranzitia);
+    }
+
+    function curataTranzitia() {
+        miscari.forEach(m => m.cancel());
+        urme.forEach(u => u.sterge());
+        miscari = [];
+        urme = [];
+    }
+
+    function lasaUrma({ el, cadru, decalaj, copie }) {
+        const tinta = copie || el;
+        const afisare = el.style.display;
+        const stiluri = {
+            display: getComputedStyle(el).display === 'none' ? 'block' : getComputedStyle(el).display,
+            position: 'fixed',
+            top: cadru.top + 'px',
+            left: cadru.left - decalaj + 'px',
+            width: cadru.width + 'px',
+            margin: '0',
+            'box-sizing': 'border-box',
+            'pointer-events': 'none',
+            'clip-path': `inset(${Math.max(-20, -cadru.top)}px -40px ${Math.max(-20, cadru.bottom - innerHeight)}px)`
+        };
+        if (copie) {
+            copie.inert = true;
+            copie.querySelectorAll('[data-tab]').forEach(b => b.removeAttribute('data-tab'));
+            pagina.append(copie);
         }
-        if (!panou || !anterior || !urmator) return;
-        const inainte = anterior.compareDocumentPosition(urmator) & Node.DOCUMENT_POSITION_FOLLOWING;
-        panou.dataset.intrare = inainte ? 'dreapta' : 'stanga';
+        for (const [nume, valoare] of Object.entries(stiluri)) tinta.style.setProperty(nume, valoare, 'important');
+        urme.push({
+            el: tinta,
+            sterge() {
+                if (copie) return copie.remove();
+                Object.keys(stiluri).forEach(nume => el.style.removeProperty(nume));
+                el.style.display = afisare;
+            }
+        });
+        return tinta;
+    }
+
+    function misca(vechi, noi, sens, principala) {
+        const intreg = principala && ecranIngust.matches;
+        const distanta = sens * (intreg ? innerWidth : principala ? 96 : 48);
+        const decalaj = vechi[0]?.decalaj || 0;
+        const muta = (el, deLa, panaLa) => miscari.push(el.animate(
+            { transform: [`translateX(${deLa}px)`, `translateX(${panaLa}px)`] }, { duration: DURATA, easing: CURBA }));
+
+        vechi.filter(v => v.peEcran).forEach(v => {
+            const urma = lasaUrma(v);
+            muta(urma, v.decalaj, -distanta);
+            if (!intreg) miscari.push(urma.animate({ opacity: [v.opacitate, 0] }, { duration: DURATA * .3, easing: 'ease-out', fill: 'forwards' }));
+        });
+        noi.forEach(el => {
+            el.getAnimations({ subtree: true }).forEach(a => {
+                if ((a.animationName || a.transitionProperty) && a.effect.getComputedTiming().endTime !== Infinity) a.finish();
+            });
+            muta(el, decalaj + distanta, 0);
+            if (!intreg) miscari.push(el.animate({ opacity: [0, 1] }, { duration: DURATA * .55, delay: DURATA * .2, easing: 'ease-out', fill: 'backwards' }));
+        });
+        const ceas = pagina.animate([], { duration: DURATA });
+        ceas.onfinish = curataTranzitia;
+        miscari.push(ceas);
+    }
+
+    function pornesteTranzitia() {
+        const inainte = plecare;
+        const acum = stareNavigare();
+        plecare = null;
+        if (acum.panou !== inainte.panou) {
+            curataTranzitia();
+            if (acum.grup === inainte.grup) {
+                misca(inainte.piese.filter(p => p.el === inainte.panou), [acum.panou], directie(inainte.tab, acum.tab), false);
+                return;
+            }
+            const neclintite = pieseVizibile().filter(el => {
+                const vechi = inainte.piese.find(p => p.el === el);
+                return vechi && !el.matches('.page-heading, .tabs') && !vechi.decalaj
+                    && Math.abs(vechi.cadru.top - el.getBoundingClientRect().top) < 1;
+            });
+            const pleaca = inainte.piese.filter(p => !neclintite.includes(p.el));
+            const vin = pieseVizibile().filter(el => !neclintite.includes(el));
+            misca(pleaca, vin, directie(inainte.grup, acum.grup), true);
+            const meniu = document.getElementById('nav-grupuri');
+            const urcare = inainte.susMeniu - meniu.getBoundingClientRect().top;
+            if (Math.abs(urcare) > 1) miscari.push(meniu.animate(
+                { transform: [`translateY(${urcare}px)`, 'none'] }, { duration: DURATA, easing: CURBA }));
+        } else if (acum.sectiune !== inainte.sectiune) {
+            curataTranzitia();
+            misca(inainte.parti, partiVizibile(acum.panou), directie(inainte.sectiune, acum.sectiune), false);
+        }
     }
 
     const indicator = document.getElementById('nav-indicator');
@@ -71,7 +188,7 @@
         const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = activ;
         const panaLa = `inset(${y}px ${meniu.clientWidth - x - w}px ${meniu.clientHeight - y - h}px ${x}px round 17px)`;
         indicator.style.clipPath = panaLa;
-        if (gliseaza) glisare = indicator.animate({ clipPath: [deLa, panaLa] }, { duration: 260, easing: 'cubic-bezier(.22, .8, .24, 1)' });
+        if (gliseaza) glisare = indicator.animate({ clipPath: [deLa, panaLa] }, { duration: DURATA, easing: CURBA });
     }
 
     function actualizeaza() {
@@ -140,6 +257,7 @@
     }
 
     function deschideGrup(grup, sectiuneOre = isFacilitator ? 'facilitare' : 'ore') {
+        pregatesteTranzitia();
         const permise = subTaburi().filter(b => {
             b.classList.remove('alt-grup');
             return getComputedStyle(b).display !== 'none' && GRUP[b.getAttribute('data-tab')] === grup;
@@ -170,7 +288,9 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('nav.tabs .tab-btn, [data-etapa], [data-ore-sectiune]').forEach(b =>
-            b.addEventListener('click', () => directieIntrare(b), true));
+            b.addEventListener('click', pregatesteTranzitia, true));
+        ['pointerdown', 'keydown'].forEach(tip =>
+            window.addEventListener(tip, () => { interactiune = true; }, { capture: true, once: true }));
 
         document.querySelectorAll('.nav-grup[data-grup]').forEach(g =>
             g.addEventListener('click', () => deschideGrup(g.dataset.grup)));

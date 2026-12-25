@@ -51,6 +51,7 @@
 
 html {
     -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
 }
 
 body {
@@ -61,6 +62,7 @@ body {
     font-size: .9375rem;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
 }
 
 h1, h2, h3 {
@@ -288,21 +290,11 @@ nav.tabs { margin-bottom: 18px; }
     from { opacity: 0; transform: translateY(5px); }
 }
 
-@keyframes schimbare-sectiune {
-    from { opacity: .3; transform: translateX(var(--intrare-x, 0px)); }
-}
 @keyframes deschidere-fereastra {
     from { opacity: 0; transform: var(--intrare-fereastra); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .tab-content[data-intrare="dreapta"] { --intrare-x: 8px; }
-    .tab-content[data-intrare="stanga"] { --intrare-x: -8px; }
-    .tab-content.active:not(#checklist, #total-hours),
-    #checklist-list, #hk-elev .etapa, .ore-parte {
-        animation: schimbare-sectiune 220ms var(--ease-out);
-    }
-
     #calendar-program,
     .agenda details[open] > .agenda-continut, .ore-cerere[open] > p,
     .anunt-form, .st-istoric-rand[open] .st-istoric-detalii {
