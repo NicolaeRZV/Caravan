@@ -367,6 +367,14 @@ Fișierele [certificat-checklist.sql](supabase/certificat-checklist.sql), [regul
 
 Fișierul [supabase/responsabil-activitate.sql](supabase/responsabil-activitate.sql) adaugă în **Activitati** coloana goală `Responsabil`, care lipsea. Nu modifică datele existente. Aplicația păstrează în ea emailul persoanei care confirmă prezența. Dacă e goală, confirmă organizatorul.
 
+## Pasul 32 – Curățenie în drepturi și indecși (deja făcut, 26 dec. 2026)
+
+Fișierul [supabase/debloat-3.sql](supabase/debloat-3.sql) nu modifică date:
+- șterge doi indecși nefolosiți, din `Activitati` și `feedback`;
+- scoate drepturile fără cont de pe 11 tabele;
+- închide apelarea directă a celor 6 funcții care pornesc notificările;
+- fixează `search_path` la `ausf_ore_text`.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |

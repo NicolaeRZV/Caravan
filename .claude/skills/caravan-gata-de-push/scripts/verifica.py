@@ -9,7 +9,7 @@ from pathlib import Path
 
 
 def git(*args):
-    return subprocess.run(["git", *args], capture_output=True, text=True)
+    return subprocess.run(["git", *args], capture_output=True, text=True, errors="replace")
 
 
 _rad = git("rev-parse", "--show-toplevel")

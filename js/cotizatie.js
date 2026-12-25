@@ -4,6 +4,8 @@ const COTIZATIE_TARIF = 100;
 const COTIZATIE_MAX_LUNI = 12;
 const COTIZATIE_LUNI = 3;
 const COTIZATIE_MAX_BYTES = 5 * 1024 * 1024;
+const COTIZATIE_POZA_MICA = 300 * 1024;
+const COTIZATIE_POZA_LATURA = 2000;
 const COTIZATIE_TIPURI = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'];
 const COTIZATIE_CARD_ACTIVA = false;
 const COTIZATIE_FUNCTIE_PLATA = 'creeaza-plata';
@@ -105,6 +107,26 @@ async function cotIncarcaToate() {
 
 function cotCaleFisier(path) {
     return String(path).split('/').map(encodeURIComponent).join('/');
+}
+
+async function cotMicsoreazaPoza(file) {
+    if (!/^image\//.test(file.type) || file.size <= COTIZATIE_POZA_MICA) return file;
+    try {
+        const poza = await createImageBitmap(file);
+        const scara = Math.min(1, COTIZATIE_POZA_LATURA / Math.max(poza.width, poza.height));
+        const panza = document.createElement('canvas');
+        panza.width = Math.round(poza.width * scara);
+        panza.height = Math.round(poza.height * scara);
+        const ctx = panza.getContext('2d');
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0, 0, panza.width, panza.height);
+        ctx.drawImage(poza, 0, 0, panza.width, panza.height);
+        poza.close();
+        const mic = await new Promise(gata => panza.toBlob(gata, 'image/jpeg', 0.85));
+        return mic && mic.size < file.size ? new File([mic], 'dovada.jpg', { type: 'image/jpeg' }) : file;
+    } catch {
+        return file;
+    }
 }
 
 async function cotIncarcaDovada(file) {
@@ -370,7 +392,6 @@ async function cotTrimitePlata(e) {
     if (dataPlatii > cotAzi()) return cotMesaj('Data plății nu poate fi în viitor.', true);
     if (!perioada) return cotMesaj('Alege perioada plătită.', true);
     if (!file) return cotMesaj('Încarcă dovada plății (poză sau PDF).', true);
-    if (file.size > COTIZATIE_MAX_BYTES) return cotMesaj('Fișierul e prea mare (maxim 5 MB).', true);
     if (file.type && !COTIZATIE_TIPURI.includes(file.type)) return cotMesaj('Dovada trebuie să fie poză sau PDF.', true);
 
     const sfarsit = cotAdaugaLuni(perioada, luni);
@@ -382,7 +403,9 @@ async function cotTrimitePlata(e) {
     showLoading('Trimitem plata...');
     let path = null;
     try {
-        path = await cotIncarcaDovada(file);
+        const dovada = await cotMicsoreazaPoza(file);
+        if (dovada.size > COTIZATIE_MAX_BYTES) return cotMesaj('Fișierul e prea mare (maxim 5 MB).', true);
+        path = await cotIncarcaDovada(dovada);
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${COTIZATIE_TABLE}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' },

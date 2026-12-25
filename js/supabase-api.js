@@ -174,21 +174,6 @@ async function apiSignOut() {
   }
 }
 
-function pageUrl(file) {
-  return new URL(file, window.location.href).href.split("#")[0].split("?")[0];
-}
-
-function authRedirectUrl(file) {
-  const loc = window.location;
-  const onLocalServer =
-    loc.protocol === "http:" &&
-    (loc.hostname === "127.0.0.1" || loc.hostname === "localhost") &&
-    loc.port === "8765";
-  if (onLocalServer) return pageUrl(file);
-  const name = file === "reset.html" ? "reset.html" : "login.html";
-  return "http://127.0.0.1:8765/" + name;
-}
-
 function showLoading(message) {
     const overlay = document.getElementById('loading-overlay');
     if (!overlay) return;

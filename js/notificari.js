@@ -1,6 +1,5 @@
 (function () {
     const VAPID_PUBLIC = 'BNxeoUQpGYVupfCuH4WP9ESOQdpfNCHmZY58WKUk0KmEH-0d-nns4vP7EiNXI-cDnskRUA-y1lb95oyz-yf_-SM';
-    const TIPURI = ['ore', 'anunturi', 'activitati', 'cotizatie'];
     const $ = (id) => document.getElementById(id);
     let lista = [];
     let incarcare = null;
