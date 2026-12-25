@@ -244,6 +244,7 @@ async function hkEmiteCertificat(email) {
 
 function certificatEmisHtml(c) {
     return `<div class="certificat-emis">
+        ${soareSigla()}
         <strong>${escapeHtml(c.nume)}</strong>
         <span>Emis la ${escapeHtml(formatShortDate(c.data_emiterii))}</span>
         <span>Cod <b>${escapeHtml(c.cod)}</b></span>

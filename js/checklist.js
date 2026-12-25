@@ -213,9 +213,7 @@ function checklistHeroHtml(gata, total) {
                 <strong class="impact-total">${gata} <small>/ ${total}</small></strong>
                 <span>${gata === total ? 'Checklist complet' : 'Sarcini bifate'}</span>
             </div>
-            <div class="ck-ring" style="--p:${pct}" role="img" aria-label="${pct}% completat">
-                <div class="ck-ring-in"><strong>${pct}%</strong></div>
-            </div>
+            ${soareProgres(pct, `${pct}% completat`)}
         </div>`;
 }
 
@@ -248,6 +246,7 @@ function renderChecklist() {
                     <span class="ck-box">${CHECKLIST_BIFA_SVG}</span>
                     <div class="ck-body"><div class="ck-name">${escapeHtml(item.name || '')}</div></div>
                 </li>`).join('')}</ol>`;
+        animaSoarele(container, 'checklist');
         return;
     }
 
@@ -286,4 +285,5 @@ function renderChecklist() {
                     </button>
                 </li>`;
             }).join('')}</ol>`}`;
+    animaSoarele(container, 'checklist');
 }

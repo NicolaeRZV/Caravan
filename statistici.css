@@ -21,7 +21,7 @@
     color: inherit;
 }
 button.st-kpi { cursor: pointer; transition: border-color .15s ease, transform .15s ease; }
-button.st-kpi:hover { border-color: var(--brand); }
+@media (hover: hover) { button.st-kpi:hover { border-color: var(--brand); } }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
     button.st-kpi:hover { transform: translateY(-1px); }
 }
@@ -153,7 +153,8 @@ button.st-kpi:focus-visible { outline: none; box-shadow: var(--ring); }
     overflow-wrap: anywhere;
 }
 .st-istoric-rand summary::-webkit-details-marker { display: none; }
-.st-istoric-rand summary:hover, .st-istoric-rand[open] { background: var(--brand-50); }
+.st-istoric-rand[open] { background: var(--brand-50); }
+@media (hover: hover) { .st-istoric-rand summary:hover { background: var(--brand-50); } }
 .st-istoric-actiune { color: var(--ink-2); font-weight: 650; font-size: .85rem; }
 .st-istoric-actiune--approved { color: var(--brand-700); }
 .st-istoric-actiune--declined { color: #991b1b; }

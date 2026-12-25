@@ -209,6 +209,54 @@ function textOre(n) {
     return `${formatHours(n)} ${n === 1 ? 'oră' : 'ore'}`;
 }
 
+const SOARE_RAZE = [
+    'M3 26c0-1.6 2.2-2.4 5.4-1.9L15 26l-6.6 1.9C5.2 28.4 3 27.6 3 26z',
+    'M9.2 9.2c1.1-1.1 3.3-.2 5.2 2.4l3.6 5.8-5.8-3.6C9.6 12 8.1 10.3 9.2 9.2z',
+    'M24 3c1.6 0 2.4 2.2 1.9 5.4L24 15l-1.9-6.6C21.6 5.2 22.4 3 24 3z',
+    'M38.8 9.2c1.1 1.1-.4 2.8-3 4.6L30 17.4l3.6-5.8c1.9-2.6 4.1-3.5 5.2-2.4z',
+    'M45 26c0 1.6-2.2 2.4-5.4 1.9L33 26l6.6-1.9c3.2-.5 5.4.3 5.4 1.9z'
+];
+const SOARE_ARC = 'M8 44a16 16 0 0 1 32 0';
+const soareVazut = {};
+
+function soareSigla() {
+    return `<svg class="soare" viewBox="0 0 48 48" aria-hidden="true">
+        ${SOARE_RAZE.map(d => `<path class="soare-raza aprinsa" d="${d}"/>`).join('')}
+        <path class="soare-arc" d="${SOARE_ARC}"/>
+        <path class="soare-miez" d="M15 44a9 9 0 0 1 18 0"/>
+    </svg>`;
+}
+
+function soareLungime(procent) {
+    return procent >= 100 ? 100 : Math.max(.01, procent * 1.09 - 9);
+}
+
+function soareProgres(procent, eticheta) {
+    const intreg = Math.floor(procent);
+    return `<svg class="soare soare--progres${procent >= 100 ? ' soare--plin' : ''}" viewBox="0 0 48 48" role="img" aria-label="${eticheta}" data-procent="${procent}">
+        ${SOARE_RAZE.map((d, i) => `<path class="soare-raza${procent >= (i + 1) * 20 ? ' aprinsa' : ''}" d="${d}"/>`).join('')}
+        <path class="soare-cale" d="${SOARE_ARC}"/>
+        ${procent > 0 ? `<path class="soare-arc" d="${SOARE_ARC}" pathLength="100" stroke-dasharray="${soareLungime(procent)} 200"/>` : ''}
+        <text x="24" y="43.5" text-anchor="middle" aria-hidden="true">${intreg}%</text>
+    </svg>`;
+}
+
+function animaSoarele(host, cheie) {
+    const soare = host.querySelector('.soare--progres');
+    const nou = Number(soare.dataset.procent);
+    const vechi = soareVazut[cheie];
+    soareVazut[cheie] = nou;
+    if (vechi === undefined || nou <= vechi || !soare.getClientRects().length
+        || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    soare.querySelector('.soare-arc').animate(
+        { strokeDasharray: [`${soareLungime(vechi)} 200`, `${soareLungime(nou)} 200`] },
+        { duration: 520, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+    const raze = [...soare.querySelectorAll('.soare-raza')];
+    raze.filter((_, i) => nou >= 100 || ((i + 1) * 20 > vechi && (i + 1) * 20 <= nou)).forEach((raza, i) => raza.animate(
+        [{ transform: 'scale(.7)', opacity: .2 }, { transform: 'scale(1.12)', opacity: 1, offset: .6 }, { transform: 'none', opacity: 1 }],
+        { duration: 420, delay: 160 + i * 60, easing: 'ease-out', fill: 'backwards' }));
+}
+
 function renderJourney() {
     const host = document.getElementById('journey');
     if (!host) return;
@@ -242,7 +290,8 @@ function renderJourney() {
             <span class="acasa-link">Ore <span aria-hidden="true">›</span></span>
         </span>
         <span class="sumar-linie">Progres <strong>${formatHours(total)} / ${JOURNEY_GOAL_TOTAL} ore</strong></span>
-        <span class="acasa-prag" style="--prag:${prag}%">
+        <span class="acasa-prag" style="--prag:${prag}%;--ajuns:${total / JOURNEY_GOAL_TOTAL * 100}%">
+            ${soareSigla()}
             <span class="sumar-bara"><span style="width:${total / JOURNEY_GOAL_TOTAL * 100}%"></span></span>
             <span class="acasa-prag-label">Prag de ore · ${JOURNEY_HACKATHON_UNLOCK} h</span>
         </span>

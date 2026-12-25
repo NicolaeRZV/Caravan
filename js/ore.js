@@ -530,18 +530,9 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
                     <strong class="impact-total">${formatHours(total)}</strong>
                     <span>${textOre(pendingTotal)} în așteptare</span>
                 </div>
-                <div class="hours-circles-visual">
-                <svg class="hours-circles-svg" viewBox="0 0 120 120" aria-hidden="true">
-                    <circle class="hours-circles-ring-track" cx="60" cy="60" r="52" stroke-width="8"></circle>
-                    <circle class="hours-circles-ring" cx="60" cy="60" r="52" stroke-width="8"
-                        stroke="var(--sun)" pathLength="100" stroke-dasharray="${progres} 100"
-                        opacity="${progres ? 1 : 0}"></circle>
-                </svg>
-                <div class="hours-circles-center">
-                    <strong>${progres >= 100 ? 100 : Math.floor(progres)}%</strong>
-                    <span>din obiectivul</span>
-                    <span>de ${JOURNEY_GOAL_TOTAL} ore</span>
-                </div>
+                <div class="soare-obiectiv">
+                    ${soareProgres(Math.min(100, progres), `${Math.floor(Math.min(100, progres))}% din obiectivul de ${JOURNEY_GOAL_TOTAL} de ore`)}
+                    <span aria-hidden="true">din ${JOURNEY_GOAL_TOTAL} de ore</span>
                 </div>
             </div>
             <div class="ore-categorii">
@@ -550,6 +541,7 @@ function renderHoursCircles({ normalApproved, v2Approved, pendingTotal }) {
 
             </div>
         </div>`;
+    animaSoarele(host, 'ore');
 }
 
 function aplicaOreProfil(row) {

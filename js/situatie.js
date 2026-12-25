@@ -91,8 +91,6 @@ async function comutaBifaChecklist(id) {
         hkRenderTot();
         await animatie;
         renderChecklist();
-        const toateGata = (checklistActivities || []).length > 0 && checklistActivities.every(x => x.isCompletedByCurrentUser);
-        if (tinta === 'gata' && toateGata) document.querySelector('.ck-hero')?.classList.add('ck-hero--sarbatoare');
     } catch (err) {
         renderChecklist();
         console.error('Checklist toggle failed', err);
