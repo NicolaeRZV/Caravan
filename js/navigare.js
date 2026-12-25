@@ -18,7 +18,6 @@
 
     const subTaburi = () => [...document.querySelectorAll('nav.tabs .tab-btn')];
 
-    // Folosim ordinea actuală a meniului, inclusiv după rearanjare, fără măsurători.
     function directieIntrare(buton) {
         let anterior = buton.parentElement?.querySelector(':scope > :is(.active, [aria-selected="true"], [aria-pressed="true"])');
         if (!anterior || anterior === buton) return;
@@ -36,18 +35,43 @@
         panou.dataset.intrare = inainte ? 'dreapta' : 'stanga';
     }
 
+    const indicator = document.getElementById('nav-indicator');
+    const miscareRedusa = matchMedia('(prefers-reduced-motion: reduce)');
+    let grupIndicat = null;
+    let glisare = null;
+    let copie = '';
+
+    function copiazaMeniul(meniu) {
+        const grupuri = [...meniu.querySelectorAll('.nav-grup[data-grup]:not([hidden])')];
+        const continut = grupuri.map(g => g.innerHTML).join('|');
+        if (continut === copie) return;
+        copie = continut;
+        indicator.replaceChildren(...grupuri.map(g => {
+            const eticheta = document.createElement('div');
+            eticheta.className = 'nav-grup';
+            eticheta.innerHTML = g.innerHTML;
+            eticheta.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+            return eticheta;
+        }));
+    }
+
     function pozitioneazaIndicator() {
-        const meniu = document.getElementById('nav-grupuri');
+        const meniu = indicator.parentElement;
         const activ = meniu.querySelector('.nav-grup.active:not([hidden])');
         const vizibil = !!activ?.offsetWidth;
+        const schimbat = grupIndicat !== activ;
+        const gliseaza = vizibil && grupIndicat && schimbat && !miscareRedusa.matches;
+        const deLa = gliseaza && getComputedStyle(indicator).clipPath;
         meniu.classList.toggle('cu-indicator', vizibil);
+        if (schimbat) glisare?.cancel();
+        grupIndicat = vizibil ? activ : null;
         if (!vizibil) return;
 
-        // Coordonate locale, inclusiv după reordonare sau trecerea pe două rânduri.
-        meniu.style.setProperty('--indicator-x', activ.offsetLeft + 'px');
-        meniu.style.setProperty('--indicator-y', activ.offsetTop + 'px');
-        meniu.style.setProperty('--indicator-w', activ.offsetWidth + 'px');
-        meniu.style.setProperty('--indicator-h', activ.offsetHeight + 'px');
+        copiazaMeniul(meniu);
+        const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: h } = activ;
+        const panaLa = `inset(${y}px ${meniu.clientWidth - x - w}px ${meniu.clientHeight - y - h}px ${x}px round 17px)`;
+        indicator.style.clipPath = panaLa;
+        if (gliseaza) glisare = indicator.animate({ clipPath: [deLa, panaLa] }, { duration: 260, easing: 'cubic-bezier(.22, .8, .24, 1)' });
     }
 
     function actualizeaza() {
@@ -56,7 +80,6 @@
         if (!nav) return;
         const butoane = subTaburi();
 
-        // Ce tab-uri are voie să vadă persoana (după rol), fără filtrul de grup.
         butoane.forEach(b => b.classList.remove('alt-grup'));
         const permise = butoane.filter(b => getComputedStyle(b).display !== 'none');
 
@@ -84,7 +107,7 @@
         azi.dateTime = ziuaDeAzi();
         azi.textContent = new Date().toLocaleDateString('ro-RO', {weekday:'long', day:'numeric', month:'long'});
 
-        document.querySelectorAll('.nav-grup').forEach(g => {
+        document.querySelectorAll('.nav-grup[data-grup]').forEach(g => {
             const are = permise.some(b => GRUP[b.getAttribute('data-tab')] === g.dataset.grup);
             g.hidden = !are;
             const e = g.dataset.grup === grup;
@@ -98,7 +121,6 @@
         const inGrup = permise.filter(b => GRUP[b.getAttribute('data-tab')] === grup);
         nav.classList.toggle('tabs--singur', inGrup.length <= 1);
 
-        // Punct roșu pe Cotizație când elevul are restanță.
         const punct = document.getElementById('nav-punct-cotizatie');
         if (punct) {
             let restant = false;
@@ -131,7 +153,6 @@
         if (!tinta) actualizeaza();
     }
 
-    // ---------- Profilul meu (disponibilitate, departament) ----------
     function deschideProfil() {
         const m = document.getElementById('profil-modal');
         if (!m) return;
@@ -148,11 +169,10 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-        // În faza de captură, selecția anterioară este încă disponibilă.
         document.querySelectorAll('nav.tabs .tab-btn, [data-etapa], [data-ore-sectiune]').forEach(b =>
             b.addEventListener('click', () => directieIntrare(b), true));
 
-        document.querySelectorAll('.nav-grup').forEach(g =>
+        document.querySelectorAll('.nav-grup[data-grup]').forEach(g =>
             g.addEventListener('click', () => deschideGrup(g.dataset.grup)));
 
         document.addEventListener('click', (e) => {
@@ -163,13 +183,12 @@
             if (e.target.id === 'profil-modal') inchideProfil();
         });
 
-        // Rolul (fondator / facilitator) se află după logare: reacționăm la schimbări.
         new MutationObserver(programeaza).observe(document.body, { attributes: true, attributeFilter: ['class'] });
         const nav = document.querySelector('nav.tabs');
         if (nav) new MutationObserver(programeaza).observe(nav, { subtree: true, attributes: true, attributeFilter: ['style'] });
 
         const dimensiuni = new ResizeObserver(pozitioneazaIndicator);
-        document.querySelectorAll('.nav-grupuri, .nav-grup').forEach(el => dimensiuni.observe(el));
+        document.querySelectorAll('.nav-grupuri, .nav-grup[data-grup]').forEach(el => dimensiuni.observe(el));
         actualizeaza();
     });
 
@@ -184,7 +203,7 @@
         try {
             const salvate = JSON.parse(localStorage.getItem(cheie));
             if (Array.isArray(salvate)) ordine = [...new Set([...salvate.filter(id => iduri.includes(id)), ...iduri])];
-        } catch { /* Păstrăm ordinea implicită. */ }
+        } catch {  }
         document.getElementById('ordine-meniu').hidden = false;
         function aplica() {
             lista.replaceChildren();
@@ -232,7 +251,10 @@
         };
         const acasa = document.querySelector('[data-tab="acasa"]');
         acasa.style.display = '';
-        if (document.querySelector('[data-tab="current-activities"].active')) acasa.click();
+        if (document.querySelector('[data-tab="current-activities"].active')) {
+            grupIndicat = null;
+            acasa.click();
+        }
         actualizeaza();
         actualizeazaRezumat();
     };

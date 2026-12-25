@@ -2,11 +2,9 @@ let currentActivities = [];
 let activitatiEroare = false;
 let myActivities = [];
 let selectedActivityForJoin = null;
-let joinedActivityIds = [];
 let userPrivilegii = null;
 let isOwner = false;
 let isFacilitator = false;
-// Departamentele omului logat și cele la care e șef (le pune fondatorul).
 let myDepartments = [];
 let myChiefDepartments = [];
 let allVolunteers = [];
@@ -57,14 +55,10 @@ function parseActivityDepartments(raw) {
         .filter(d => DEPARTAMENT_OPTIONS.includes(d));
 }
 
-// Lista de departamente a unui om (Voluntari."Departament" / "DepartamenteSef").
 function parseDepartmentList(raw) {
     return [...new Set(parseActivityDepartments(raw))];
 }
 
-// Doar rangul Facilitator are departament. Rolul în departament (membru / șef)
-// se pune tot doar la facilitatori. Ownerii sunt separați și nu primesc unul.
-// Denumirea din interfață, fără schimbarea valorii folosite pentru permisiuni.
 function etichetaRang(rang) {
     return rang === 'Owner' ? 'Fondator' : rang;
 }
@@ -73,28 +67,23 @@ function persoanaAreDepartament(rank) {
     return String(rank || '').trim().toLowerCase() === 'facilitator';
 }
 
-// Facilitator șef pe cel puțin un departament.
 function isDeptChief() {
     return isFacilitator && myChiefDepartments.length > 0;
 }
 
-// Cine poate adăuga activități în calendar: fondatorii și șefii de departament.
 function canCreateActivities() {
     return isOwner || isDeptChief();
 }
 
-// Departamentele în care poate pune activități cel logat.
 function departmentsICanOrganize() {
     return isOwner ? DEPARTAMENT_OPTIONS.slice() : myChiefDepartments.slice();
 }
 
-// Șeful poate modifica sau șterge activitățile din departamentul lui.
 function isChiefOfActivity(activity) {
     if (!isDeptChief() || !activity) return false;
     return (activity.departments || []).some(d => myChiefDepartments.includes(d));
 }
 
-// Facilitatorii pe fiecare departament: câți sunt și cine e șef.
 function facilitatorsByDepartment(rows) {
     const map = new Map(DEPARTAMENT_OPTIONS.map(d => [d, { dep: d, nr: 0, sefi: [] }]));
     (rows || []).forEach(v => {
@@ -165,7 +154,6 @@ function formatDate(dateString) {
     return date.toLocaleDateString('ro-RO', { year: 'numeric', month: 'long', day: 'numeric' });
 }
 
-// Data de azi după ora locală (România), nu după ora universală.
 function ziuaDeAzi() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -199,7 +187,6 @@ function iconita(nume, clasa = '') {
     return `<svg class="iconita${clasa ? ` ${clasa}` : ''}" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${desen}</svg>`;
 }
 
-// Ordinea stabilă păstrează și actualizările primite în același moment.
 async function incarcaDupaData(tabel, coloane) {
     const lista = [];
     const limita = 500;

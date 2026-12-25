@@ -1,18 +1,6 @@
-// =====================================================================
-//  Meniul contului (sus, în dreapta): apeși pe nume și se deschide.
-//  • Profilul meu: nume, telefon (se salvează în Voluntari și în cont),
-//    disponibilitatea și departamentele (din cont.js).
-//  • Schimbă parola: cere parola de acum, apoi pe cea nouă.
-//  • Instalează aplicația (dacă telefonul o permite) și Ieșire din cont.
-//  Se încarcă după cont.js, navigare.js și folosește: supaFetch, readSession,
-//  saveSession, apiSignIn, apiUpdatePassword, getCurrentUser, handleLogout,
-//  getUserDisplayName, getInitials, SUPABASE_URL, SUPABASE_KEY, SUPABASE_VOLUNTEER_TABLE.
-// =====================================================================
-
 (function () {
     const $ = (id) => document.getElementById(id);
 
-    // ---------- telefonul (aceleași reguli ca la crearea contului) ----------
     function profilNormalizeazaTelefon(raw) {
         let p = String(raw || '').replace(/[\s.\-()\/]/g, '');
         if (p.startsWith('00')) p = '+' + p.slice(2);
@@ -24,7 +12,6 @@
         return /^0\d{9}$/.test(t) || /^\+\d{8,15}$/.test(t);
     }
 
-    // ---------- meniul ----------
     function meniuDeschis() { return !$('cont-dropdown').hidden; }
     function deschideMeniu() {
         completeazaCap();
@@ -50,12 +37,10 @@
         $('cont-rang').textContent = rang ? `Rang: ${rang}` : '';
         $('cont-rang').hidden = !rang;
         $('cont-avatar-mare').textContent = getInitials(nume);
-        // „Instalează” apare doar când telefonul permite instalarea
         const pwa = $('pwa-install-btn');
         $('cont-instaleaza').hidden = !pwa || pwa.hidden;
     }
 
-    // ---------- Profilul meu ----------
     let randulMeu = null;
 
     async function incarcaRandulMeu() {
@@ -150,7 +135,6 @@
             }
             if (nume !== numeVechi) await actualizeazaNumeleInCont(nume);
 
-            // antetul și restul paginii folosesc numele nou
             $('user-name').textContent = nume;
             actualizeazaNavigarea();
             $('user-avatar').textContent = getInitials(nume);
@@ -164,7 +148,6 @@
         }
     }
 
-    // ---------- Schimbă parola ----------
     function mesajParola(text, eroare) {
         const el = $('parola-mesaj');
         el.textContent = text || '';
@@ -239,7 +222,6 @@
         mesajParola('Gata, parola a fost schimbată. Data viitoare intri cu parola nouă.');
     }
 
-    // ---------- pornire ----------
     document.addEventListener('DOMContentLoaded', () => {
         const trigger = $('cont-trigger');
         const dropdown = $('cont-dropdown');
@@ -285,7 +267,6 @@
 
         if (getCurrentUser()?.user_metadata?.schimba_parola === true) deschideParolaObligatorie();
 
-        // Linkul „Profilul meu” din pagină deschide aceeași fereastră, cu datele completate.
         document.addEventListener('click', (e) => {
             const link = e.target.closest('.profil-link');
             if (link) setTimeout(deschideProfilul, 0);

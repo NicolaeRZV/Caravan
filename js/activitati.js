@@ -1,7 +1,4 @@
 async function loadData(profil) {
-    const savedJoinedIds = localStorage.getItem('ausf_joinedActivityIds');
-    if (savedJoinedIds) joinedActivityIds = JSON.parse(savedJoinedIds);
-
     const incarcari = [loadActivitiesFromSupabase(), loadChecklistFromSupabase()];
     if (profil && Object.hasOwn(profil, 'OreVoluntariat')) aplicaOreProfil(profil);
     else incarcari.push(loadCurrentVolunteerHoursFromSupabase());
@@ -12,7 +9,6 @@ async function loadData(profil) {
     }
 }
 
-// La eroare rămâne ultima listă încărcată; ecranele arată eroarea doar dacă nu avem nimic.
 async function loadActivitiesFromSupabase() {
     try {
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?select=*`, {
@@ -50,8 +46,8 @@ async function loadActivitiesFromSupabase() {
                 hours: parseFloat(row.Ore) || 0,
                 organiser: row.Organizatori || '',
                 facilitatorEmail: String(row[ACTIVITY_FACILITATOR_COLUMN] || '').trim().toLowerCase(),
-                incharge: row[ACTIVITY_INCHARGE_COLUMN] || row.Organizatori || '',
-                inchargeEmail: '',
+                incharge: row[ACTIVITY_INCHARGE_COLUMN] || '',
+                inchargeEmail: row[ACTIVITY_INCHARGE_COLUMN] ? '' : String(row[ACTIVITY_FACILITATOR_COLUMN] || '').trim().toLowerCase(),
                 location: row.Locatie || '',
                 timeInterval: row["Ora Organizarii"] || '',
                 specialChecklistName: row[ACTIVITY_SPECIAL_CHECKLIST_NAME_COLUMN] || '',
@@ -117,10 +113,6 @@ function buildMyActivities() {
         }));
 }
 
-function saveData() {
-    localStorage.setItem('ausf_joinedActivityIds', JSON.stringify(joinedActivityIds));
-}
-
 function isMyFacilitatedActivity(activity) {
     if (!isFacilitator || !activity) return false;
     const user = getCurrentUser();
@@ -135,7 +127,7 @@ function activitateFacilitataDe(activity, email, name) {
     return (!!email && org === email)
         || (!!name && !name.includes('@') && org === name);
 }
-let activityInchargeColumnAvailable = false;
+let activityInchargeColumnAvailable = null;
 let activityFacilitatorColumnAvailable = null;
 let editingActivityId = null;
 
@@ -179,7 +171,6 @@ async function resolveVolunteerEmail(identifier) {
     }
 }
 
-// Ultimul răspuns de la Supabase când salvarea a eșuat, spus pe înțeles în formular.
 let ultimaEroareActivitate = '';
 function explicaEroareaActivitatii() {
     const t = String(ultimaEroareActivitate || '');
@@ -209,7 +200,7 @@ async function syncActivityToSupabase(type, activity) {
             [ACTIVITY_SPECIAL_CHECKLIST_NAME_COLUMN]: activity.specialChecklistName || null
         };
         if (activityInchargeColumnAvailable !== false) {
-            payload[ACTIVITY_INCHARGE_COLUMN] = activity.incharge || activity.organiser || null;
+            payload[ACTIVITY_INCHARGE_COLUMN] = activity.incharge || null;
         }
         const facilitatorEmail = isFacilitator
             ? (getCurrentUser()?.email || '').trim().toLowerCase()
@@ -353,7 +344,7 @@ async function updateActivityInSupabase(id, activity) {
         [ACTIVITY_SPECIAL_CHECKLIST_NAME_COLUMN]: activity.specialChecklistName || null
     };
     if (activityInchargeColumnAvailable) {
-        payload[ACTIVITY_INCHARGE_COLUMN] = activity.incharge || activity.organiser || null;
+        payload[ACTIVITY_INCHARGE_COLUMN] = activity.incharge || null;
     }
     if (isOwner && activity.organiserEmail && activityFacilitatorColumnAvailable !== false) {
         payload[ACTIVITY_FACILITATOR_COLUMN] = activity.organiserEmail;
@@ -389,6 +380,25 @@ async function updateActivityInSupabase(id, activity) {
     }
 }
 
+async function mutaPrezenteleNeconfirmate(id, veche, noua) {
+    if (!isOwner || !veche) return true;
+    const responsabil = a => resolveVolunteerEmail(a.inchargeEmail || a.incharge || a.organiser);
+    const [inainte, acum] = await Promise.all([responsabil(veche), responsabil(noua)]);
+    if (!acum || acum === inainte) return true;
+    try {
+        const aprobare = encodeURIComponent(PARTICIPATION_ORGANISER_APPROVED_COLUMN_PRIMARY);
+        const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?ActivityId=eq.${id}&Status=eq.Pending&${aprobare}=eq.Pending&VolunteerEmail=neq.${encodeURIComponent(acum)}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ [PARTICIPATION_ORGANISER_COLUMN]: acum })
+        });
+        return res.ok;
+    } catch (err) {
+        console.error('Mutarea prezențelor', err);
+        return false;
+    }
+}
+
 async function addActivity(type) {
     if (type !== 'current') {
         console.warn('Use join activity modal to join activities');
@@ -406,7 +416,12 @@ async function addActivity(type) {
     const organiser = (document.getElementById('activity-organiser').value || '').trim();
     const organiserEmail = (document.getElementById('activity-organiser-email')?.value || '').trim().toLowerCase();
     const incharge = (document.getElementById('activity-incharge').value || '').trim();
-    const inchargeEmail = (document.getElementById('activity-incharge-email')?.value || '').trim().toLowerCase();
+    const inchargeEmail = (document.getElementById('activity-incharge-email')?.value || '').trim().toLowerCase()
+        || await resolveVolunteerEmail(incharge);
+    if (incharge && !inchargeEmail) {
+        arataEroareaActivitatii('Alege din listă cine confirmă prezența sau lasă câmpul gol.');
+        return;
+    }
     const location = document.getElementById('activity-location').value;
     const timeInterval = document.getElementById('activity-time-interval').value;
 
@@ -448,8 +463,8 @@ async function addActivity(type) {
         date,
         hours,
         organiser: finalOrganiser,
-        incharge: incharge || finalOrganiser,
-        inchargeEmail: inchargeEmail || organiserEmail || '',
+        incharge: inchargeEmail,
+        inchargeEmail: inchargeEmail || organiserEmail,
         organiserEmail: organiserEmail || '',
         location: location || '',
         timeInterval: timeInterval || '',
@@ -464,10 +479,14 @@ async function addActivity(type) {
         const id = editingActivityId;
         showLoading('Salvăm modificările...');
         try {
+            const veche = currentActivities.find(a => a.supabase_id === id);
             const ok = await updateActivityInSupabase(id, activity);
             if (!ok) {
                 arataEroareaActivitatii('Modificările nu au putut fi salvate. ' + explicaEroareaActivitatii());
                 return;
+            }
+            if (!await mutaPrezenteleNeconfirmate(id, veche, activity)) {
+                alert('Activitatea a fost salvată, dar prezențele neconfirmate au rămas la responsabilul de dinainte.');
             }
             await loadActivitiesFromSupabase();
             if (isFacilitator && typeof incarcaParticipantiiMei === 'function') {
@@ -536,8 +555,6 @@ async function deleteActivity(type, id) {
             if (activity && activity.supabase_id) {
                 const sters = await deleteActivityFromSupabase(activity.supabase_id);
                 if (!sters) alert('Activitatea nu a putut fi ștearsă.');
-                joinedActivityIds = joinedActivityIds.filter(joinedId => joinedId !== activity.supabase_id);
-                saveData();
                 await loadActivitiesFromSupabase();
             }
         } else {

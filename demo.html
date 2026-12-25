@@ -53,7 +53,7 @@ select{flex:1;min-width:0;width:0}select,button,a{font-size:13px;padding:7px}
 </header>
 <div id="mesaj" role="status">Se verifică accesul…</div>
 <iframe hidden title="Aplicație de prezentare" sandbox="allow-scripts allow-forms allow-downloads allow-modals"></iframe>
-<script src="js/supabase-api.js?v=26"></script>
+<script src="js/supabase-api.js?v=27"></script>
 <script>
 const cadru = document.querySelector('iframe');
 const rol = document.querySelector('#rol');
@@ -83,7 +83,6 @@ function afiseaza() {
     mesaj.hidden = true;
     cadru.hidden = instrumente.hidden = false;
 }
-// Doar tabelele simulate modificate, în memorie, până la resetare sau ieșire.
 window.addEventListener('message', e => {
     if (e.source !== cadru.contentWindow || e.origin !== 'null' || e.data?.versiune !== versiune) return;
     if (e.data.tabele) Object.assign(modificari, e.data.tabele);
@@ -102,7 +101,7 @@ async function porneste() {
     sablon = (await incarca())
         .replace(/<link rel="(?:preconnect|manifest)"[^>]*>/g,'')
         .replace(/<script src="js\/pwa.js[^>]*><\/script>/,'')
-        .replace(/js\/supabase-api.js[^"]*/, 'js/demo.js?v=3')
+        .replace(/js\/supabase-api.js[^"]*/, 'js/demo.js?v=4')
         .replace('href="index.html"', 'href="#"');
     if (!sablon.includes('js/demo.js') || sablon.includes('supabase-api.js')) throw Error();
     rol.onchange = afiseaza;

@@ -1,5 +1,4 @@
 let activityVolunteerPickersInitialized = false;
-// Elevul nu o mai vede după ce a bifat sarcina; fondatorii o văd mereu.
 function eticheteChecklist(activity) {
     if (!activity || !activity.isChecklistSpecial || !activity.specialChecklistName) return '';
     const nume = String(activity.specialChecklistName).toLowerCase();
@@ -218,7 +217,6 @@ function openActivityModal(type) {
     document.getElementById('activity-time-interval').value = '';
     modal.querySelectorAll('.checklist-dropdown').forEach(el => el.classList.remove('open'));
 
-    // Șeful pune activități doar în departamentele unde e șef.
     const allowedDepts = departmentsICanOrganize();
     document.querySelectorAll('.activity-dept-checkbox').forEach(cb => {
         cb.checked = false;
@@ -248,7 +246,6 @@ function closeModal() {
     editingActivityId = null;
 }
 
-// Modifică și șterge: fondatorii și șeful departamentului activității.
 function canManageActivity(activity) {
     return !!activity && (isOwner || isChiefOfActivity(activity));
 }
@@ -277,7 +274,12 @@ function openEditActivityModal(id) {
     if (!isFacilitator) {
         setVal('activity-organiser', activity.organiser);
         setVal('activity-organiser-email', activity.facilitatorEmail);
-        if (activity.incharge && activity.incharge !== activity.organiser) setVal('activity-incharge', activity.incharge);
+    }
+    if (activity.incharge) {
+        const cine = activity.incharge.trim().toLowerCase();
+        const persoana = allVolunteers.find(v => [v.Email, v.NumeComplet].some(x => String(x || '').trim().toLowerCase() === cine));
+        setVal('activity-incharge', persoana?.NumeComplet || activity.incharge);
+        setVal('activity-incharge-email', persoana?.Email || (cine.includes('@') ? cine : ''));
     }
 
     const depts = new Set(activity.departments || []);
@@ -681,7 +683,6 @@ function stareInscriere(a, inscris = isJoinedActivity(a)) {
     return activitateViitoare(a) ? 'Neînscris' : 'Înscrieri închise';
 }
 
-// Cerem prezențele numai când se deschide fișa. Elevul vede doar situația sa.
 async function afiseazaPrezenta(host) {
     const email = getCurrentUser()?.email?.trim().toLowerCase();
     if (!email) return;
@@ -774,7 +775,6 @@ function ordineActivitati(a, b) {
         String(a.timeInterval || '').localeCompare(String(b.timeInterval || ''), 'ro', { numeric: true });
 }
 
-// Recalculăm când se închid înscrierile și când se termină activitatea.
 let timerProgram;
 function actualizeazaProgramul() {
     renderCurrentActivities();

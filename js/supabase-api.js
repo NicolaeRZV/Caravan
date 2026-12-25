@@ -153,34 +153,6 @@ async function apiSignIn(email, password) {
   return { session: saveSession(r.data) };
 }
 
-async function apiSignUp(email, password, name, phone) {
-  const redirect = encodeURIComponent(authRedirectUrl("login.html"));
-  const r = await authRequest(`signup?redirect_to=${redirect}`, { email, password, data: { name, phone } });
-  if (!r.ok) return { error: authErrorMessage(r.data, "Nu am putut crea contul.") };
-  if (r.data && r.data.access_token) return { session: saveSession(r.data) };
-
-  const user = (r.data && r.data.user) || r.data || {};
-  const identities = user.identities;
-  if (user.email_confirmed_at || (Array.isArray(identities) && identities.length === 0)) {
-    return { error: "Există deja un cont cu acest email. Intră în cont sau folosește „Ai uitat parola?”." };
-  }
-  const created = Date.parse(user.created_at || "");
-  if (Number.isFinite(created) && Date.now() - created > 60 * 1000) {
-    return {
-      error: "Există deja un cont cu acest email. Încă așteaptă confirmarea: verifică emailul, inclusiv Spam.",
-      pendingEmail: email,
-    };
-  }
-  return { needsConfirmation: true };
-}
-
-async function apiRequestPasswordReset(email) {
-  const redirect = encodeURIComponent(authRedirectUrl("reset.html"));
-  const r = await authRequest(`recover?redirect_to=${redirect}`, { email });
-  if (!r.ok) return { error: authErrorMessage(r.data, "Nu am putut trimite emailul.") };
-  return {};
-}
-
 async function apiUpdatePassword(accessToken, password, data) {
   const body = data ? { password, data } : { password };
   const r = await authRequest("user", body, accessToken);
@@ -206,8 +178,6 @@ function pageUrl(file) {
   return new URL(file, window.location.href).href.split("#")[0].split("?")[0];
 }
 
-// Supabase respinge redirect_to de tip file:// și cade pe Site URL. Pe acest calculator
-// paginile există doar pe serverul local din portul 8765.
 function authRedirectUrl(file) {
   const loc = window.location;
   const onLocalServer =

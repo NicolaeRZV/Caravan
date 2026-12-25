@@ -1,4 +1,3 @@
-// Acest fișier înlocuiește clientul Supabase exclusiv în cadrul izolat din demo.html.
 const SUPABASE_URL = 'https://demo.invalid';
 function memorieDemo() {
     const valori = new Map();
@@ -13,7 +12,7 @@ const demo = (() => {
     const luna = n => format(new Date(azi.getFullYear(),azi.getMonth()+n,1));
     const acum = minute => new Date(+azi - minute*60000).toISOString();
     const db = {Voluntari:[], Activitati:[], Participari:[], Cotizatii:[], feedback:[], hackathon_inscrieri:[],
-        certificate:[], ausf_istoric:[], notificari_setari:[], notificari:[], anunturi:[], notite:[]};
+        certificate:[], ausf_istoric:[], notificari_setari:[], notificari:[], anunturi:[]};
     function adauga(tabel, date) {
         const randuri = db[tabel];
         const rand = {id:(randuri.at(-1)?.id || 0)+1,creat_la:acum(0),...date};
@@ -58,7 +57,7 @@ const demo = (() => {
         const a = adauga('Activitati',{Nume:titluri[d][Math.floor(k/6)%4],Data:data,Ore:h,Locatie:locuri[d],
             Descriere:['Lucrăm în perechi și expunem creațiile la final. Materialele sunt incluse.','Ne împărțim în echipe la începutul întâlnirii.','Construim și testăm prototipuri în grupuri mici.','Pornim de la centru și lucrăm împreună în cartier.','Adu un fragment preferat pentru discuția de grup.','Gătim împreună și împărțim preparatele la final.'][d],
             'Ora Organizarii':'15:00 - '+(15+h)+':00',Departament:departamente[d],Organizatori:f.NumeComplet,
-            Responsabil:k===93?owner.NumeComplet:f.NumeComplet,FacilitatorEmail:f.Email,Participanti:grup.map(v=>v.Email).join(', ')});
+            Responsabil:k===93?owner.Email:null,FacilitatorEmail:f.Email,Participanti:grup.map(v=>v.Email).join(', ')});
         if (!trecut) continue;
         grup.forEach((v,j)=>{
             const pending = (k>=94 || k===90 || k===93) && j<4;
@@ -121,17 +120,14 @@ const demo = (() => {
     db.Activitati[97].SpecialChecklistName = sarcini[9];
     db.Activitati[100].SpecialChecklistName = sarcini[12];
     db.Activitati[103].SpecialChecklistName = sarcini[1];
-    // Activitate nouă, fără înscrieri.
     db.Activitati[108].Participanti = '';
     db.Activitati[108].Nume = 'Atelier de legătorie japoneză';
-    // Refacem doar modificările făcute în această prezentare. Identitatea și
-    // notificările aparțin fiecărui profil, tabelele asociației sunt comune.
     const schimbari = configuratieDemo.modificari || {};
     const personale = new Set(['notificari','notificari_setari']);
     const cheie = t => personale.has(t) ? t + '-' + eu.id : t;
     for (const t of Object.keys(db)) {
         const date = schimbari[cheie(t)];
-        if (!Array.isArray(date) || ['ausf_istoric','anunturi','notite','notificari'].includes(t)) continue;
+        if (!Array.isArray(date) || ['ausf_istoric','anunturi','notificari'].includes(t)) continue;
         if (t === 'Voluntari') {
             const dupaId = new Map(date.map(v=>[v.id,v]));
             db.Voluntari.forEach(v=>Object.assign(v,dupaId.get(v.id)));
@@ -199,8 +195,6 @@ const demo = (() => {
         .forEach((p,i)=>adauga('ausf_istoric',{autor:owner.Email,persoana:p.email,actiune:'Cotizație confirmată',detalii:{suma:p.suma},creat_la:acum(12+i*93)}));
     for (const [i,text] of ['Înscrierile la hackathonul „Orașul tinerilor” sunt deschise.','Colectăm cărți pentru biblioteca de la centru până vineri.'].entries())
         adauga('anunturi',{text,creat_la:acum(85+i*1450),pana_la:zi(6+i)});
-    for (const [i,text] of ['Confirmă sala pentru hackathon și cele 6 mese de lucru.','De pregătit diplomele pentru grupa de absolvenți.','Verifică stocul de culori și hârtie pentru atelierul DIY.'].entries())
-        adauga('notite',{text,creat_la:acum(210+i*1230),actualizat_la:acum(190+i*1230)});
     const alerte = [
         eu===owner?['Cereri de ore','Au sosit cereri noi de la voluntari.','volunteer-stats']:['Ore aprobate','Progresul tău a fost actualizat.','total-hours'],
         eu===owner?['Cotizații','Plăți noi de verificat.','payments']:['Activitate nouă',db.Activitati[96].Nume,'current-activities'],
@@ -220,7 +214,7 @@ const demo = (() => {
         text:db.Activitati[90].Nume,tab:'my-activitys',citita:false,creat_la:acum(3)});
     if(db.certificate.some(c=>c.email===eu.Email)) adauga('notificari',{tip:'cotizatie',titlu:'Certificat emis',
         text:'Certificatul tău este disponibil în Parcurs și Profil.',tab:'certificat',citita:false,creat_la:acum(4)});
-    for(const t of ['ausf_istoric','anunturi','notite','notificari']) {
+    for(const t of ['ausf_istoric','anunturi','notificari']) {
         if(Array.isArray(schimbari[cheie(t)])) db[t]=schimbari[cheie(t)];
     }
     function participanti() {
@@ -232,6 +226,7 @@ const demo = (() => {
     function corespunde(r,k,filtru) {
         const val=String(r[k.replaceAll('"','')]);
         if(filtru.startsWith('eq.')) return val===filtru.slice(3);
+        if(filtru.startsWith('neq.')) return val!==filtru.slice(4);
         if(filtru.startsWith('in.(')) return filtru.slice(4,-1).split(',').includes(val);
         if(filtru==='is.null') return r[k]==null;
         if(filtru.startsWith('ilike.')) return val.toLowerCase().includes(filtru.slice(6).replaceAll('*','').toLowerCase());

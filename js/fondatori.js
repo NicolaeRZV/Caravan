@@ -188,7 +188,6 @@ async function changeVolunteerRank(volunteerId, newRank) {
     }
 }
 
-// Rolul unui facilitator într-un departament: '' (nu e), 'membru' sau 'sef'.
 async function changeVolunteerDeptRole(volunteerId, dep, role) {
     if (!isOwner || !volunteerId || !DEPARTAMENT_OPTIONS.includes(dep)) return;
     const v = allVolunteers.find(x => x.id === volunteerId);
@@ -229,7 +228,6 @@ async function changeVolunteerDeptRole(volunteerId, dep, role) {
     }
 }
 
-// Căsuța cu departamentele unui facilitator, pe cardul din Voluntari.
 function volunteerDeptBoxHtml(v) {
     const membri = parseDepartmentList(v.Departament);
     const sefi = parseDepartmentList(v.DepartamenteSef);
@@ -416,7 +414,6 @@ async function loadPendingParticipationsForOwner() {
     }
 }
 
-// Orele din Voluntari le recalculează baza de date după fiecare schimbare în Participari.
 async function schimbaStatusulCererii(participationId, status) {
     const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_PARTICIPATION_TABLE}?id=eq.${participationId}&Status=eq.Pending`, {
         method: 'PATCH',

@@ -1,4 +1,3 @@
-// ExcelJS se încarcă local doar la prima descărcare.
 async function incarcaExcel() {
     if (window.ExcelJS) return;
     await new Promise((resolve, reject) => {

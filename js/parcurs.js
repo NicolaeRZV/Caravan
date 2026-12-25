@@ -22,7 +22,6 @@ function getHackathonEligibility(activityHours, volunteeringHours, checklistComp
 }
 window.getHackathonEligibility = getHackathonEligibility;
 const JOURNEY_HACKATHON_MIN_HOURS = 20;
-const JOURNEY_HACKATHON_MAX_HOURS = 30;
 const HACKATHON_SESSION_MONTHS = [2, 8];
 
 const RO_MONTHS = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie',

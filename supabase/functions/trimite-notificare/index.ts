@@ -1,6 +1,3 @@
-// Trimite pe telefon notificările din tabelul „notificari” care n-au plecat încă.
-// O cheamă baza de date după fiecare notificare nouă (vezi supabase/notificari.sql).
-// Nu primește nimic de la cine o cheamă: oricine ar chema-o, trimite doar ce e deja în tabel.
 import webpush from 'npm:web-push@3.6.7';
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
@@ -16,9 +13,7 @@ function cheieServer() {
 }
 const SERVER_KEY = cheieServer();
 
-// Cheia publică e aceeași cu cea din js/notificari.js. Cheia privată stă doar în Supabase (Secrets).
 const VAPID_PUBLIC = 'BNxeoUQpGYVupfCuH4WP9ESOQdpfNCHmZY58WKUk0KmEH-0d-nns4vP7EiNXI-cDnskRUA-y1lb95oyz-yf_-SM';
-// Dacă la lipire au intrat și spații sau alt text, păstrăm doar cheia (43 de caractere).
 const VAPID_PRIVATE = (() => {
   const brut = (Deno.env.get('VAPID_PRIVATE_KEY') ?? '').replace(/=+/g, '');
   const gasite = brut.match(/[A-Za-z0-9_-]{43}/g);
@@ -39,7 +34,6 @@ function antetServer(extra: Record<string, string> = {}): Record<string, string>
 type Notificare = { id: number; email: string; titlu: string; text: string; tab: string | null };
 type Abonament = { id: number; email: string; endpoint: string; p256dh: string; auth: string };
 
-// Le „ia” pe toate cele netrimise dintr-o singură mișcare, ca două apeluri deodată să nu le trimită de două ori.
 async function iaNetrimise(): Promise<Notificare[]> {
   const deLa = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const res = await fetch(

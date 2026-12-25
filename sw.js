@@ -1,7 +1,7 @@
 const CACHE = 'ausf-v5';
 const ESENTIALE = [
   './', './index.html', './login.html', './reset.html',
-  './logo.jpg', './manifest.webmanifest',
+  './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png'
 ];
 
@@ -23,7 +23,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (req.method !== 'GET' || url.origin !== self.location.origin) return;
 
-  // Fișierele cu ?v= nu se schimbă niciodată sub același nume: le dăm din cache.
   if (url.searchParams.has('v')) {
     event.respondWith(
       caches.match(req).then((salvat) => salvat || fetch(req).then((res) => {
@@ -57,7 +56,6 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// ---------- Notificări pe telefon (le trimite funcția „trimite-notificare”) ----------
 self.addEventListener('push', (event) => {
   let date = {};
   try { date = event.data ? event.data.json() : {}; } catch (_) { date = { text: event.data ? event.data.text() : '' }; }

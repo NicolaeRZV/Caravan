@@ -1,11 +1,8 @@
-// Formularul „Adaugă / Modifică activitatea”: data în format românesc (zz.ll.aaaa),
-// ora de început și de final, numărul de ore calculat singur și sarcina din checklist.
 (function () {
     const $ = id => document.getElementById(id);
     const LUNI = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'];
     const ZILE = ['duminică', 'luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă'];
 
-    // ---------- data ----------
     function isoDinRo(text) {
         const m = String(text || '').trim().match(/^(\d{1,2})[.\/-](\d{1,2})[.\/-](\d{4})$/);
         if (!m) return '';
@@ -31,7 +28,6 @@
     }
     function laScriereaDatei() {
         const el = $('activity-date-ro');
-        // pune singur punctele: 15122026 → 15.12.2026
         let cifre = el.value.replace(/[^\d]/g, '').slice(0, 8);
         if (!isoDinRo(el.value) && !/^\d{1,2}[.\/-]\d{1,2}[.\/-]/.test(el.value)) {
             el.value = cifre.length > 4 ? `${cifre.slice(0, 2)}.${cifre.slice(2, 4)}.${cifre.slice(4)}`
@@ -42,7 +38,6 @@
         $('activity-date-text').textContent = iso ? textLung(iso) : '';
     }
 
-    // ---------- intervalul orar ----------
     function normalizeazaOra(text) {
         const t = String(text || '').trim();
         if (!t) return '';
@@ -82,19 +77,17 @@
         camp.dataset.auto = !camp.value || camp.value === calcul ? '1' : '0';
     }
 
-    // ---------- checklistul (aceeași listă pentru toate rangurile) ----------
     function umpleChecklistul(ales) {
         const sel = $('activity-checklist-select');
         const sarcini = (typeof checklistActivities !== 'undefined' && checklistActivities) || [];
         const nume = sarcini.map(x => x.name).filter(Boolean);
-        if (ales && !nume.includes(ales)) nume.push(ales); // o sarcină veche, între timp redenumită
+        if (ales && !nume.includes(ales)) nume.push(ales);
         sel.innerHTML = '<option value="">Nu e legată de checklist</option>' +
             nume.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join('');
         sel.value = ales || '';
         $('activity-checklist-value').value = sel.value;
     }
 
-    // ---------- pornire / verificare ----------
     function pregatesteFormularulActivitatii(activitate) {
         arataData();
         pregatesteIntervalul();

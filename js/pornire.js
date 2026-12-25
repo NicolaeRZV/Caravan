@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const profil = await setupAuthUI(user);
 
-    // Cererile care nu depind una de alta pleacă în paralel.
     const porneste = (nume) => (typeof window[nume] === 'function' ? window[nume]() : null);
     const pasi = [
         porneste('initCotizatie'),
@@ -16,7 +15,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             setupForms();
             renderAll();
             setDefaultDate();
-            // Acestea folosesc orele și activitățile încărcate mai sus.
             await Promise.all([porneste('initSituatie'), porneste('initHackathon'), porneste('initFeedback')]);
         })()
     ];
@@ -93,7 +91,6 @@ function setupTabs() {
 
 function setupForms() {
     initActivityDepartmentCheckboxes();
-
 
     const addCurrentBtn = document.getElementById('add-current-activity');
     addCurrentBtn?.addEventListener('click', () => {

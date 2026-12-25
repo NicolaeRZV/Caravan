@@ -96,7 +96,7 @@ Fișierul `supabase/notite-facilitator.sql` face două lucruri:
 2. Copiază tot fișierul `supabase/notite-facilitator.sql`, lipește-l și apasă **Run**. Dacă apare avertismentul „destructive operations”, e din cauza liniilor „drop policy if exists”; apasă **Run query**.
 3. Trebuie să apară **Success**. În **Table Editor** apare tabelul **notite**.
 
-Până îl rulezi, notițele se salvează doar pe dispozitivul pe care au fost scrise.
+Tab-ul „Ale mele” a fost scos din aplicație pe 24 dec. 2026, iar codul lui pe 25 dec. 2026. Tabelul **notite** rămâne în bază, cu notițele scrise.
 
 Rangul **Facilitator** nu are nevoie de nimic în Supabase: apare direct în lista de ranguri din tab-ul Voluntari.
 
@@ -362,6 +362,10 @@ Fișierele [certificat-checklist.sql](supabase/certificat-checklist.sql), [regul
 - **rolul de facilitator**: Hackathon finalizat și certificat emis. Facilitatorii existenți rămân;
 - **cotizația**: pentru facilitatori nu se mai pot trimite dovezi de plată;
 - **statisticile**: „gata de certificat” numără doar elevii care îndeplinesc toate condițiile, iar facilitatorii nu mai apar la restanțe.
+
+## Pasul 31 – „Confirmă prezența” se salvează (deja făcut, 25 dec. 2026)
+
+Fișierul [supabase/responsabil-activitate.sql](supabase/responsabil-activitate.sql) adaugă în **Activitati** coloana goală `Responsabil`, care lipsea. Nu modifică datele existente. Aplicația păstrează în ea emailul persoanei care confirmă prezența. Dacă e goală, confirmă organizatorul.
 
 ## Ce face fiecare regulă (pe scurt)
 

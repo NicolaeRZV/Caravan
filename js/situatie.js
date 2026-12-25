@@ -15,7 +15,6 @@ function listaDinText(text) {
     return (text || '').split(',').map(x => x.trim()).filter(Boolean);
 }
 
-// Animația apare imediat la apăsare, fără să aștepte serverul.
 function animaBifaChecklist(id) {
     const btn = document.querySelector(`.ck-row[data-bifa="${id}"]`);
     const item = (checklistActivities || []).find(x => String(x.supabase_id) === String(id));
@@ -35,7 +34,6 @@ function animaBifaChecklist(id) {
         if (box) box.innerHTML = CHECKLIST_BIFA_SVG;
     }
     btn.setAttribute('aria-busy', 'true');
-    // La mișcare redusă nu există animații de așteptat.
     const animatii = box?.getAnimations?.({ subtree: true }) || [];
     return Promise.allSettled(animatii.map(a => a.finished));
 }
@@ -58,7 +56,6 @@ async function comutaBifaChecklist(id) {
         let row = await citeste();
         if (!row) return renderChecklist();
 
-        // Ce vrea elevul, stabilit o singură dată: bifat, „1 din 2” sau debifat.
         const terminat0 = listaDinText(row[CHECKLIST_FINISHED_COLUMN]);
         const inLucru0 = listaDinText(row[CHECKLIST_IN_PROGRESS_COLUMN]);
         const necesita2 = row[CHECKLIST_REQUIRED_2_COLUMN] === true;
@@ -66,8 +63,6 @@ async function comutaBifaChecklist(id) {
         if (terminat0.some(eu)) tinta = 'nimic';
         else if (necesita2 && !inLucru0.some(eu)) tinta = 'inLucru';
 
-        // Dacă alt elev a bifat aceeași sarcină în aceeași clipă, serverul refuză
-        // (lista s-a schimbat între timp); recitim lista și încercăm din nou.
         for (let incercare = 1; ; incercare++) {
             const nouTerminat = listaDinText(row[CHECKLIST_FINISHED_COLUMN]).filter(x => !eu(x));
             const nouInLucru = listaDinText(row[CHECKLIST_IN_PROGRESS_COLUMN]).filter(x => !eu(x));
@@ -145,9 +140,8 @@ function linkTelefon(tel) {
     return `<a class="fac-tel" href="tel:${escapeHtml(cifre)}">${iconita('telefon')}${escapeHtml(t)}</a>`;
 }
 
-// Secțiunea aleasă în tab-ul Participanți: „viitoare” sau „trecute”.
 let facSectiune = 'viitoare';
-let facDeschise = null; // id-urile activităților deschise (null = încă nealese)
+let facDeschise = null;
 
 function aplicaSectiuneaFac() {
     const bara = document.getElementById('fac-sectiuni');
@@ -191,7 +185,6 @@ function renderActivitatileMele() {
     if (nrV) nrV.textContent = viitoare.length ? viitoare.length : '';
     if (nrT) nrT.textContent = trecute.length ? trecute.length : '';
 
-    // implicit e deschisă doar cea mai apropiată activitate
     if (facDeschise === null && toate.length) facDeschise = new Set(viitoare.length ? [String(viitoare[0].id)] : []);
     const eDeschisa = id => !!facDeschise && facDeschise.has(String(id));
 
@@ -312,7 +305,6 @@ async function initSituatie() {
         if (btn) comutaBifaChecklist(btn.dataset.bifa);
     });
 
-    // Fondatorii văd checklistul elevilor în Statistici și în profilul fiecăruia, nu aici.
     const poateVedea = esteFacilitator();
     document.querySelectorAll('.facilitator-only').forEach(el => {
         el.style.display = poateVedea ? '' : 'none';

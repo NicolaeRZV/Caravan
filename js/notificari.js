@@ -1,8 +1,3 @@
-// =====================================================================
-//  Notificări: clopoțelul din aplicație, setările și pornirea pe telefon.
-//  Notificările le pune baza de date (supabase/notificari.sql); pe telefon
-//  le trimite funcția „trimite-notificare”, iar sw.js le afișează.
-// =====================================================================
 (function () {
     const VAPID_PUBLIC = 'BNxeoUQpGYVupfCuH4WP9ESOQdpfNCHmZY58WKUk0KmEH-0d-nns4vP7EiNXI-cDnskRUA-y1lb95oyz-yf_-SM';
     const TIPURI = ['ore', 'anunturi', 'activitati', 'cotizatie'];
@@ -16,7 +11,6 @@
         headers: { 'Content-Type': 'application/json', ...(opt.headers || {}) }
     });
 
-    // ---------------- Lista din clopoțel ----------------
     function cand(iso) {
         const d = new Date(iso);
         const min = Math.round((Date.now() - d.getTime()) / 60000);
@@ -28,7 +22,6 @@
         return d.toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' });
     }
 
-    // Aprobările vechi nu au identificator de lot. Ora și titlul nu dovedesc legătura.
     function grupeaza(randuri) {
         const grupuri = [];
         const loturi = new Map();
@@ -89,7 +82,6 @@
         if (incarcare) return incarcare;
         incarcare = (async () => {
             try {
-                // select=* include câmpurile opționale de lot și pe instalările cu schema extinsă.
                 lista = await incarcaDupaData('notificari', '*');
                 ultimaCitire = Date.now();
                 deseneaza();
@@ -154,7 +146,6 @@
         if (deschis) { incarca(); actualizeazaIndemn(); }
     }
 
-    // ---------------- Telefonul ----------------
     const eIos = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     const eInstalata = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     const sePoate = () => typeof configuratieDemo === 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -230,7 +221,6 @@
         $('notif-telefon').hidden = !(s && s.buton && !s.pornite);
     }
 
-    // ---------------- Setări ----------------
     async function incarcaSetari() {
         const casute = document.querySelectorAll('[data-notif-tip]');
         casute.forEach(c => { c.checked = true; c.disabled = true; });
@@ -279,7 +269,6 @@
 
     function inchideSetari() { $('notif-setari-modal').classList.remove('active'); }
 
-    // ---------------- Pornire ----------------
     document.addEventListener('DOMContentLoaded', () => {
         if (!$('notif-meniu') || !getCurrentUser()) return;
 
@@ -332,7 +321,6 @@
             }
         });
 
-        // La ieșirea din cont, telefonul nu mai primește notificările acestui cont.
         document.addEventListener('click', (e) => {
             if (!e.target.closest('[data-cont-actiune="iesire"]')) return;
             const token = readSession()?.access_token;
@@ -347,12 +335,10 @@
             }).catch(() => {});
         }, true);
 
-        // Dacă telefonul are deja notificările pornite, îl legăm de contul de acum.
         abonamentul().then(sub => {
             if (sub && Notification.permission === 'granted') trimiteAbonamentul(sub).catch(e => console.warn(e));
         }).catch(() => {});
 
-        // Deschis dintr-o notificare de pe telefon.
         const params = new URLSearchParams(location.search);
         const tinta = params.get('notif');
         if (tinta) {

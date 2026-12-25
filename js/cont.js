@@ -20,7 +20,6 @@ async function handleLogout() {
 
 window.handleLogout = handleLogout;
 
-// Rândul celui logat din Voluntari: rangul și datele de profil, într-o singură cerere.
 async function citesteProfilul() {
     const user = getCurrentUser();
     const email = (user && user.email) ? user.email.trim() : '';
@@ -51,7 +50,6 @@ function getInitials(name) {
     return letters.toUpperCase();
 }
 
-// Lista tuturor voluntarilor (fondatori), cerută o singură dată la pornire.
 let incarcareVoluntariLaPornire = null;
 
 async function setupAuthUI(user) {

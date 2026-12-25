@@ -18,7 +18,6 @@ async function loadChecklistFromSupabase() {
         const user = getCurrentUser();
         const userEmail = (user && user.email) ? user.email.toLowerCase() : null;
 
-
         checklistActivities = rows.map(row => {
             const rawName = row[CHECKLIST_NAME_COLUMN] || '';
             const finishedRaw = row[CHECKLIST_FINISHED_COLUMN] || '';
@@ -241,7 +240,6 @@ function renderChecklist() {
         return;
     }
 
-    // Facilitatorii au terminat deja programul: văd lista, toată bifată.
     if (isFacilitator) {
         container.innerHTML = `
             ${checklistHeroHtml(items.length, items.length)}

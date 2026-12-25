@@ -1,9 +1,3 @@
-// =====================================================================
-//  Profilul unui elev, văzut de fondatori: ore, cotizație, checklist.
-//  Și secțiunea „Checklist” din Statistici (cine cât a completat).
-//  Checklistul îl văd și îl bifează doar elevii; fondatorii îl verifică aici.
-// =====================================================================
-
 function profilEsteElev(v) {
     const r = String((v && v.Privilegii) || '').trim().toLowerCase();
     return r !== 'owner' && r !== 'facilitator';
@@ -13,7 +7,6 @@ function profilElevi() {
     return (allVolunteers || []).filter(v => profilEsteElev(v) && String(v.Email || '').trim());
 }
 
-// Cât a bifat un elev din checklist: { gata, total, pct, sarcini: [{ nume, gata, jumatate }] }.
 function profilChecklistElev(email) {
     const e = String(email || '').trim().toLowerCase();
     const items = checklistActivities || [];
@@ -34,7 +27,6 @@ function profilCotizatie(email) {
     return cotSituatie(plati);
 }
 
-// O propoziție despre unde se află elevul pe drumul spre certificat.
 function profilUndeEste(act, vol, ck, email) {
     if (!ck.total) return { text: 'Checklist indisponibil.' };
     if (hkFinalizatElev(email)) {
@@ -194,7 +186,6 @@ function deschideProfilElev(email) {
     profilIncarcaCereri(e);
 }
 
-// Fișa scurtă pentru facilitator: doar ce ține de activitățile lui.
 function deschideFisaFacilitator(email) {
     if (typeof participantiiMei === 'undefined') return;
     const e = String(email || '').trim().toLowerCase();
