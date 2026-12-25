@@ -1771,6 +1771,25 @@ body.is-owner .rez-elev { display: none; }
 .nav-grup svg { width: 19px; height: 19px; flex-shrink: 0; }
 .nav-grup:hover { color: var(--ink); background: var(--line-2); }
 .nav-grup.active { background: var(--brand-700); color: white; }
+@media (prefers-reduced-motion: no-preference) {
+    .nav-grupuri.cu-indicator::before {
+        content: "";
+        position: absolute;
+        pointer-events: none;
+        top: 0;
+        left: 0;
+        width: var(--indicator-w);
+        height: var(--indicator-h);
+        transform: translate(var(--indicator-x), var(--indicator-y));
+        background: var(--brand-700);
+        border-radius: 17px;
+        transition: transform 210ms var(--ease-out), width 210ms var(--ease-out), height 210ms var(--ease-out);
+    }
+    .cu-indicator .nav-grup, .cu-indicator .nav-grup.active {
+        background: transparent;
+        transition: color 120ms ease-out, transform 110ms ease-out;
+    }
+}
 .nav-grup:focus-visible { outline: none; box-shadow: var(--ring); }
 .nav-punct {
     position: absolute;

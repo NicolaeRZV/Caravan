@@ -36,6 +36,20 @@
         panou.dataset.intrare = inainte ? 'dreapta' : 'stanga';
     }
 
+    function pozitioneazaIndicator() {
+        const meniu = document.getElementById('nav-grupuri');
+        const activ = meniu.querySelector('.nav-grup.active:not([hidden])');
+        const vizibil = !!activ?.offsetWidth;
+        meniu.classList.toggle('cu-indicator', vizibil);
+        if (!vizibil) return;
+
+        // Coordonate locale, inclusiv după reordonare sau trecerea pe două rânduri.
+        meniu.style.setProperty('--indicator-x', activ.offsetLeft + 'px');
+        meniu.style.setProperty('--indicator-y', activ.offsetTop + 'px');
+        meniu.style.setProperty('--indicator-w', activ.offsetWidth + 'px');
+        meniu.style.setProperty('--indicator-h', activ.offsetHeight + 'px');
+    }
+
     function actualizeaza() {
         programat = false;
         const nav = document.querySelector('nav.tabs');
@@ -94,6 +108,7 @@
             } catch (e) { restant = false; }
             punct.hidden = !restant;
         }
+        pozitioneazaIndicator();
     }
 
     function programeaza() {
@@ -153,6 +168,8 @@
         const nav = document.querySelector('nav.tabs');
         if (nav) new MutationObserver(programeaza).observe(nav, { subtree: true, attributes: true, attributeFilter: ['style'] });
 
+        const dimensiuni = new ResizeObserver(pozitioneazaIndicator);
+        document.querySelectorAll('.nav-grupuri, .nav-grup').forEach(el => dimensiuni.observe(el));
         actualizeaza();
     });
 
@@ -198,6 +215,7 @@
                 }
                 lista.append(rand);
             });
+            pozitioneazaIndicator();
         }
         aplica();
     }
