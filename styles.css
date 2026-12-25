@@ -2594,19 +2594,6 @@ nav.tabs .fara-prezente { display: none; }
     flex-wrap: wrap;
     gap: 6px;
 }
-.sumar-bara {
-    display: block;
-    height: 7px;
-    background: #ffffff40;
-    border-radius: 8px;
-    margin: 10px 0 6px;
-}
-.sumar-bara span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--sun);
-}
 .sumar-ore { font-size: .8rem; font-weight: 500; }
 #program-urmator:not([hidden]) {
     display: flex;
@@ -2837,26 +2824,37 @@ nav.tabs .fara-prezente { display: none; }
     line-height: 1.04;
 }
 #acasa .sumar-linie { font-size: .84rem; }
-#acasa .sumar-bara { margin: 0; height: 6px; background: var(--line); }
-#acasa .sumar-bara span { background: var(--brand-700); }
-.acasa-prag { display: block; position: relative; padding-top: 25px; }
-.acasa-prag .soare { position: absolute; top: 0; left: clamp(13px, var(--ajuns), calc(100% - 13px)); width: 26px; margin-left: -13px; }
+.acasa-prag { display: block; position: relative; padding-top: 13px; }
+.acasa-bara { display: block; position: relative; height: 14px; border-radius: 7px; background: var(--line); overflow: hidden; }
+.acasa-bara span {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--brand-700) 75%, var(--sun) 75%);
+    clip-path: inset(0 calc(100% - var(--ajuns)) 0 0 round 7px);
+}
+.acasa-bara::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 calc(100% / 12 - 2px), #ffffff80 calc(100% / 12 - 2px) calc(100% / 12));
+}
 .acasa-prag::before {
     content: "";
     position: absolute;
-    left: var(--prag);
-    transform: translateX(-50%);
-    top: 23px;
-    height: 10px;
+    left: 75%;
+    z-index: 1;
+    top: 10px;
     width: 2px;
-    background: white;
-    box-shadow: 0 0 0 1px var(--brand-700);
+    height: 23px;
+    margin-left: -1px;
+    background: var(--brand-700);
+    box-shadow: 0 0 0 2px var(--surface);
 }
 .acasa-prag-label {
     display: block;
-    margin: 6px 0 0 auto;
-    width: 50%;
-    text-align: center;
+    margin: 10px 0 0 75%;
+    width: max-content;
+    transform: translateX(-50%);
     font-size: .75rem;
 }
 #acasa .sumar-ore { display: block; margin-top: 4px; }

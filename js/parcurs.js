@@ -257,6 +257,8 @@ function animaSoarele(host, cheie) {
         { duration: 420, delay: 160 + i * 60, easing: 'ease-out', fill: 'backwards' }));
 }
 
+let oreBaraVazute = 0;
+
 function renderJourney() {
     const host = document.getElementById('journey');
     if (!host) return;
@@ -281,7 +283,6 @@ function renderJourney() {
     const elig = getHackathonEligibility(act, vol);
     const terminat = hackathonOreMele >= JOURNEY_HACKATHON_MIN_HOURS;
     hkRenderElev(elig, terminat);
-    const prag = JOURNEY_HACKATHON_UNLOCK / JOURNEY_GOAL_TOTAL * 100;
 
     document.getElementById('acasa-ore').innerHTML = `
         <span class="acasa-ore-aprobate">
@@ -290,12 +291,20 @@ function renderJourney() {
             <span class="acasa-link">Ore <span aria-hidden="true">›</span></span>
         </span>
         <span class="sumar-linie">Progres <strong>${formatHours(total)} / ${JOURNEY_GOAL_TOTAL} ore</strong></span>
-        <span class="acasa-prag" style="--prag:${prag}%;--ajuns:${total / JOURNEY_GOAL_TOTAL * 100}%">
-            ${soareSigla()}
-            <span class="sumar-bara"><span style="width:${total / JOURNEY_GOAL_TOTAL * 100}%"></span></span>
+        <span class="acasa-prag" style="--ajuns:${total / JOURNEY_GOAL_TOTAL * 100}%">
+            <span class="acasa-bara"><span></span></span>
             <span class="acasa-prag-label">Prag de ore · ${JOURNEY_HACKATHON_UNLOCK} h</span>
         </span>
         ${pending ? `<span class="sumar-ore">${textOre(pending)} în așteptare</span>` : ''}`;
+    if (total !== oreBaraVazute) {
+        const facute = document.querySelector('.acasa-bara span');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            facute.animate(
+                { clipPath: [`inset(0 ${100 - oreBaraVazute / JOURNEY_GOAL_TOTAL * 100}% 0 0 round 7px)`, getComputedStyle(facute).clipPath] },
+                { duration: 600, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+        }
+        oreBaraVazute = total;
+    }
 
     const pas = document.getElementById('acasa-pas');
     const actiune = urmatorulPas(elig, terminat, total);
