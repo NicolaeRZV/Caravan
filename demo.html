@@ -102,7 +102,7 @@ async function porneste() {
     sablon = (await incarca())
         .replace(/<link rel="(?:preconnect|manifest)"[^>]*>/g,'')
         .replace(/<script src="js\/pwa.js[^>]*><\/script>/,'')
-        .replace(/js\/supabase-api.js[^"]*/, 'js/demo.js?v=2')
+        .replace(/js\/supabase-api.js[^"]*/, 'js/demo.js?v=3')
         .replace('href="index.html"', 'href="#"');
     if (!sablon.includes('js/demo.js') || sablon.includes('supabase-api.js')) throw Error();
     rol.onchange = afiseaza;

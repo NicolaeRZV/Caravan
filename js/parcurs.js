@@ -129,7 +129,7 @@ function renderOwnerOverview(host) {
             aprobate += Number(v.OreVoluntariat || 0) + Number(v.OreAprobateV2 || 0);
             inAsteptare += Number(v.OreNeaprobate || 0) + Number(v.OreNeaprobateV2 || 0);
         }
-        const active = currentActivities.filter(a => !feedbackActivitateTrecuta(a)).length;
+        const active = activitatiIndisponibile() ? '—' : currentActivities.filter(a => !feedbackActivitateTrecuta(a)).length;
         const plati = cotizatiiOwnerIncarcate
             ? cotizatiiToate.filter(p => p.status === 'In verificare').length
             : null;
@@ -191,7 +191,7 @@ function renderFacilitatorOverview(host) {
         <div class="fac-urmatoarea">
             <span>${next
                 ? `<strong>${escapeHtml(next.name)}</strong> · ${escapeHtml(formatDate(next.date))} ${escapeHtml(next.timeInterval || '')}`
-                : 'Nu ai activități programate.'}</span>
+                : activitatiIndisponibile() ? 'Activitățile nu s-au putut încărca.' : 'Nu ai activități programate.'}</span>
             ${canCreateActivities() ? '<button type="button" class="asociatie-statistici" id="journey-fac-add">Adaugă activitate</button>' : ''}
         </div>`;
     document.getElementById('fac-prezente').onclick = () => goToTab('my-activitys');

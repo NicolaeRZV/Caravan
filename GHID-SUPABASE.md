@@ -354,6 +354,15 @@ Coloana **FacilitatorEmail** din tabelul Activitati fusese ștearsă sau redenum
 
 **Nu șterge și nu redenumi coloanele din Table Editor**: regulile de securitate depind de ele.
 
+## Pasul 30 – Condițiile pentru Hackathon, certificat și facilitator (deja făcut, 25 dec. 2026)
+
+Fișierele [certificat-checklist.sql](supabase/certificat-checklist.sql), [reguli-facilitatori.sql](supabase/reguli-facilitatori.sql) și [statistici-hackathon.sql](supabase/statistici-hackathon.sql) au fost rulate în această ordine, după o probă care s-a anulat singură. Nu au modificat date. Serverul verifică acum aceleași condiții ca aplicația:
+- **înscrierea la Hackathon**: 90 de ore aprobate, din care 20 de voluntariat, și checklist complet;
+- **certificatul**: 120 de ore aprobate, Hackathon finalizat (minimum 20 de ore) și checklist complet;
+- **rolul de facilitator**: Hackathon finalizat și certificat emis. Facilitatorii existenți rămân;
+- **cotizația**: pentru facilitatori nu se mai pot trimite dovezi de plată;
+- **statisticile**: „gata de certificat” numără doar elevii care îndeplinesc toate condițiile, iar facilitatorii nu mai apar la restanțe.
+
 ## Ce face fiecare regulă (pe scurt)
 
 | Tabel | Elev | Responsabil activitate | Fondator |
@@ -364,7 +373,7 @@ Coloana **FacilitatorEmail** din tabelul Activitati fusese ștearsă sau redenum
 | Participari | vede cererile lui; trimite ore spre aprobare | confirmă sau respinge prezența la activitățile lui | tot |
 | Cotizatii | vede și trimite doar plățile lui; poate șterge o plată cât e „În verificare”; plățile cu cardul le salvează doar serverul | la fel | vede tot, confirmă sau respinge |
 | hackathoane | vede sesiunile | la fel | creează, deschide/închide înscrierile |
-| hackathon_inscrieri | se înscrie (de la 90 ore, cât e deschis) sau se retrage; vede doar înscrierile lui | la fel | vede tot, trece orele |
+| hackathon_inscrieri | se înscrie (de la 90 de ore, din care 20 de voluntariat, cu checklist complet, cât e deschis) sau se retrage; vede doar înscrierile lui | la fel | vede tot, trece orele |
 | certificate | vede doar certificatul lui | la fel | emite certificate |
 | notite | nu vede nimic | nu vede nimic | fiecare fondator își vede doar notițele lui |
 | feedback | dă și modifică feedbackul lui, după activitățile la care a fost | facilitatorul vede părerile activităților lui, fără nume | vede tot, cu nume |
@@ -374,11 +383,10 @@ Fără cont nu se mai poate citi nimic, nici numerele de telefon.
 
 ## Ce rămâne de făcut mai târziu
 
-- Orele în așteptare (`OreNeaprobate`) sunt încă un număr pe care elevul îl poate schimba. Nu poate să și le aprobe, dar fondatorul vede un număr pe care nu se poate baza. În etapele următoare orele se vor calcula direct din `Participari`.
 - Cheia `service_role` (cea secretă) nu trebuie pusă niciodată în aplicație.
 
 ### Facilitatori
 
-După configurarea cotizațiilor și a Hackathonului, rulează în ordine [certificat-checklist.sql](supabase/certificat-checklist.sql), [reguli-facilitatori.sql](supabase/reguli-facilitatori.sql) și [statistici-hackathon.sql](supabase/statistici-hackathon.sql). Republică funcția `creeaza-plata` pentru a aplica scutirea și la plățile cu cardul.
+SQL-ul e rulat (pasul 30). **Rămâne de făcut:** republică funcția `creeaza-plata` pentru a aplica scutirea și la plățile cu cardul.
 
 Promovarea necesită Hackathonul finalizat și certificatul emis. Facilitatorii existenți își păstrează rangul și istoricul plăților. Orele facilitate se calculează din durata activităților încheiate din calendar, separat de orele aprobate.

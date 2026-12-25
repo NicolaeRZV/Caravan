@@ -1,4 +1,5 @@
 let currentActivities = [];
+let activitatiEroare = false;
 let myActivities = [];
 let selectedActivityForJoin = null;
 let joinedActivityIds = [];

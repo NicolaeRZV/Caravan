@@ -8,7 +8,7 @@ Bifează sarcinile pe măsură ce sunt terminate. Dacă vrei să alegi ce lucră
 
 ## Prioritate mare · Reguli și interfață
 
-- [ ] **P01 · Regula certificatului.** Confirmați cu fondatoarele împărțirea orelor pentru certificat și condiția de finalizare a hackathonului. Aplicați aceeași regulă la mesajele elevului, lista fondatoarelor, emitere și statistici. Acum totalul de 120 poate declanșa mesajul prea devreme. Păstrați modelul de certificat al asociației.
+- [ ] **P01 · Regula certificatului.** Confirmați cu fondatoarele împărțirea orelor pentru certificat și condiția de finalizare a hackathonului. Aplicați aceeași regulă la mesajele elevului, lista fondatoarelor, emitere și statistici. Acum totalul de 120 poate declanșa mesajul prea devreme. Păstrați modelul de certificat al asociației. *Stare, 25 dec. 2026: serverul, aplicația și statisticile folosesc aceeași regulă (120 de ore, Hackathon finalizat, checklist complet). Rămâne confirmarea fondatoarelor.*
 - [ ] **P02 · Verificarea orelor.** Testați aprobarea, respingerea, corecțiile, orele în așteptare și calculul orelor de hackathon la activități. Elevii continuă să adune ore după 120. Testați înscrierea la hackathon de la pragul actual de 90 de ore, inclusiv 20 de voluntariat, și peste 120 de ore. Confirmați pragul cu fondatoarele, deoarece documentul vechi menționează aproximativ 100.
 - [ ] **P03 · Prima pagină pe telefon.** Reduceți rezumatul verde la o bară scurtă și o propoziție despre următorul pas. Arătați imediat următoarea activitate la care elevul e înscris și începutul listei de activități. Mutați progresul detaliat în Parcurs. La 390 px lățime, prima activitate cere acum derulare.
 - [x] **P04 · Orele mele.** Folosiți un cerc lizibil pentru total, două bare pentru activități și voluntariat și un rând separat pentru orele în așteptare. Folosiți formatul românesc „68 ore”. Istoricul este grupat pe luni. Graficul lunar rămâne opțional.
@@ -26,7 +26,7 @@ Bifează sarcinile pe măsură ce sunt terminate. Dacă vrei să alegi ce lucră
 - [ ] **P13 · Prezență.** Revizuiți întâi fluxul manual. Evaluați ulterior un cod QR temporar, cu confirmare sau corecție de către facilitator.
 - [ ] **P14 · Activități recurente.** Permiteți duplicarea unui atelier sau programarea unei serii, cu editarea unei singure apariții.
 - [ ] **P15 · Schimbări de program.** Evidențiați când se schimbă ora, locul sau când se anulează o activitate. Notificați persoanele înscrise.
-- [ ] **P16 · Erori și liste goale.** Diferențiați „Nu sunt activități disponibile” de „Lista nu s-a putut încărca”. Oferiți un buton „Încearcă din nou” și păstrați datele deja completate în formular.
+- [ ] **P16 · Erori și liste goale.** Diferențiați „Nu sunt activități disponibile” de „Lista nu s-a putut încărca”. Oferiți un buton „Încearcă din nou” și păstrați datele deja completate în formular. *Stare, 25 dec. 2026: făcut pentru listele de activități; rămân celelalte liste și formularele.*
 - [ ] **P17 · Mesaj pregătit pentru grup.** Lăsați facilitatorul să copieze un anunț cu locul, ora și ce trebuie adus, fără a include lista de telefoane.
 
 ## Înainte de lansare

@@ -299,7 +299,9 @@ function openJoinActivityModal() {
     
     const disponibile = currentActivities.filter(a => !isJoinedActivity(a) && activitateViitoare(a)).sort(ordineActivitati);
     if (!disponibile.length) {
-        listContainer.innerHTML = '<div class="empty-state"><p>Nu există activități deschise momentan.</p></div>';
+        listContainer.innerHTML = activitatiIndisponibile()
+            ? '<div class="empty-state"><p>Lista de activități nu s-a putut încărca. Închide fereastra și încearcă din nou.</p></div>'
+            : '<div class="empty-state"><p>Nu există activități deschise momentan.</p></div>';
         modal.classList.add('active');
         return;
     }
@@ -819,7 +821,8 @@ function renderCurrentActivities() {
         lista.replaceChildren();
         lista.hidden = !viitoare.length && !!urmatoarea;
         document.querySelector('.acasa-cap h2').textContent = lista.hidden ? 'Activități' : 'În curând';
-        if (!viitoare.length && !urmatoarea) lista.textContent = 'Nu sunt activități programate.';
+        if (activitatiIndisponibile()) lista.innerHTML = eroareActivitatiHtml();
+        else if (!viitoare.length && !urmatoarea) lista.textContent = 'Nu sunt activități programate.';
         for (const a of viitoare) {
             const item = document.createElement('button');
             item.type = 'button';
@@ -845,6 +848,10 @@ function renderCurrentActivities() {
         listaProgram = active.filter(a => activitateViitoare(a) === (perioada === 'viitoare'));
     }
     const vizibile = filtreazaProgram(listaProgram);
+    if (activitatiIndisponibile()) {
+        container.innerHTML = eroareActivitatiHtml();
+        return;
+    }
     if (!vizibile.length) {
         const mesaj = perioada !== 'active' || listaProgram.length ? 'Nicio activitate pentru filtrele alese.' : 'Nu sunt activități programate.';
         container.innerHTML = `<div class="empty-state"><p>${mesaj}</p></div>`;
@@ -885,7 +892,8 @@ async function afiseazaIstoricPersonal() {
 function renderMyActivities() {
     const container = document.getElementById('my-activities-list');
     const inscrieri = myActivities.filter(a => !feedbackActivitateTrecuta(a)).sort(ordineActivitati);
-    container.innerHTML = inscrieri.length ? tabelActivitati(inscrieri, true)
+    container.innerHTML = activitatiIndisponibile() ? eroareActivitatiHtml()
+        : inscrieri.length ? tabelActivitati(inscrieri, true)
         : '<div class="empty-state"><p>Nu ai înscrieri active.</p></div>';
     afiseazaIstoricPersonal();
     if (typeof feedbackAmintire === 'function') feedbackAmintire();

@@ -12,6 +12,7 @@ async function loadData(profil) {
     }
 }
 
+// La eroare rămâne ultima listă încărcată; ecranele arată eroarea doar dacă nu avem nimic.
 async function loadActivitiesFromSupabase() {
     try {
         const res = await supaFetch(`${SUPABASE_URL}/rest/v1/${SUPABASE_ACTIVITY_TABLE}?select=*`, {
@@ -24,7 +25,7 @@ async function loadActivitiesFromSupabase() {
         if (!res.ok) {
             const text = await res.text();
             console.error('Supabase fetch failed', res.status, text);
-            currentActivities = [];
+            activitatiEroare = true;
             return;
         }
 
@@ -63,11 +64,30 @@ async function loadActivitiesFromSupabase() {
             };
         });
         
+        activitatiEroare = false;
         buildMyActivities();
     } catch (err) {
         console.error('Error loading activities from Supabase', err);
-        currentActivities = [];
+        activitatiEroare = true;
     }
+}
+
+function activitatiIndisponibile() {
+    return activitatiEroare && !currentActivities.length;
+}
+
+function eroareActivitatiHtml() {
+    return `<div class="empty-state" role="alert">
+        <p>Lista de activități nu s-a putut încărca. Verifică internetul.</p>
+        <button type="button" class="hk-link-btn" onclick="reincarcaActivitatile(this)">Încearcă din nou</button>
+    </div>`;
+}
+
+async function reincarcaActivitatile(buton) {
+    buton.disabled = true;
+    buton.textContent = 'Se încarcă…';
+    await loadActivitiesFromSupabase();
+    renderAll();
 }
 
 function buildMyActivities() {

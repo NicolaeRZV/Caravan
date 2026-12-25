@@ -1,6 +1,8 @@
 -- Statistici: „pot intra la hackathon” nu mai are limită de sus.
 -- Înainte erau numărați doar elevii sub 120 de ore. Acum: 90+ ore, din care 20 de voluntariat,
--- care n-au terminat încă un hackathon. Nu schimbă date, doar înlocuiește funcția.
+-- checklist complet, care n-au terminat încă un hackathon. „Gata de certificat” cere 120 de ore,
+-- Hackathon finalizat și checklist complet, la fel ca emiterea. Rulează după certificat-checklist.sql.
+-- Nu schimbă date, doar înlocuiește funcția.
 
 begin;
 
@@ -50,10 +52,11 @@ begin
     'cotizatii_de_verificat', (select count(*) from public."Cotizatii" where status = 'In verificare'),
     'cotizatie_la_zi', (select count(*) from elevi where plateste and email in (select email from cotizatie_la_zi)),
     'cotizatie_restanta', (select count(*) from elevi where plateste and email not in (select email from cotizatie_la_zi)),
-    'pot_intra_hackathon', (select count(*) from elevi where ore >= 90 and ore_vol >= 20
+    'pot_intra_hackathon', (select count(*) from elevi where ore >= 90 and ore_vol >= 20 and public.ausf_checklist_complet(email)
                              and email not in (select lower(email) from public.hackathon_inscrieri
                                                where status = 'Finalizat' and coalesce(ore_aprobate, 0) >= 20)),
-    'gata_de_certificat', (select count(*) from elevi where ore >= 120
+    'gata_de_certificat', (select count(*) from elevi where ore >= 120 and public.ausf_hackathon_finalizat(email)
+                             and public.ausf_checklist_complet(email)
                              and email not in (select lower(email) from public.certificate)),
     'certificate_emise', (select count(*) from public.certificate),
     'progres', (

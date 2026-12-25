@@ -235,7 +235,7 @@ function stRender() {
             ${stCard(stNr(deVerificat), eticheta(deVerificat, 'cerere de ore în așteptare', 'cereri de ore în așteptare'), { ton: deVerificat ? 'warn' : '', tab: 'volunteer-stats' })}
             ${stCard(stNr(cotDeVerificat), eticheta(cotDeVerificat, 'plată de verificat', 'plăți de verificat'), { ton: cotDeVerificat ? 'warn' : '', tab: 'payments', hint: `Elevi restanți · ${restanti === null ? '—' : stNr(restanti)}` })}
             ${stCard(ownerVolunteersReady && !hkIndisponibil && checklistActivities.length ? stNr(eligibili) : '—', eticheta(eligibili, 'eligibil pentru hackathon', 'eligibili pentru hackathon'), { hint: hkConditiiInscriere(), tab: 'hackathon' })}
-            ${stCard(stNr(s.gata_de_certificat), 'cu 120+ ore, fără certificat', { hint: `Certificate emise · ${stNr(s.certificate_emise)}`, tab: 'hackathon' })}
+            ${stCard(stNr(s.gata_de_certificat), eticheta(s.gata_de_certificat, 'elev gata de certificat', 'elevi gata de certificat'), { hint: `Certificate emise · ${stNr(s.certificate_emise)}`, tab: 'hackathon' })}
             ${profilChecklistStatsHtml()}
         </div>
 

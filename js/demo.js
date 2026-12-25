@@ -183,7 +183,9 @@ const demo = (() => {
             cotizatii_de_verificat:db.Cotizatii.filter(p=>p.status==='In verificare').length,
             cotizatie_restanta:elevi.filter(v=>!platit.has(v.Email)).length,
             certificate_emise:db.certificate.length,
-            gata_de_certificat:elevi.filter(v=>total(v)>=120 && !db.certificate.some(c=>c.email===v.Email)).length,
+            gata_de_certificat:elevi.filter(v=>total(v)>=120 && !db.certificate.some(c=>c.email===v.Email)
+                && db.hackathon_inscrieri.filter(i=>i.email===v.Email && i.status==='Finalizat').reduce((s,i)=>s+Number(i.ore_aprobate),0)>=20
+                && db.ChecklistACTIVITYS.every(c=>String(c['Finisshed list']||'').split(',').some(e=>e.trim()===v.Email))).length,
             progres:[0,30,60,90,120].map(min=>({eticheta:(min===120?'120+':min+'–'+(min+29))+' ore',
                 nr:elevi.filter(v=>total(v)>=min && (min===120||total(v)<min+30)).length}))};
     }
